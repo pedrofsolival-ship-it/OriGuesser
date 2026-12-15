@@ -15,9 +15,11 @@ O OriGuesser faz parte de um conjunto de programas para orientação (desporto) 
 
 ## Estado atual
 
-Em planeamento. À data de 15 de dezembro de 2026, o repositório não contém código, ficheiros nem commits. Ainda não existe nenhuma funcionalidade implementada.
+Em planeamento. À data de 15 de dezembro de 2026, o repositório não contém código. Ainda não existe nenhuma funcionalidade implementada.
 
-Decisões em aberto: linguagem principal (prevista: Rust, a confirmar), plataforma de execução (a confirmar), regras de pontuação (a confirmar), origem dos mapas e das imagens (a confirmar) e licença (a confirmar).
+Decisões em aberto: regras de pontuação (a confirmar), origem dos mapas e das imagens (a confirmar), bibliotecas de mapas (a confirmar) e licença (a confirmar).
+
+Linguagem: TypeScript. Execução prevista no navegador (a confirmar).
 
 ## Ideias futuras
 
