@@ -1,2 +1,75 @@
-/** Trivial constant that proves `@origuesser/shared` can be imported across the workspace. */
+/**
+ * API pública de `@origuesser/shared`: contratos (esquemas zod e tipos
+ * inferidos), formato de erro da API, distância geodésica, tipos de
+ * georreferenciação e chaves de tradução tipadas, partilhados pela aplicação
+ * web e pela API. Convenções: `docs/adr/0002-convencoes-dos-contratos.md`.
+ *
+ * O módulo `scoring/` ainda não exporta nada (tarefa JOG-01).
+ */
+
+/** Nome do pacote; prova que `@origuesser/shared` pode ser importado em todo o *workspace*. */
 export const SHARED_PACKAGE_NAME = '@origuesser/shared';
+
+// Contratos base: coordenadas, papéis e identificadores.
+export {
+  ChallengeIdSchema,
+  ControlPointIdSchema,
+  createIdSchema,
+  GameIdSchema,
+  GameRoundIdSchema,
+  GuessIdSchema,
+  isUserRole,
+  LatLngSchema,
+  MapIdSchema,
+  MAX_LATITUDE,
+  MAX_LONGITUDE,
+  MIN_LATITUDE,
+  MIN_LONGITUDE,
+  OrganizationIdSchema,
+  PhotoIdSchema,
+  PixelPointSchema,
+  ScoringConfigIdSchema,
+  USER_ROLES,
+  UserIdSchema,
+  UserRoleSchema,
+} from './contracts';
+export type {
+  ChallengeId,
+  ControlPointId,
+  GameId,
+  GameRoundId,
+  GuessId,
+  LatLng,
+  MapId,
+  OrganizationId,
+  PhotoId,
+  PixelPoint,
+  ScoringConfigId,
+  UserId,
+  UserRole,
+} from './contracts';
+
+// Formato de erro da API.
+export {
+  API_ERROR_CODES,
+  API_ERROR_HTTP_STATUS,
+  ApiErrorBodySchema,
+  ApiErrorCodeSchema,
+  createApiError,
+  createValidationError,
+  isApiErrorBody,
+  ValidationErrorDetailsSchema,
+  ValidationIssueSchema,
+} from './errors';
+export type { ApiErrorBody, ApiErrorCode, ValidationErrorDetails, ValidationIssue } from './errors';
+
+// Distância geodésica.
+export { EARTH_MEAN_RADIUS_METERS, haversineMeters } from './geo';
+
+// Georreferenciação (apenas tipos; a lógica é da tarefa MAP-01).
+export { ControlPointSchema } from './georef';
+export type { ControlPoint, GeoTransform } from './georef';
+
+// Chaves de tradução tipadas.
+export { errorI18nKey, I18N_KEYS, I18N_NAMESPACES, I18nKeySchema, isI18nKey } from './i18n-keys';
+export type { ErrorI18nKey, I18nKey, I18nNamespace } from './i18n-keys';
