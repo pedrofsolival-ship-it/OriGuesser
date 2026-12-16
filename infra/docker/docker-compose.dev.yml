@@ -1,15 +1,17 @@
 # Ambiente de desenvolvimento local (ARQ-03).
 # Serviços: PostgreSQL 16 com PostGIS, MinIO (armazenamento compatível S3) e Mailpit (e-mail de teste).
-# Uso e variáveis: ver infra/docker/README.md. Os valores de exemplo estão em .env.example (raiz do repositório).
+# Variáveis e instruções: ver infra/docker/README.md. Os valores de exemplo estão em .env.example (raiz do repositório).
 # Todas as portas ficam ligadas apenas a 127.0.0.1.
-# As imagens do MinIO são da Chainguard, fixadas por digest do índice multi-arquitetura (verificadas a 2026-12-16).
-# A etiqueta indicada em cada comentário serve apenas de referência humana; o digest é o que se usa.
+# As imagens são fixadas por digest. A etiqueta indicada num comentário serve apenas de referência.
 
 name: origuesser-dev
 
 services:
   db:
+    # Imagem disponível apenas para linux/amd64 (em Apple Silicon corre por emulação).
+    # Só existe no Docker Hub: a ARQ-04 deve autenticar-se no Docker Hub por segredo do repositório.
     image: postgis/postgis:16-3.7
+    platform: linux/amd64
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-origuesser}
@@ -26,11 +28,11 @@ services:
       retries: 20
       start_period: 10s
 
-  # Servidor MinIO (imagem Chainguard, latest, 2026-12-15). Sem shell nem curl, por isso não tem health check
+  # Servidor MinIO (Chainguard, etiqueta latest, 2026-12-15). Sem shell nem curl, por isso não tem health check
   # dentro do contentor: a prontidão é verificada pelo minio-init, que tenta de novo até o servidor responder.
   # A imagem executa só o binário minio, sem argumentos, pelo que o comando é explícito.
   minio:
-    image: chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+    image: cgr.dev/chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
     command: server /data --console-address ":9001"
     restart: unless-stopped
     environment:
@@ -43,9 +45,9 @@ services:
       - minio-data:/data
 
   # Cria o bucket de desenvolvimento quando o servidor responde (tenta durante até cerca de dois minutos).
-  # Imagem Chainguard minio-client, variante latest-dev (com shell). Termina com código 0 e não reinicia.
+  # Cliente MinIO da Chainguard, variante latest-dev (com shell). Termina com código 0 e não reinicia.
   minio-init:
-    image: chainguard/minio-client@sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb
+    image: cgr.dev/chainguard/minio-client@sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb
     depends_on:
       minio:
         condition: service_started
@@ -69,7 +71,7 @@ services:
     restart: "no"
 
   mailpit:
-    image: axllent/mailpit:v1.35.1
+    image: ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     restart: unless-stopped
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
