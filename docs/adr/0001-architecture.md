@@ -71,7 +71,8 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 
 #### 4.2 Node.js
 
-- Node.js 22, com `.nvmrc` em `22` e `engines.node` em `>=22.13.0`. O `engine-strict` está ativo em `.npmrc`.
+- Decisão P34 (utilizador, 2026-12-16): o alvo é o **Node.js 26**. O `.nvmrc` está em `26` (usado também pela CI) e `@types/node` está na série 26 (26.6.12). O `engine-strict` está ativo em `.npmrc`.
+- `engines.node` fica em `>=22.22.2`, o mínimo suportado: com `engine-strict=true`, um mínimo de 26 impediria instalar em Node 22, e as dependências `react-router` 8.5.4 (`>=22.22.0`) e `jsdom` 31.3.0 (`^22.22.2 || ^24.15.0 || >=26.0.0`) exigem pelo menos a 22.22.2. O pnpm 10.28.0 foi verificado em Node 22.23.5 e em Node 26.15.0 (instalação, lint, tipos, testes, compilação e formatação). Quando a série 22 deixar de ser relevante, o mínimo sobe para 26 numa alteração própria.
 - Factos, segundo o calendário de lançamentos do Node.js (https://raw.githubusercontent.com/nodejs/Release/main/schedule.json, consultado em 2026-12-16):
 
 | Versão | Manutenção desde | Fim do suporte | Estado |
@@ -80,7 +81,7 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 | 24 | 2026-10-20 | 2028-04-30 | manutenção |
 | 26 | 2026-10-28 (LTS ativa desde esta data) | 2029-04-30 | LTS ativa |
 
-- O `.nvmrc` atual (22) continua válido como LTS suportada. A escolha da versão de Node a usar (manter a 22, ou mudar para a 24 ou a 26) é uma **decisão pendente do utilizador**: este ADR não escolhe. A mudança, quando aprovada, é uma tarefa própria (altera `.nvmrc`, `engines`, imagens Docker e integração contínua (CI, de *continuous integration*) em conjunto).
+- A decisão está tomada (P34): Node 26, LTS ativa desde 2026-10-28, com suporte até 2029-04-30. As imagens Docker e a CI acompanham esta versão.
 
 #### 4.3 Sintaxe apagável (`erasableSyntaxOnly`)
 
@@ -91,6 +92,8 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 
 - O `shared` é consumido a partir do código-fonte (`"exports": { ".": "./src/index.ts" }`), sem passo de compilação para os consumidores.
 - Em desenvolvimento, a API executa-o com `tsx`; em produção, é empacotada com `esbuild`. A web usa o Vite.
+- Pilha web (versões fixas em `apps/web/package.json`): React 19.3.1, React Router 8.5.4, TanStack Query 5.108.7, Vite 8.4.4, Vitest 5.1.2 (raiz) e jsdom 31.3.0.
+- Dívida técnica: `apps/web/vite/og-theme-plugin.ts` usa `runnerImport` do Vite, uma API experimental, para carregar `@origuesser/theme` na configuração. Se a API mudar numa versão do Vite, esse ficheiro é o único ponto a adaptar; rever em cada atualização do Vite.
 - As ferramentas `tsx` e `esbuild` só entram no repositório na tarefa que as usar, com justificação de dependência no relatório dessa tarefa. É uma previsão, não uma atribuição: previsivelmente a ARQ-08 (esqueleto da API); o `esbuild` pode entrar na DEP-01.
 
 #### 4.5 Versões e dependências
@@ -124,6 +127,6 @@ Os ADR seguem o modelo `0000-template.md`. Esta lista é atualizada sempre que s
 ## Decisões complementares e dúvidas em aberto
 
 1. Ativar `erasableSyntaxOnly` em `tsconfig.base.json`: proposta para aprovação (ver ponto 4.3).
-2. Versão do Node.js a usar (22, 24 ou 26): decisão pendente do utilizador, a levar como pergunta a `USER_DECISIONS.md` (ponto 4.2).
+2. Versão do Node.js: decidida (P34, Node 26); ver ponto 4.2.
 3. Os valores concretos de `infra/` e `.github/workflows/` dependem das tarefas ARQ-03 e ARQ-04.
 4. Quem aceita um ADR e quando (passagem de «proposto» a «aceite»): por definir; não se decide em tarefas.

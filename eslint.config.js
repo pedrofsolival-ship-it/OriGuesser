@@ -1,20 +1,27 @@
 import eslint from '@eslint/js';
 import globals from 'globals';
 import { defineConfig } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   { ignores: ['**/dist/**', '**/build/**', '**/coverage/**', '**/node_modules/**'] },
   eslint.configs.recommended,
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.mts'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['apps/*/*.config.ts', 'packages/*/*.config.ts'] },
+        projectService: {
+          allowDefaultProject: ['apps/*/*.config.ts', 'packages/*/*.config.ts'],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
+  },
+  {
+    files: ['apps/web/**/*.ts', 'apps/web/**/*.tsx'],
+    extends: [reactHooks.configs.flat.recommended],
   },
   {
     files: ['**/*.js'],
