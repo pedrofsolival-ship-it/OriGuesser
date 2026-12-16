@@ -9,7 +9,7 @@ name: origuesser-dev
 services:
   db:
     # Imagem disponível apenas para linux/amd64 (em Apple Silicon corre por emulação).
-    # Só existe no Docker Hub: a ARQ-04 deve autenticar-se no Docker Hub por segredo do repositório.
+    # Só existe no Docker Hub: a integração contínua só se autentica no Docker Hub se existirem os segredos do repositório (ver .github/workflows/ci.yml).
     image: postgis/postgis:16-3.7
     platform: linux/amd64
     restart: unless-stopped
