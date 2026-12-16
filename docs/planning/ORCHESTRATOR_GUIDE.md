@@ -188,7 +188,7 @@ O orquestrador para e pergunta ao utilizador quando:
 - falta escolher qualquer aspeto visual.
 
 ### 8.2 Como perguntar
-- Uma pergunta de cada vez, numerada com o prefixo P, a seguir ao último número usado em `USER_DECISIONS.md`.
+- Uma pergunta de cada vez, numerada com o prefixo P, a seguir ao último número usado em `USER_DECISIONS.md` (o próximo está indicado no ponto 2 desse documento).
 - Contexto breve, opções concretas com vantagens e desvantagens, recomendação marcada como sugestão.
 - Registar a pergunta em `USER_DECISIONS.md` como **[PENDENTE]** e, depois da resposta, como **[APROVADA]**, com a data.
 - Enquanto espera, continuar com as tarefas não bloqueadas.
@@ -204,6 +204,7 @@ O orquestrador para e pergunta ao utilizador quando:
 ## 9. Comunicação com o utilizador
 
 - Língua: português europeu, tom formal; começar pela resposta direta.
+- **Demonstração obrigatória no fim de cada fase** (S4, aprovada na P25): mostrar ao utilizador o marco a funcionar (passos para o reproduzir e capturas de ecrã). A fase seguinte só começa formalmente depois disso; enquanto espera, o orquestrador pode preparar tarefas sem as integrar.
 - Relatório no fim de cada marco:
   - tarefas concluídas;
   - testes executados e resultado;

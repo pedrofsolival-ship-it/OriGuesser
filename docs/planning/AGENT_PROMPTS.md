@@ -164,8 +164,7 @@ Tarefa ARQ-01: Monorepo e configuração base
 
 Contexto específico
 Área: Arquitetura e configuração inicial.
-Dependências (já integradas): Nenhuma · `[BLOQ: P14]` (apenas o ficheiro `LICENSE`)
-Bloqueio: depende da decisão P14. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): Nenhuma
 
 Objetivo
 Dar uma base comum, para que os agentes trabalhem com as mesmas regras.
@@ -188,7 +187,7 @@ Resultado esperado
 `pnpm install` funciona; os scripts `lint`, `typecheck`, `test`, `build` e `format` existem na raiz e em cada pacote.
 
 Critérios de aceitação
-Modo `strict` ativo em todos os pacotes; importação de `@origuesser/shared` funciona a partir de `apps/web` e de `apps/api`; licença conforme a P14.
+Modo `strict` ativo em todos os pacotes; importação de `@origuesser/shared` funciona a partir de `apps/web` e de `apps/api`; ficheiro `LICENSE` com a licença MIT (P14) e campo `license: "MIT"` em todos os `package.json`.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -918,7 +917,7 @@ Resultado esperado
 Rota `/auth/guest`.
 
 Critérios de aceitação
-Os convidados nunca aparecem em rankings nem guardam histórico; sessões apagadas após 24 horas (valor configurável, sujeito à P16).
+Os convidados nunca aparecem em rankings nem guardam histórico; sessões apagadas após 24 horas (P16; valor configurável).
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -980,8 +979,7 @@ Tarefa AUT-06: Gestão de conta e direitos RGPD
 
 Contexto específico
 Área: Autenticação e gestão de utilizadores.
-Dependências (já integradas): AUT-02, AUT-05 · `[BLOQ: P16]` (apenas os prazos)
-Bloqueio: depende da decisão P16. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): AUT-02, AUT-05
 
 Objetivo
 Controlo do utilizador sobre a conta (Regulamento (UE) 2016/679).
@@ -1005,7 +1003,7 @@ Resultado esperado
 Rotas `/account/*`.
 
 Critérios de aceitação
-O apagamento remove os dados pessoais e os originais das fotografias do autor (ou transfere-os, conforme a P16); a exportação inclui todos os dados pessoais.
+O apagamento remove os dados pessoais e os originais das fotografias do autor que já não estejam em uso (os que estejam em desafios ficam associados a um autor anonimizado e seguem os prazos da P16); a exportação inclui todos os dados pessoais.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -1024,14 +1022,13 @@ Tarefa AUT-07: Convites e adesão a clubes
 
 Contexto específico
 Área: Autenticação e gestão de utilizadores.
-Dependências (já integradas): ADM-07 · `[BLOQ: P24]`
-Bloqueio: depende da decisão P24. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): ADM-07
 
 Objetivo
 Gerir membros de clubes (P4).
 
 Instruções
-1. Convite por e-mail ou ligação para um clube com um papel; aceitação; saída do clube.
+1. Convite por e-mail ou ligação para um clube com um papel; aceitação; saída do clube. (O pedido de criação do clube é tratado na ADM-07.)
 2. Usa a OWASP ASVS (nível 2) como referência e indica no relatório os requisitos cobertos.
 3. Nunca registes em logs palavras-passe, tokens, hashes ou cookies; os tokens são guardados apenas como hash.
 4. As respostas não podem revelar se um e-mail existe na plataforma.
@@ -1117,7 +1114,7 @@ Contexto específico
 Dependências (já integradas): BD-02, MAP-01, FOT-01 (abstração de armazenamento)
 
 Objetivo
-Pôr mapas no sistema independentemente da P2.
+Pôr mapas no sistema mesmo sem ficheiro de georreferenciação (formato `manual` da P2).
 
 Instruções
 1. Upload da imagem do mapa; definição dos metadados (nome, escala, norma); gravação e edição de pontos de controlo; interface `MapImporter` com o importador `manual` (sem ficheiro de georreferenciação).
@@ -1286,14 +1283,13 @@ Tarefa MAP-06: Adaptadores de formatos de georreferenciação
 
 Contexto específico
 Área: Mapas interativos e geolocalização.
-Dependências (já integradas): MAP-02 · `[BLOQ: P2]`
-Bloqueio: depende da decisão P2. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): MAP-02
 
 Objetivo
 Importar mapas já georreferenciados sem trabalho manual.
 
 Instruções
-1. Importadores para os formatos escolhidos na P2 (por exemplo world file, KMZ, GeoTIFF), com reprojeção (`proj4`) se necessário.
+1. Importadores aprovados na P2: `kmz` (KMZ/KML com `GroundOverlay`, por cantos ou caixa e rotação), `worldfile` (`.pgw`, `.jgw`, `.tfw` com código EPSG escolhido pelo utilizador, por omissão EPSG:3763) e `geotiff` (georreferenciação interna); reprojeção para WGS84 com `proj4` no servidor. Sem ficheiros nativos OCAD/OOM (P2a).
 2. No código, as coordenadas são objetos `{ lat, lng }`; converte para [lng, lat] apenas na fronteira com GeoJSON e MapLibre.
 3. Toda a matemática de georreferenciação vive em `packages/shared/src/georef`; a interface só a consome.
 4. O MapLibre fica isolado atrás de `OrienteeringMapView`; nenhum outro módulo o importa diretamente.
@@ -1308,14 +1304,14 @@ Ficheiros relevantes
 `apps/api/src/modules/maps/importers/**`
 
 Resultado esperado
-Um importador por formato aprovado.
+Três importadores (`kmz`, `worldfile`, `geotiff`) registados na interface `MapImporter`.
 
 Critérios de aceitação
 Os pontos de controlo gerados coincidem com o ficheiro de origem (erro inferior a 1 m); formatos não suportados dão erro claro.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
-Unitários com ficheiros de exemplo por formato.
+Unitários com ficheiros de exemplo por formato, incluindo exportações reais do OCAD e do OpenOrienteering Mapper, e um world file em PT-TM06 com pontos de referência conhecidos.
 ```
 
 
@@ -1357,7 +1353,7 @@ Resultado esperado
 Rota `POST /photos`.
 
 Critérios de aceitação
-Rejeita ficheiros disfarçados (extensão falsa); o nome do ficheiro original não é usado como chave; só papéis autorizados.
+Rejeita ficheiros disfarçados (extensão falsa); o nome do ficheiro original não é usado como chave; só papéis autorizados; as fotografias de `organizer` e `platform_admin` ficam `approved` automaticamente depois da desfocagem (S3), as de `player` ficam `pending`.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -1661,11 +1657,11 @@ Resultado esperado
 Funções puras e deterministas.
 
 Critérios de aceitação
-Pontuação monotonamente não crescente com a distância; máximo dentro do raio de tolerância; nunca negativa; parâmetros por omissão marcados como provisórios até à P17.
+Pontuação monotonamente não crescente com a distância; máximo dentro do raio de tolerância; nunca negativa; parâmetros por omissão da P17 (`maxPoints = 5000`, `toleranceMeters = 5`, `halfPointsDistanceMeters = 50`, `timeWeight = 0`).
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
-Unitários e de propriedades (monotonia, limites, determinismo).
+Unitários e de propriedades (monotonia, limites, determinismo); valores de referência com os parâmetros por omissão: 5000 pontos a 0 m e a 5 m, 2500 a 50 m, 53 a 300 m (com arredondamento ao inteiro).
 ```
 
 <a id="jog-02"></a>
@@ -1680,8 +1676,7 @@ Tarefa JOG-02: Gestão de desafios (API)
 
 Contexto específico
 Área: Sistema de jogo e pontuação.
-Dependências (já integradas): BD-04, JOG-01, AUT-05 · `[BLOQ: P17]` (apenas os valores por omissão)
-Bloqueio: depende da decisão P17. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): BD-04, JOG-01, AUT-05
 
 Objetivo
 Organizadores criam treinos.
@@ -1985,14 +1980,13 @@ Tarefa UI-04: Infraestrutura de internacionalização
 
 Contexto específico
 Área: Interface e experiência de utilização.
-Dependências (já integradas): ARQ-07 · `[BLOQ: P19]` (apenas as línguas adicionais)
-Bloqueio: depende da decisão P19. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): ARQ-07
 
 Objetivo
 Todo o texto da interface passa por traduções.
 
 Instruções
-1. I18n (provisório: i18next) com o português europeu como língua de referência; chaves tipadas; verificação de chaves em falta.
+1. I18n (provisório: i18next) com o português europeu como língua de referência e o inglês como segunda língua (P19); escolha de língua pelo navegador e manual; chaves tipadas; verificação de chaves em falta.
 2. Usa apenas componentes headless e as variáveis CSS do tema (`--og-*`); não escrevas cores, tipos de letra, sombras nem animações próprias.
 3. Todo o texto visível passa pelo i18n, em português europeu.
 4. Garante a navegação por teclado, os rótulos acessíveis e os estados de carregamento, vazio e erro.
@@ -2007,10 +2001,10 @@ Ficheiros relevantes
 `apps/web/src/i18n/**`, `packages/shared/src/i18n-keys/**`
 
 Resultado esperado
-Ficheiro `pt-PT.json` e verificação em CI.
+Ficheiros `pt-PT.json` e `en.json` e verificação em CI.
 
 Critérios de aceitação
-CI falha se houver texto da interface sem tradução; grafia de Portugal.
+CI falha se houver texto da interface sem tradução ou se as duas línguas não tiverem as mesmas chaves; grafia de Portugal no português.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -2344,7 +2338,7 @@ Objetivo
 Produção de conteúdo eficiente.
 
 Instruções
-1. Carregamento em lote por administradores e organizadores, com desfocagem e posicionamento; listagem com filtros por mapa e estado; pré-visualização no mapa.
+1. Carregamento em lote por administradores e organizadores, com desfocagem e posicionamento e aprovação automática (S3); listagem com filtros por mapa e estado; pré-visualização no mapa.
 2. Cada rota usa a política central `can(actor, action, resource)` e declara a ação exigida.
 3. Cada ação administrativa gera um registo de auditoria (ADM-06).
 4. Segue as regras da área UI para a interface (sem design próprio, i18n, acessibilidade).
@@ -2553,14 +2547,13 @@ Tarefa ADM-07: Gestão de clubes e membros
 
 Contexto específico
 Área: Painel de administração.
-Dependências (já integradas): AUT-05, ADM-05 · `[BLOQ: P24]`
-Bloqueio: depende da decisão P24. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): AUT-05, ADM-05
 
 Objetivo
 Multi-organização (P4).
 
 Instruções
-1. Criar clubes (conforme a P24), editar, gerir membros e papéis; isolamento de dados por clube (mapas, fotografias, desafios).
+1. Pedido de criação de clube por qualquer utilizador registado; aprovação ou rejeição pelo `platform_admin`, com motivo; quem pediu passa a primeiro `org_admin` (P24); editar, gerir membros e papéis; isolamento de dados por clube (mapas, fotografias, desafios).
 2. Cada rota usa a política central `can(actor, action, resource)` e declara a ação exigida.
 3. Cada ação administrativa gera um registo de auditoria (ADM-06).
 4. Segue as regras da área UI para a interface (sem design próprio, i18n, acessibilidade).
@@ -2578,7 +2571,7 @@ Resultado esperado
 Clubes funcionais e isolados.
 
 Critérios de aceitação
-Nenhum endpoint devolve recursos de outro clube sem permissão (verificado por testes); o último `org_admin` não pode sair.
+Nenhum endpoint devolve recursos de outro clube sem permissão (verificado por testes); o último `org_admin` não pode sair; um clube só fica ativo depois da aprovação; cada pedido e decisão fica na auditoria.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -2600,14 +2593,13 @@ Tarefa RNK-01: Cálculo de rankings
 
 Contexto específico
 Área: Rankings e perfis.
-Dependências (já integradas): JOG-03 · `[BLOQ: P18]`
-Bloqueio: depende da decisão P18. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): JOG-03
 
 Objetivo
 Componente competitivo.
 
 Instruções
-1. Rankings por desafio, por clube e global, segundo as regras da P18 (época, desempate, repetições); só comparam partidas com a mesma versão de pontuação.
+1. Rankings por desafio, por clube e global. Em cada desafio conta a melhor tentativa (P18). Os rankings de clube e global somam as melhores pontuações por desafio (P26). Há sempre dois períodos, a época anual (1 de janeiro a 31 de dezembro, fuso Europe/Lisbon) e o histórico acumulado (P18a). Só comparam partidas com a mesma versão de pontuação.
 2. Só se comparam partidas com a mesma versão de configuração de pontuação.
 3. Os convidados nunca entram; as contas apagadas aparecem anonimizadas ou são excluídas, conforme o ADR.
 4. Segue as regras da área UI nas páginas (sem design próprio, i18n, acessibilidade).
@@ -2625,11 +2617,11 @@ Resultado esperado
 Serviço de rankings testado.
 
 Critérios de aceitação
-Resultados deterministas; convidados e contas apagadas excluídos ou anonimizados; regras documentadas.
+Resultados deterministas; desempate documentado num ADR (provisório: menor distância total e, depois, tentativa mais antiga); convidados excluídos; contas apagadas anonimizadas; mudança de época correta à meia-noite de Lisboa.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
-Unitários e integração com cenários de desempate.
+Unitários e integração com cenários de desempate, várias tentativas no mesmo desafio e partidas em épocas diferentes (incluindo a passagem de ano).
 ```
 
 <a id="rnk-02"></a>
@@ -3299,14 +3291,13 @@ Tarefa SEG-04: Proteção de dados (RGPD)
 
 Contexto específico
 Área: Segurança e otimização.
-Dependências (já integradas): AUT-06 · `[BLOQ: P16]`
-Bloqueio: depende da decisão P16. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): AUT-06
 
 Objetivo
 Conformidade com o Regulamento (UE) 2016/679.
 
 Instruções
-1. Aplicar os prazos de retenção da P16 (tarefas de limpeza), registo das atividades de tratamento, página de privacidade (o texto jurídico é fornecido ou validado por uma pessoa com competência jurídica).
+1. Aplicar os prazos de retenção da P16 com tarefas de limpeza (convidados 24 h; aviso por e-mail às contas inativas aos 24 meses e apagamento aos 36; originais das fotografias 30 dias após rejeição ou remoção; registos técnicos 90 dias; auditoria 2 anos), registo das atividades de tratamento, página de privacidade (o texto jurídico é fornecido ou validado por uma pessoa com competência jurídica).
 2. Classifica cada problema por severidade (crítica, alta, média, baixa) com cenário de exploração concreto.
 3. Corrige apenas o que está no âmbito da tarefa; o resto vai para o relatório como tarefa proposta.
 4. Acrescenta um teste de regressão por cada falha corrigida.
@@ -3389,14 +3380,13 @@ Tarefa DEP-01: Imagens Docker de produção
 
 Contexto específico
 Área: Deploy e documentação.
-Dependências (já integradas): F3 concluída · `[BLOQ: P20]` (apenas a parte PWA)
-Bloqueio: depende da decisão P20. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): F3 concluída
 
 Objetivo
 Artefactos de produção reprodutíveis.
 
 Instruções
-1. Dockerfiles multi-etapa da API e da web (servida por um servidor estático ou pela API), utilizador não privilegiado, *health checks*; configuração PWA se aprovada na P20.
+1. Dockerfiles multi-etapa da API e da web (servida por um servidor estático ou pela API), utilizador não privilegiado, *health checks*; PWA instalável (P20): manifesto e *service worker* só para os recursos estáticos, sem jogo sem rede.
 2. Nunca coloques segredos ou credenciais reais no repositório; usa variáveis de ambiente documentadas.
 3. O deploy para produção só acontece com aprovação manual do utilizador.
 4. A documentação é escrita em português europeu, com títulos, sumário e terminologia coerente.
@@ -3414,7 +3404,7 @@ Resultado esperado
 Imagens construídas em CI.
 
 Critérios de aceitação
-Imagens sem ferramentas de desenvolvimento; arranque com migrações controladas.
+Imagens sem ferramentas de desenvolvimento; arranque com migrações controladas; a aplicação é instalável (verificação da PWA no Lighthouse); as respostas da API nunca ficam em cache no *service worker*.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -3433,14 +3423,13 @@ Tarefa DEP-02: Pipeline de deploy
 
 Contexto específico
 Área: Deploy e documentação.
-Dependências (já integradas): DEP-01, DEP-04 · `[BLOQ: P15, P22]`
-Bloqueio: depende da decisão P15, P22. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
+Dependências (já integradas): DEP-01, DEP-04
 
 Objetivo
 Pôr a versão 1.0 em produção.
 
 Instruções
-1. Deploy para o alojamento da P22 com segredos geridos, migrações, *rollback* documentado, HTTPS e SMTP da P15.
+1. Deploy num VPS na União Europeia com Docker Compose (P22): segredos geridos, migrações, *rollback* documentado, HTTPS automático, *firewall*; e-mail por um serviço transacional com servidores na UE (P15), com SPF, DKIM e DMARC.
 2. Nunca coloques segredos ou credenciais reais no repositório; usa variáveis de ambiente documentadas.
 3. O deploy para produção só acontece com aprovação manual do utilizador.
 4. A documentação é escrita em português europeu, com títulos, sumário e terminologia coerente.
@@ -3458,7 +3447,7 @@ Resultado esperado
 Deploy reprodutível.
 
 Critérios de aceitação
-Deploy só com aprovação manual do utilizador; *rollback* testado em ambiente de pré-produção.
+Deploy só com aprovação manual do utilizador; *rollback* testado em ambiente de pré-produção; os fornecedores concretos (VPS e e-mail) são aprovados pelo utilizador antes da contratação.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -3569,7 +3558,7 @@ Objetivo
 Autonomia dos utilizadores.
 
 Instruções
-1. Guia do jogador, guia do organizador (mapas, alinhamento, fotografias, desfocagem, desafios) e guia do administrador, em português europeu.
+1. Guia do jogador, guia do organizador (exportação de mapas do OCAD e do OpenOrienteering Mapper para KMZ, world file ou GeoTIFF; alinhamento; fotografias; desfocagem; desafios) e guia do administrador, em português europeu e inglês.
 2. Nunca coloques segredos ou credenciais reais no repositório; usa variáveis de ambiente documentadas.
 3. O deploy para produção só acontece com aprovação manual do utilizador.
 4. A documentação é escrita em português europeu, com títulos, sumário e terminologia coerente.

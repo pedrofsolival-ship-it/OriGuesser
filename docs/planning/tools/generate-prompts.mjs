@@ -292,16 +292,9 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Decisão | Bloqueia | Prazo (fase) |
 |---|---|---|
-| P14 licença | ARQ-01 (ficheiro LICENSE) | Início de F0 |
-| P2 formato dos mapas | MAP-06 | F2 |
-| P17 pontuação por omissão | JOG-02 (valores) | Fim de F3 |
-| P19 línguas | UI-04 (línguas adicionais) | F3 |
-| DS-01 a DS-11 (G-Design) | Todas as tarefas [VISUAL] | A partir de M1 |
-| P18 rankings | RNK-01 | Início de F5 |
-| P24 clubes | ADM-07, AUT-07 | Início de F6 |
-| P16 retenção | SEG-04, AUT-06 (prazos) | F8 |
-| P15 SMTP, P22 alojamento | DEP-02 | F8 |
-| P20 telemóvel | DEP-01 (PWA) | G-Design |
+| DS-01 a DS-11 (G-Design) | Todas as tarefas [VISUAL] (UI-11 a UI-14, TST-04) | A partir de M1 |
+
+Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já estão aprovadas. A P23 não bloqueia nenhuma tarefa da versão 1.0.
 
 ## 4. Tarefas
 
@@ -309,7 +302,7 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 |---|---|---|---|---|---|
 ${tasks.map((t) => `| ${t.id} | ${t.title.replace(' `[VISUAL]`', '')} | ${t.model} (${t.effort}) | ${t.visual || t.blocked ? 'bloqueada' : 'por iniciar'} | | ${[t.visual ? 'Espera MD' : '', t.blocked ? `Espera ${t.blocked}` : ''].filter(Boolean).join('; ')} |`).join('\n')}
 
-Nota: as tarefas com bloqueio parcial (por exemplo ARQ-01, JOG-02, UI-04, AUT-06, DEP-01) podem avançar na parte não bloqueada; o orquestrador muda o estado para \`pronta\` quando as dependências técnicas estiverem cumpridas e indica a parte em espera nas notas.
+Nota: o orquestrador muda o estado para \`pronta\` quando as dependências técnicas estiverem cumpridas.
 
 ## 5. Registo de integrações
 
@@ -323,8 +316,8 @@ Atualizar no fim de cada sessão.
 
 - **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
 - **Por validar:** nada.
-- **Perguntas abertas ao utilizador:** P14 (MIT ou Apache-2.0), necessária para ARQ-01.
-- **Próximas tarefas prontas:** ARQ-01 (depois da P14).
+- **Perguntas abertas ao utilizador:** nenhuma que bloqueie o arranque; as decisões de design (DS-01 a DS-11) recolhem-se na porta G-Design, a partir de M1.
+- **Próximas tarefas prontas:** ARQ-01.
 `;
   fs.writeFileSync(path.join(dir, 'STATUS.md'), status);
   console.log('STATUS.md created');

@@ -1,6 +1,6 @@
 # OriGuesser: Plano Mestre
 
-**Versão:** 1.0 (16 de dezembro de 2026)
+**Versão:** 1.1 (16 de dezembro de 2026)
 **Autor do planeamento:** Opus 5.5 (arquiteto)
 **Orquestrador:** Sonnet 5.5
 **Estado:** aprovado para a fase de planeamento detalhado
@@ -36,10 +36,12 @@ A versão 1.0 inclui todo o âmbito pedido:
 - rankings e perfis;
 - estatísticas e histórico.
 
-### 1.3 Fora de âmbito na versão 1.0 [PROVISÓRIA]
-- Orientação em floresta (ISOM 2017-2). A arquitetura não a deve impedir.
-- Multijogador em tempo real (decisão pendente em `USER_DECISIONS.md`).
-- Aplicações nativas para iOS e Android.
+### 1.3 Fora de âmbito na versão 1.0
+- Orientação em floresta (ISOM 2017-2). A arquitetura não a deve impedir. [PROVISÓRIA]
+- Multijogador, síncrono ou em tempo real. [APROVADA: P21]
+- Importação de ficheiros nativos do OCAD e do OpenOrienteering Mapper. [APROVADA: P2a]
+- Jogo sem ligação à rede. [APROVADA: P20]
+- Aplicações nativas para iOS e Android; a PWA instalável cobre o telemóvel. [APROVADA: P20]
 
 ## 2. Análise do repositório de referência (Openguess)
 
@@ -76,8 +78,8 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 | Área | Decisão | Estado |
 |---|---|---|
 | Mapa de resposta | Mapa de orientação (ISSprOM) | [APROVADA: P1] |
-| Formato dos mapas | Por definir; camada de importação substituível | [PENDENTE: P2] |
-| Licença | Permissiva (MIT ou Apache-2.0) | [APROVADA: P3]; variante [PENDENTE] |
+| Formato dos mapas | Imagem + KMZ/KML, imagem + world file, GeoTIFF, imagem com alinhamento manual; sem ficheiros nativos | [APROVADA: P2, P2a] |
+| Licença | MIT | [APROVADA: P3, P14] |
 | Origem das fotografias | Administradores, utilizadores com moderação, organizadores de clube | [APROVADA: P4] |
 | Servidor | API própria Node.js/TypeScript (Fastify), PostgreSQL/PostGIS, armazenamento S3, Docker | [APROVADA: P5] |
 | Pontuação | Configurável por desafio | [APROVADA: P6] |
@@ -86,6 +88,14 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 | Frontend, mapa, ORM, repositório | React + Vite, MapLibre GL JS, Drizzle, monorepo pnpm | [APROVADA: P10] |
 | Autenticação | E-mail e palavra-passe, ligação mágica, modo convidado | [APROVADA: P12] |
 | Dados pessoais nas fotografias | Desfocagem manual aplicada no servidor | [APROVADA: P13] |
+| Pontuação por omissão | 5000 pontos, máximo até 5 m, metade a 50 m, sem bónus de tempo | [APROVADA: P17] |
+| Rankings | Melhor tentativa; época anual e histórico acumulado; soma das melhores nos rankings agregados | [APROVADA: P18, P18a, P26] |
+| Clubes | Criados a pedido, com aprovação de `platform_admin` | [APROVADA: P24] |
+| Línguas | Português europeu e inglês | [APROVADA: P19] |
+| Telemóvel | PWA instalável, com rede | [APROVADA: P20] |
+| Multijogador | Não na versão 1.0 | [APROVADA: P21] |
+| Alojamento e e-mail | VPS na UE com Docker Compose; e-mail transacional na UE | [APROVADA: P22, P15] |
+| Retenção de dados | Prazos da P16 (configuráveis) | [APROVADA: P16] |
 | Design e identidade visual | Exclusivamente do utilizador | [APROVADA]; conteúdo [PENDENTE] |
 
 ## 4. Arquitetura
@@ -133,7 +143,7 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 | Georreferenciação | `packages/shared/src/georef` | Converter píxeis do mapa em coordenadas WGS84 e vice-versa | `GeoTransform { toLatLng(p: PixelPoint): LatLng; toPixel(c: LatLng): PixelPoint; residualErrorMeters: number }`, `fitAffine(controlPoints)` |
 | Pontuação | `packages/shared/src/scoring` | Calcular os pontos de uma ronda | `ScoringStrategy { id; version; compute(input: RoundResultInput, config): RoundScore }` |
 | Distância | `packages/shared/src/geo` | Distância geodésica | `haversineMeters(a, b)` |
-| Importação de mapas | `apps/api/src/modules/maps/importers` | Adaptadores por formato (pendente P2) | `MapImporter { canHandle(file); import(file): ImportedMap }` |
+| Importação de mapas | `apps/api/src/modules/maps/importers` | Adaptadores `manual`, `kmz`, `worldfile`, `geotiff` (P2) | `MapImporter { canHandle(file); import(file): ImportedMap }` |
 | Fotografias | `apps/api/src/modules/photos` | Upload, EXIF, derivados, desfocagem | `PhotoService` |
 | Moderação | `apps/api/src/modules/moderation` | Fila e decisões | `ModerationService` |
 | Jogo | `apps/api/src/modules/game` | Partidas, rondas, palpites, cronómetro | `GameService` |
@@ -149,8 +159,13 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 - Cada mapa de orientação é guardado como imagem raster, acompanhada de um conjunto de pontos de controlo (píxel e coordenada WGS84).
 - A transformação afim (6 parâmetros), ajustada por mínimos quadrados, aceita 3 ou mais pontos e devolve o erro residual em metros. Serve também para mapas rodados.
 - Para o MapLibre, calculam-se os 4 cantos da imagem com `toLatLng` e usa-se uma fonte `image` posicionada por esses cantos.
-- Os formatos de entrada (world file, GeoTIFF, KMZ, alinhamento manual) são adaptadores que produzem pontos de controlo. O **alinhamento manual** é sempre suportado, porque não depende da P2.
-- Risco: os mapas em PT-TM06 (EPSG:3763) exigem reprojeção. Se a P2 o confirmar, acrescenta-se `proj4` e reavalia-se o OpenLayers.
+- Formatos de entrada [APROVADA: P2, P2a], todos convertidos em pontos de controlo WGS84:
+  - `manual`: imagem sem georreferenciação, alinhada no painel;
+  - `kmz`: KMZ/KML com `GroundOverlay` (cantos ou caixa e rotação em WGS84);
+  - `worldfile`: imagem com `.pgw`/`.jgw`/`.tfw`, com o código EPSG indicado pelo utilizador (por omissão EPSG:3763, PT-TM06/ETRS89);
+  - `geotiff`: georreferenciação interna lida no servidor.
+- A reprojeção faz-se no servidor com `proj4`; o cliente recebe sempre WGS84. Por isso a MapLibre mantém-se (P10).
+- Ficheiros nativos (.ocd, .omap, .xmap) não são importados; o guia do organizador explica como exportar.
 
 ### 4.5 Fotografias [APROVADA: P4, P13; detalhe PROVISÓRIO]
 1. Upload multipart para a API, com limite de tamanho e verificação do tipo real (*magic bytes*).
@@ -159,15 +174,28 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 4. O original é guardado num *bucket* privado.
 5. Regiões de desfocagem (retângulos ou polígonos) são desenhadas no carregamento ou na moderação. O `sharp` aplica-as e gera derivados (vários tamanhos, WebP/AVIF) **sem EXIF**.
 6. Estados: `pending`, `approved`, `rejected`. Só as fotografias `approved` entram em desafios.
-7. As fotografias de administradores e organizadores podem ser aprovadas automaticamente, se o papel o permitir [SUGESTÃO].
+7. As fotografias de `organizer` e `platform_admin` são aprovadas automaticamente, mas a desfocagem continua obrigatória antes da publicação [APROVADA: P25, S3]. As de `player` passam sempre pela moderação.
 
 ### 4.6 Jogo e pontuação [APROVADA: P6; detalhe PROVISÓRIO]
 - Um **desafio** tem: mapa, conjunto de fotografias, número de rondas, limite de tempo opcional, visibilidade (pública, clube, privada) e uma **configuração de pontuação versionada** (`scoring_config_id`, imutável depois de usada).
 - Estratégias iniciais:
-  - `distance_exponential`: `pontos = max × exp(-d / escala)`, com `d` em metros e `escala` configurável (por exemplo, 50 m). Pontuação máxima abaixo de um raio de tolerância.
+  - `distance_exponential`: `pontos = maxPoints` se `d <= toleranceMeters`; caso contrário `pontos = round(maxPoints × 2^(-(d - toleranceMeters) / (halfPointsDistanceMeters - toleranceMeters)))`, com `d` em metros.
+  - Valores por omissão [APROVADA: P17]: `maxPoints = 5000`, `toleranceMeters = 5`, `halfPointsDistanceMeters = 50`, `timeWeight = 0`. Resultado: 5000 pontos até 5 m, 2500 a 50 m, cerca de 53 a 300 m.
   - `distance_time`: a anterior multiplicada por um fator de tempo configurável.
 - O servidor cria a partida, sorteia as fotografias, regista o início de cada ronda e **não envia a localização real antes do palpite**. O cliente envia apenas o clique já convertido em latitude e longitude (e a API valida-o).
 - Os rankings só comparam partidas com a mesma versão da configuração de pontuação.
+
+### 4.12 Rankings [APROVADA: P18, P18a, P26]
+- Em cada desafio conta a **melhor tentativa** de cada jogador.
+- Há sempre dois períodos: a **época anual** (de 1 de janeiro a 31 de dezembro, fuso Europe/Lisbon) e o **histórico acumulado**.
+- Âmbitos: por desafio, por clube e global.
+- Ranking de clube e global: **soma das melhores pontuações** de cada jogador em cada desafio do período (P26).
+- Os convidados nunca entram nos rankings.
+
+### 4.13 Plataforma, línguas e alojamento [APROVADA: P15, P19, P20, P22]
+- PWA instalável: manifesto e *service worker* apenas para os recursos estáticos; jogar exige rede (a validação anti-batota fica no servidor).
+- Interface em português europeu e inglês; o português é a língua de referência e o CI verifica que as duas têm as mesmas chaves.
+- Produção num VPS na União Europeia com Docker Compose; e-mail por um serviço transacional com servidores na UE (o fornecedor escolhe-se em F8).
 
 ### 4.7 Utilizadores, papéis e clubes [APROVADA: P4, P12; detalhe PROVISÓRIO]
 | Papel | Âmbito | Permissões principais |
@@ -207,7 +235,7 @@ A autorização é verificada no servidor através de políticas centralizadas (
 
 ### 4.11 Convenções de programação
 - Identificadores em inglês: `camelCase` para variáveis e funções, `PascalCase` para tipos e componentes, `snake_case` para tabelas e colunas SQL, `kebab-case` para ficheiros.
-- Texto da interface em português europeu, através do sistema de i18n (nunca diretamente no código).
+- Texto da interface em português europeu e inglês, através do sistema de i18n (nunca diretamente no código).
 - Validação de todas as entradas com zod, na fronteira da API.
 - Erros da API num formato único: `{ error: { code, message, details? } }`.
 - Sem lógica de negócio nos componentes React: hooks e serviços.
@@ -252,15 +280,15 @@ O detalhe está em `DEVELOPMENT_ROADMAP.md`.
 
 | ID | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|---|
-| R1 | Formato dos mapas indefinido (P2) | Alta | Alto | Alinhamento manual como base; adaptadores isolados |
+| R1 | Exportações de mapas com variantes inesperadas (P2) | Média | Médio | Alinhamento manual sempre disponível; adaptadores isolados e testados com ficheiros reais dos clubes |
 | R2 | Precisão do GPS dos telemóveis (5 a 15 m em meio urbano) inferior à escala do jogo | Alta | Alto | Correção manual da posição na moderação; tolerância configurável na pontuação |
-| R3 | Reprojeção de mapas em PT-TM06 | Média | Médio | `proj4` e reavaliação do OpenLayers se necessário |
+| R3 | Reprojeção de mapas em PT-TM06 | Média | Médio | `proj4` no servidor; testes com pontos de referência conhecidos |
 | R4 | Fotografias com dados pessoais publicadas por engano | Média | Alto | Moderação obrigatória para `player`; desfocagem aplicada antes da publicação; originais privados |
 | R5 | Batota (localização exposta, tempos falsificados) | Média | Médio | Localização só após o palpite; tempos no servidor |
 | R6 | Conflitos entre agentes no mesmo ficheiro | Média | Médio | Reservas em `STATUS.md`, worktrees, integração sequencial |
 | R7 | Âmbito da versão 1.0 extenso (P11) | Alta | Médio | Marcos internos com demonstração; prioridades MoSCoW |
 | R8 | Imagens de mapa grandes (desempenho em telemóvel) | Média | Médio | Derivados em vários tamanhos; avaliar mosaicos (tiles) em F8 |
-| R9 | Entrega de e-mails (ligação mágica) | Média | Médio | Fornecedor SMTP fiável [PENDENTE]; Mailpit em desenvolvimento |
+| R9 | Entrega de e-mails (ligação mágica) | Média | Médio | Serviço transacional na UE (P15), com SPF, DKIM e DMARC; Mailpit em desenvolvimento |
 
 ## 8. Documentos relacionados
 

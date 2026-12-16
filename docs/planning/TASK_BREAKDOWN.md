@@ -1,6 +1,6 @@
 # OriGuesser: Decomposição de Tarefas
 
-**Versão:** 1.0 (16 de dezembro de 2026)
+**Versão:** 1.1 (16 de dezembro de 2026)
 
 ## Sumário
 
@@ -56,10 +56,10 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Descrição:** criar o monorepo pnpm com `apps/web`, `apps/api`, `packages/shared` e `packages/theme` vazios, TypeScript em modo estrito, ESLint, Prettier, EditorConfig, `.gitignore`, `.nvmrc` (Node LTS) e ficheiro `LICENSE`.
 - **Objetivo:** dar uma base comum, para que os agentes trabalhem com as mesmas regras.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (medium)
-- **Dependências:** nenhuma · `[BLOQ: P14]` (apenas o ficheiro `LICENSE`)
+- **Dependências:** nenhuma
 - **Ficheiros:** `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `eslint.config.js`, `.prettierrc`, `.editorconfig`, `.nvmrc`, `LICENSE`, `*/package.json`, `*/tsconfig.json`
 - **Resultado esperado:** `pnpm install` funciona; os scripts `lint`, `typecheck`, `test`, `build` e `format` existem na raiz e em cada pacote.
-- **Critérios de aceitação:** modo `strict` ativo em todos os pacotes; importação de `@origuesser/shared` funciona a partir de `apps/web` e de `apps/api`; licença conforme a P14.
+- **Critérios de aceitação:** modo `strict` ativo em todos os pacotes; importação de `@origuesser/shared` funciona a partir de `apps/web` e de `apps/api`; ficheiro `LICENSE` com a licença MIT (P14) e campo `license: "MIT"` em todos os `package.json`.
 - **Testes:** um teste mínimo (*smoke test*) por pacote em Vitest; `pnpm lint` falha num ficheiro de teste com um erro intencional (verificado e depois removido).
 
 ### ARQ-02. Pacote partilhado (contratos e utilitários)
@@ -233,7 +233,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Dependências:** AUT-01
 - **Ficheiros:** `apps/api/src/modules/auth/guest.ts`, tarefa de limpeza
 - **Resultado esperado:** rota `/auth/guest`.
-- **Critérios de aceitação:** os convidados nunca aparecem em rankings nem guardam histórico; sessões apagadas após 24 horas (valor configurável, sujeito à P16).
+- **Critérios de aceitação:** os convidados nunca aparecem em rankings nem guardam histórico; sessões apagadas após 24 horas (P16; valor configurável).
 - **Testes:** integração: convidado não acede a desafios privados; limpeza remove os dados.
 
 ### AUT-05. Autorização por papéis
@@ -250,17 +250,17 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Descrição:** alterar nome e e-mail (com nova confirmação), alterar palavra-passe, exportar dados pessoais (JSON), apagar conta (anonimização das partidas para manter rankings coerentes).
 - **Objetivo:** controlo do utilizador sobre a conta (Regulamento (UE) 2016/679).
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
-- **Dependências:** AUT-02, AUT-05 · `[BLOQ: P16]` (apenas os prazos)
+- **Dependências:** AUT-02, AUT-05
 - **Ficheiros:** `apps/api/src/modules/account/**`
 - **Resultado esperado:** rotas `/account/*`.
-- **Critérios de aceitação:** o apagamento remove os dados pessoais e os originais das fotografias do autor (ou transfere-os, conforme a P16); a exportação inclui todos os dados pessoais.
+- **Critérios de aceitação:** o apagamento remove os dados pessoais e os originais das fotografias do autor que já não estejam em uso (os que estejam em desafios ficam associados a um autor anonimizado e seguem os prazos da P16); a exportação inclui todos os dados pessoais.
 - **Testes:** integração: exportação completa; apagamento e verificação na base de dados e no armazenamento.
 
 ### AUT-07. Convites e adesão a clubes
-- **Descrição:** convite por e-mail ou ligação para um clube com um papel; aceitação; saída do clube.
+- **Descrição:** convite por e-mail ou ligação para um clube com um papel; aceitação; saída do clube. (O pedido de criação do clube é tratado na ADM-07.)
 - **Objetivo:** gerir membros de clubes (P4).
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
-- **Dependências:** ADM-07 · `[BLOQ: P24]`
+- **Dependências:** ADM-07
 - **Ficheiros:** `apps/api/src/modules/orgs/invitations.ts`
 - **Resultado esperado:** fluxo de convite completo.
 - **Critérios de aceitação:** só `org_admin` convida; um convite não pode dar um papel superior ao de quem convida; os convites expiram.
@@ -280,7 +280,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### MAP-02. Importação de mapas e alinhamento por pontos de controlo (API)
 - **Descrição:** upload da imagem do mapa; definição dos metadados (nome, escala, norma); gravação e edição de pontos de controlo; interface `MapImporter` com o importador `manual` (sem ficheiro de georreferenciação).
-- **Objetivo:** pôr mapas no sistema independentemente da P2.
+- **Objetivo:** pôr mapas no sistema mesmo sem ficheiro de georreferenciação (formato `manual` da P2).
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
 - **Dependências:** BD-02, MAP-01, FOT-01 (abstração de armazenamento)
 - **Ficheiros:** `apps/api/src/modules/maps/**`, `packages/shared/src/contracts/maps.ts`
@@ -319,14 +319,14 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** Playwright: alinhar o mapa de teste com 4 pontos e gravar.
 
 ### MAP-06. Adaptadores de formatos de georreferenciação
-- **Descrição:** importadores para os formatos escolhidos na P2 (por exemplo world file, KMZ, GeoTIFF), com reprojeção (`proj4`) se necessário.
+- **Descrição:** importadores aprovados na P2: `kmz` (KMZ/KML com `GroundOverlay`, por cantos ou caixa e rotação), `worldfile` (`.pgw`, `.jgw`, `.tfw` com código EPSG escolhido pelo utilizador, por omissão EPSG:3763) e `geotiff` (georreferenciação interna); reprojeção para WGS84 com `proj4` no servidor. Sem ficheiros nativos OCAD/OOM (P2a).
 - **Objetivo:** importar mapas já georreferenciados sem trabalho manual.
 - **Prioridade:** S · **Complexidade:** L · **Modelo:** Opus (high)
-- **Dependências:** MAP-02 · `[BLOQ: P2]`
+- **Dependências:** MAP-02
 - **Ficheiros:** `apps/api/src/modules/maps/importers/**`
-- **Resultado esperado:** um importador por formato aprovado.
+- **Resultado esperado:** três importadores (`kmz`, `worldfile`, `geotiff`) registados na interface `MapImporter`.
 - **Critérios de aceitação:** os pontos de controlo gerados coincidem com o ficheiro de origem (erro inferior a 1 m); formatos não suportados dão erro claro.
-- **Testes:** unitários com ficheiros de exemplo por formato.
+- **Testes:** unitários com ficheiros de exemplo por formato, incluindo exportações reais do OCAD e do OpenOrienteering Mapper, e um world file em PT-TM06 com pontos de referência conhecidos.
 
 ## 5. Fotografias e metadados GPS
 
@@ -337,7 +337,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Dependências:** BD-03, AUT-05
 - **Ficheiros:** `apps/api/src/infra/storage/**`, `apps/api/src/modules/photos/upload.ts`
 - **Resultado esperado:** rota `POST /photos`.
-- **Critérios de aceitação:** rejeita ficheiros disfarçados (extensão falsa); o nome do ficheiro original não é usado como chave; só papéis autorizados.
+- **Critérios de aceitação:** rejeita ficheiros disfarçados (extensão falsa); o nome do ficheiro original não é usado como chave; só papéis autorizados; as fotografias de `organizer` e `platform_admin` ficam `approved` automaticamente depois da desfocagem (S3), as de `player` ficam `pending`.
 - **Testes:** integração com MinIO: upload válido, tipo inválido, excesso de tamanho.
 
 ### FOT-02. Extração de metadados EXIF
@@ -409,14 +409,14 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Dependências:** ARQ-02
 - **Ficheiros:** `packages/shared/src/scoring/**`
 - **Resultado esperado:** funções puras e deterministas.
-- **Critérios de aceitação:** pontuação monotonamente não crescente com a distância; máximo dentro do raio de tolerância; nunca negativa; parâmetros por omissão marcados como provisórios até à P17.
-- **Testes:** unitários e de propriedades (monotonia, limites, determinismo).
+- **Critérios de aceitação:** pontuação monotonamente não crescente com a distância; máximo dentro do raio de tolerância; nunca negativa; parâmetros por omissão da P17 (`maxPoints = 5000`, `toleranceMeters = 5`, `halfPointsDistanceMeters = 50`, `timeWeight = 0`).
+- **Testes:** unitários e de propriedades (monotonia, limites, determinismo); valores de referência com os parâmetros por omissão: 5000 pontos a 0 m e a 5 m, 2500 a 50 m, 53 a 300 m (com arredondamento ao inteiro).
 
 ### JOG-02. Gestão de desafios (API)
 - **Descrição:** CRUD de desafios: mapa, fotografias (só `approved`), número de rondas, tempo limite, visibilidade (pública, clube, privada), configuração de pontuação (cria uma nova versão quando é alterada).
 - **Objetivo:** organizadores criam treinos.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
-- **Dependências:** BD-04, JOG-01, AUT-05 · `[BLOQ: P17]` (apenas os valores por omissão)
+- **Dependências:** BD-04, JOG-01, AUT-05
 - **Ficheiros:** `apps/api/src/modules/challenges/**`, `packages/shared/src/contracts/challenges.ts`
 - **Resultado esperado:** rotas `/challenges`.
 - **Critérios de aceitação:** um desafio exige pelo menos N fotografias aprovadas (N igual ao número de rondas); alterar a pontuação de um desafio já jogado cria uma nova versão.
@@ -485,13 +485,13 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** Testing Library: proteção de rotas.
 
 ### UI-04. Infraestrutura de internacionalização
-- **Descrição:** i18n (provisório: i18next) com o português europeu como língua de referência; chaves tipadas; verificação de chaves em falta.
+- **Descrição:** i18n (provisório: i18next) com o português europeu como língua de referência e o inglês como segunda língua (P19); escolha de língua pelo navegador e manual; chaves tipadas; verificação de chaves em falta.
 - **Objetivo:** todo o texto da interface passa por traduções.
 - **Prioridade:** M · **Complexidade:** S · **Modelo:** Haiku (medium)
-- **Dependências:** ARQ-07 · `[BLOQ: P19]` (apenas as línguas adicionais)
+- **Dependências:** ARQ-07
 - **Ficheiros:** `apps/web/src/i18n/**`, `packages/shared/src/i18n-keys/**`
-- **Resultado esperado:** ficheiro `pt-PT.json` e verificação em CI.
-- **Critérios de aceitação:** CI falha se houver texto da interface sem tradução; grafia de Portugal.
+- **Resultado esperado:** ficheiros `pt-PT.json` e `en.json` e verificação em CI.
+- **Critérios de aceitação:** CI falha se houver texto da interface sem tradução ou se as duas línguas não tiverem as mesmas chaves; grafia de Portugal no português.
 - **Testes:** script de verificação de chaves.
 
 ### UI-05. Acessibilidade base
@@ -567,7 +567,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** Playwright: criar e arquivar.
 
 ### ADM-02. Gestão de fotografias
-- **Descrição:** carregamento em lote por administradores e organizadores, com desfocagem e posicionamento; listagem com filtros por mapa e estado; pré-visualização no mapa.
+- **Descrição:** carregamento em lote por administradores e organizadores, com desfocagem e posicionamento e aprovação automática (S3); listagem com filtros por mapa e estado; pré-visualização no mapa.
 - **Objetivo:** produção de conteúdo eficiente.
 - **Prioridade:** M · **Complexidade:** L · **Modelo:** Sonnet (high)
 - **Dependências:** FOT-05, FOT-06, ADM-01
@@ -617,26 +617,26 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** integração: cada ação administrativa gera um registo.
 
 ### ADM-07. Gestão de clubes e membros
-- **Descrição:** criar clubes (conforme a P24), editar, gerir membros e papéis; isolamento de dados por clube (mapas, fotografias, desafios).
+- **Descrição:** pedido de criação de clube por qualquer utilizador registado; aprovação ou rejeição pelo `platform_admin`, com motivo; quem pediu passa a primeiro `org_admin` (P24); editar, gerir membros e papéis; isolamento de dados por clube (mapas, fotografias, desafios).
 - **Objetivo:** multi-organização (P4).
 - **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (high)
-- **Dependências:** AUT-05, ADM-05 · `[BLOQ: P24]`
+- **Dependências:** AUT-05, ADM-05
 - **Ficheiros:** `apps/api/src/modules/orgs/**`, `apps/web/src/features/admin/orgs/**`
 - **Resultado esperado:** clubes funcionais e isolados.
-- **Critérios de aceitação:** nenhum endpoint devolve recursos de outro clube sem permissão (verificado por testes); o último `org_admin` não pode sair.
+- **Critérios de aceitação:** nenhum endpoint devolve recursos de outro clube sem permissão (verificado por testes); o último `org_admin` não pode sair; um clube só fica ativo depois da aprovação; cada pedido e decisão fica na auditoria.
 - **Testes:** matriz de isolamento entre dois clubes (alargamento da TST-03).
 
 ## 9. Rankings e perfis
 
 ### RNK-01. Cálculo de rankings
-- **Descrição:** rankings por desafio, por clube e global, segundo as regras da P18 (época, desempate, repetições); só comparam partidas com a mesma versão de pontuação.
+- **Descrição:** rankings por desafio, por clube e global. Em cada desafio conta a melhor tentativa (P18). Os rankings de clube e global somam as melhores pontuações por desafio (P26). Há sempre dois períodos, a época anual (1 de janeiro a 31 de dezembro, fuso Europe/Lisbon) e o histórico acumulado (P18a). Só comparam partidas com a mesma versão de pontuação.
 - **Objetivo:** componente competitivo.
 - **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (high)
-- **Dependências:** JOG-03 · `[BLOQ: P18]`
+- **Dependências:** JOG-03
 - **Ficheiros:** `apps/api/src/modules/stats/rankings.ts`
 - **Resultado esperado:** serviço de rankings testado.
-- **Critérios de aceitação:** resultados deterministas; convidados e contas apagadas excluídos ou anonimizados; regras documentadas.
-- **Testes:** unitários e integração com cenários de desempate.
+- **Critérios de aceitação:** resultados deterministas; desempate documentado num ADR (provisório: menor distância total e, depois, tentativa mais antiga); convidados excluídos; contas apagadas anonimizadas; mudança de época correta à meia-noite de Lisboa.
+- **Testes:** unitários e integração com cenários de desempate, várias tentativas no mesmo desafio e partidas em épocas diferentes (incluindo a passagem de ano).
 
 ### RNK-02. API de rankings
 - **Descrição:** rotas paginadas de rankings com filtros (desafio, clube, época).
@@ -795,10 +795,10 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** testes de regressão para cada falha corrigida.
 
 ### SEG-04. Proteção de dados (RGPD)
-- **Descrição:** aplicar os prazos de retenção da P16 (tarefas de limpeza), registo das atividades de tratamento, página de privacidade (o texto jurídico é fornecido ou validado por uma pessoa com competência jurídica).
+- **Descrição:** aplicar os prazos de retenção da P16 com tarefas de limpeza (convidados 24 h; aviso por e-mail às contas inativas aos 24 meses e apagamento aos 36; originais das fotografias 30 dias após rejeição ou remoção; registos técnicos 90 dias; auditoria 2 anos), registo das atividades de tratamento, página de privacidade (o texto jurídico é fornecido ou validado por uma pessoa com competência jurídica).
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
 - **Objetivo:** conformidade com o Regulamento (UE) 2016/679.
-- **Dependências:** AUT-06 · `[BLOQ: P16]`
+- **Dependências:** AUT-06
 - **Ficheiros:** `apps/api/src/jobs/retention.ts`, `docs/privacy/**`
 - **Resultado esperado:** limpezas automáticas e documentação.
 - **Critérios de aceitação:** os prazos são configuráveis e coincidem com a P16; os originais das fotografias são apagados no prazo definido.
@@ -817,23 +817,23 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ## 13. Deploy e documentação
 
 ### DEP-01. Imagens Docker de produção
-- **Descrição:** Dockerfiles multi-etapa da API e da web (servida por um servidor estático ou pela API), utilizador não privilegiado, *health checks*; configuração PWA se aprovada na P20.
+- **Descrição:** Dockerfiles multi-etapa da API e da web (servida por um servidor estático ou pela API), utilizador não privilegiado, *health checks*; PWA instalável (P20): manifesto e *service worker* só para os recursos estáticos, sem jogo sem rede.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (medium)
 - **Objetivo:** artefactos de produção reprodutíveis.
-- **Dependências:** F3 concluída · `[BLOQ: P20]` (apenas a parte PWA)
+- **Dependências:** F3 concluída
 - **Ficheiros:** `infra/docker/api.Dockerfile`, `infra/docker/web.Dockerfile`, `infra/docker/docker-compose.prod.yml`
 - **Resultado esperado:** imagens construídas em CI.
-- **Critérios de aceitação:** imagens sem ferramentas de desenvolvimento; arranque com migrações controladas.
+- **Critérios de aceitação:** imagens sem ferramentas de desenvolvimento; arranque com migrações controladas; a aplicação é instalável (verificação da PWA no Lighthouse); as respostas da API nunca ficam em cache no *service worker*.
 - **Testes:** construção e arranque em CI com *smoke test*.
 
 ### DEP-02. Pipeline de deploy
-- **Descrição:** deploy para o alojamento da P22 com segredos geridos, migrações, *rollback* documentado, HTTPS e SMTP da P15.
+- **Descrição:** deploy num VPS na União Europeia com Docker Compose (P22): segredos geridos, migrações, *rollback* documentado, HTTPS automático, *firewall*; e-mail por um serviço transacional com servidores na UE (P15), com SPF, DKIM e DMARC.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
 - **Objetivo:** pôr a versão 1.0 em produção.
-- **Dependências:** DEP-01, DEP-04 · `[BLOQ: P15, P22]`
+- **Dependências:** DEP-01, DEP-04
 - **Ficheiros:** `.github/workflows/deploy.yml`, `docs/ops/DEPLOY.md`
 - **Resultado esperado:** deploy reprodutível.
-- **Critérios de aceitação:** deploy só com aprovação manual do utilizador; *rollback* testado em ambiente de pré-produção.
+- **Critérios de aceitação:** deploy só com aprovação manual do utilizador; *rollback* testado em ambiente de pré-produção; os fornecedores concretos (VPS e e-mail) são aprovados pelo utilizador antes da contratação.
 - **Testes:** deploy de ensaio em pré-produção.
 
 ### DEP-03. Backups e restauro
@@ -857,7 +857,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Testes:** integração do endpoint de métricas.
 
 ### DEP-05. Manuais de utilizador e de administração
-- **Descrição:** guia do jogador, guia do organizador (mapas, alinhamento, fotografias, desfocagem, desafios) e guia do administrador, em português europeu.
+- **Descrição:** guia do jogador, guia do organizador (exportação de mapas do OCAD e do OpenOrienteering Mapper para KMZ, world file ou GeoTIFF; alinhamento; fotografias; desfocagem; desafios) e guia do administrador, em português europeu e inglês.
 - **Prioridade:** S · **Complexidade:** M · **Modelo:** Haiku (high)
 - **Objetivo:** autonomia dos utilizadores.
 - **Dependências:** F7 concluída
