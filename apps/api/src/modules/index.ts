@@ -1,0 +1,35 @@
+import type { Server } from 'node:http';
+import type { FastifyPluginAsync } from 'fastify';
+import type { Database } from '../db';
+import type { ZodTypeProvider } from '../plugins/zod';
+
+/** Dependências que a aplicação entrega a cada módulo de domínio. */
+export interface ApiModuleOptions {
+  readonly db: Database;
+}
+
+/**
+ * Módulo de domínio da API (autenticação, mapas, fotografias, jogo...). É um plugin do Fastify
+ * registado com o prefixo `/api`, com as rotas validadas por esquemas zod
+ * (`app.withTypeProvider<ZodTypeProvider>()`).
+ *
+ * Regras para quem escreve módulos:
+ *
+ * - Os hooks `onSend` e `preSerialization` **nunca lançam** (usar `try/catch`): um erro lançado
+ *   nestes hooks acontece depois de o tratamento de erros comum e o Fastify responde com o seu
+ *   formato por omissão, fora de `{ error: { code, message, details? } }`. As respostas de erro
+ *   comuns já seguem serializadas e não passam por `preSerialization`.
+ * - Só se aceita `application/json` nos corpos (o analisador de `text/plain` foi removido: 415).
+ *   As rotas que alteram estado exigem `application/json` (a verificação de origem e os
+ *   cookies da AUT-01 contam com isso: um formulário HTML não consegue enviar esse tipo sem
+ *   pré-verificação CORS).
+ * - Para erros de domínio, lançar `ApiHttpError` (`src/errors.ts`); os cabeçalhos `Allow`,
+ *   `Retry-After` e `WWW-Authenticate` podem seguir no quarto argumento.
+ */
+export type ApiModule = FastifyPluginAsync<ApiModuleOptions, Server, ZodTypeProvider>;
+
+/**
+ * Módulos registados por omissão em `/api/*`. As tarefas seguintes acrescentam aqui o seu
+ * módulo (por exemplo `authModule` na AUT-01). Vazio na ARQ-08.
+ */
+export const apiModules: readonly ApiModule[] = [];
