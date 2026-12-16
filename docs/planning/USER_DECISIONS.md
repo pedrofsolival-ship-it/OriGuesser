@@ -56,7 +56,7 @@ Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`)
 
 ## 2. Decisões pendentes
 
-A próxima pergunta ao utilizador usa o número **P31**.
+A próxima pergunta ao utilizador usa o número **P33**.
 
 ### P23. Articulação com o LidOri e o MapCompouser
 - **Contexto:** o README prevê uma eventual articulação.
@@ -104,3 +104,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a i
 | 2026-12-16 | Registo das decisões P27 a P29 (fontes da identidade visual e marca própria) | Utilizador |
 | 2026-12-16 | Integração da sessão de design (PR #2, direção B) e redação do `DESIGN_SPEC.md`; DS-01 a DS-11 com proposta, à espera de aprovação (P30) | Utilizador (decisões da sessão de design) |
 | 2026-12-16 | Aprovação do `DESIGN_SPEC.md` (P30): DS-01 a DS-11 aprovadas, com N1 e N2; marco MD atingido | Utilizador |
+| 2026-12-16 | P31 (ARQ-01 num ramo próprio, um PR por tarefa) e P32 (execução do `shared` pela API: ferramenta de execução e empacotador, tsx em desenvolvimento e esbuild na produção, mantendo as exportações do `shared` na fonte; registo em ADR na ARQ-05) | Utilizador |
