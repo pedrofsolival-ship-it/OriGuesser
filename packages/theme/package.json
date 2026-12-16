@@ -11,5 +11,8 @@
     "build": "tsc --noEmit",
     "format": "prettier --check --ignore-path ../../.gitignore .",
     "format:write": "prettier --write --ignore-path ../../.gitignore ."
+  },
+  "exports": {
+    ".": "./src/index.ts"
   }
 }
