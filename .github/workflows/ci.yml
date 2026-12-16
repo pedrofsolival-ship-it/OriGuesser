@@ -1,5 +1,5 @@
 # Integração contínua (ARQ-04).
-# Corre em cada push e em cada pull request. Os jobs não recebem segredos em PRs vindos de forks
+# Corre em cada push para o main e em cada pull request (evita execuções duplicadas nos ramos com PR). Os jobs não recebem segredos em PRs vindos de forks
 # (o GitHub não os disponibiliza), pelo que o login no Docker Hub fica ignorado nesses casos.
 #
 # Versões das ações (confirmadas em 2026-12-16 por git ls-remote, com o commit peeled para tags anotadas):
@@ -19,6 +19,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
