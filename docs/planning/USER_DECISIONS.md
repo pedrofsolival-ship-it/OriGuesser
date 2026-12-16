@@ -51,6 +51,7 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P32 | Execução do `shared` pela API | Ferramenta de execução (tsx) em desenvolvimento e empacotador (esbuild) em produção; o `shared` exporta a fonte TypeScript | 2026-12-16 | P32 (recomendação do arquiteto aceite) |
 | P33 | Servidor S3 de desenvolvimento | **chainguard/minio** (imagens fixadas por digest, porque só há etiquetas `latest`); cliente `chainguard/minio-client`; o `minio/minio` oficial não está acessível no Docker Hub (consulta de 2026-12-16) | 2026-12-16 | P33 |
 | P34 | Versão de Node alvo | **Node 26** (LTS ativa desde 2026-10-28, suporte até 2029-04-30, segundo o calendário oficial do Node.js) | 2026-12-16 | P34 |
+| P35 | `engines.node` | Alvo **Node 26** (`.nvmrc` e CI); mínimo suportado `>=22.22.2` (exigido por `react-router` e `jsdom`) enquanto o `engine-strict` estiver ativo | 2026-12-16 | P35 (recomendação do arquiteto aceite ao integrar o PR #13) |
 | D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
 | D-PAPEIS | Papéis dos modelos | Opus 5.5 como arquiteto e planeador; Sonnet 5.5 como orquestrador; restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
 | D-LINGUA | Língua | Documentação e comunicação em português europeu; identificadores de código em inglês | 2026-12-16 | Pedido inicial |
@@ -60,7 +61,7 @@ Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`)
 
 ## 2. Decisões pendentes
 
-A próxima pergunta ao utilizador usa o número **P35**.
+A próxima pergunta ao utilizador usa o número **P36**.
 
 ### P23. Articulação com o LidOri e o MapCompouser
 - **Contexto:** o README prevê uma eventual articulação.
