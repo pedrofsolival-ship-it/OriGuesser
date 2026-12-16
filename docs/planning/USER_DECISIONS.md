@@ -42,6 +42,9 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P21 | Multijogador | **Sem multijogador** na versão 1.0 | 2026-12-16 | P21 |
 | P22 | Alojamento | **VPS na União Europeia com Docker Compose** | 2026-12-16 | P22 |
 | P26 | Rankings de clube e global | **Soma das melhores pontuações** de cada jogador em cada desafio do período | 2026-12-16 | P26 |
+| P27 | Fontes da identidade visual (DS-11) | Combinar **referências do utilizador**, **um tema ou template externo**, **a identidade LidOri** e **a cartografia de orientação** | 2026-12-16 | P27 |
+| P28 | Identidade LidOri | **Ainda não existe** | 2026-12-16 | P28 |
+| P29 | Marca (DS-01) | O OriGuesser terá **marca própria**, desenvolvida pelo utilizador com o **Claude Design**, a partir do prompt `docs/design/CLAUDE_DESIGN_PROMPT.md` | 2026-12-16 | P29 |
 | P24 | Criação de clubes | **Qualquer utilizador pede a criação; um `platform_admin` aprova**; quem pede passa a primeiro `org_admin` | 2026-12-16 | P24 |
 | P25 | Sugestões do arquiteto | Aprovadas **S1**, **S3** e **S4** (ver ponto 4) | 2026-12-16 | P25 |
 | D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
@@ -53,7 +56,7 @@ Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`)
 
 ## 2. Decisões pendentes
 
-A próxima pergunta ao utilizador usa o número **P27**.
+A próxima pergunta ao utilizador usa o número **P30**.
 
 ### P23. Articulação com o LidOri e o MapCompouser
 - **Contexto:** o README prevê uma eventual articulação.
@@ -65,7 +68,7 @@ A próxima pergunta ao utilizador usa o número **P27**.
 
 | ID | Elemento | Estado |
 |---|---|---|
-| DS-01 | Nome visual, logótipo e identidade gráfica (marca OriGuesser e relação com a LidOri) | [PENDENTE] |
+| DS-01 | Nome visual, logótipo e identidade gráfica | Marca própria aprovada (P29); conteúdo [PENDENTE], em desenvolvimento no Claude Design |
 | DS-02 | Paleta de cores | [PENDENTE] |
 | DS-03 | Tipografia | [PENDENTE] |
 | DS-04 | Temas claro e escuro (existência, alternância, preferência do sistema) | [PENDENTE] |
@@ -75,7 +78,7 @@ A próxima pergunta ao utilizador usa o número **P27**.
 | DS-08 | Animações e transições | [PENDENTE] |
 | DS-09 | Iconografia | [PENDENTE] |
 | DS-10 | Estilo do marcador do palpite, da linha até ao local correto e do resultado da ronda | [PENDENTE] |
-| DS-11 | Referências externas a adotar (temas, templates, plataformas) | [PENDENTE] |
+| DS-11 | Referências externas a adotar (temas, templates, plataformas) | Fontes aprovadas (P27); referências e tema concretos [PENDENTE] |
 
 Até haver decisão, a interface usa apenas o tema neutro de desenvolvimento, explicitamente provisório (ver `MASTER_PLAN.md`, ponto 4.9).
 
@@ -94,3 +97,4 @@ Até haver decisão, a interface usa apenas o tema neutro de desenvolvimento, ex
 |---|---|---|
 | 2026-12-16 | Criação do registo com as decisões P1 a P13 | Utilizador |
 | 2026-12-16 | Registo das decisões P2, P2a, P14 a P22 e P24 a P26; restam pendentes a P23 e as DS-01 a DS-11 | Utilizador |
+| 2026-12-16 | Registo das decisões P27 a P29 (fontes da identidade visual e marca própria) | Utilizador |
