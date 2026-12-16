@@ -1,7 +1,7 @@
 import { createApiError } from '@origuesser/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiClientError, apiErrorCodeFromStatus } from './api-error';
+import { ApiClientError, apiErrorCodeFromStatus, isNetworkError } from './api-error';
 import { createApiClient } from './client';
 
 const ItemSchema = z.object({ id: z.string(), name: z.string() });
@@ -42,7 +42,35 @@ describe('createApiClient success responses', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/items?page=2&q=x+y');
     expect(init.method).toBe('GET');
-    expect(init.credentials).toBe('include');
+    expect(init.credentials).toBe('same-origin');
+  });
+
+  it('lets the credentials policy be changed', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: 'a', name: 'b' }));
+    const client = createApiClient({
+      baseUrl: '/api',
+      credentials: 'include',
+      fetch: fetchMock,
+    });
+    await client.get('/items', ItemSchema);
+    expect((fetchMock.mock.calls[0] as [string, RequestInit])[1].credentials).toBe('include');
+  });
+
+  it('merges global and per-request headers, the latter winning', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ id: 'a', name: 'b' }));
+    const getHeaders = vi.fn().mockReturnValue({ 'X-Csrf': 'global', 'X-A': '1' });
+    const client = createApiClient({
+      baseUrl: '/api',
+      getHeaders,
+      fetch: fetchMock,
+    });
+    await client.post('/items', ItemSchema, { n: 1 }, { headers: { 'X-Csrf': 'request' } });
+    const headers = (fetchMock.mock.calls[0] as [string, RequestInit])[1].headers as Record<
+      string,
+      string
+    >;
+    expect(headers).toMatchObject({ 'X-Csrf': 'request', 'X-A': '1', Accept: 'application/json' });
+    expect(getHeaders).toHaveBeenCalledWith({ method: 'POST', path: '/items' });
   });
 
   it('sends a JSON body with POST', async () => {
@@ -100,17 +128,67 @@ describe('createApiClient error responses', () => {
     expect(error).toMatchObject({ status: 503, code: 'service_unavailable', fromServer: false });
   });
 
-  it('uses internal_error as the last resort for unmapped statuses', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response('', { status: 502 }));
+  it.each([502, 504])('maps the proxy status %i to service_unavailable', async (status) => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('', { status }));
     const error = await catchError(clientWith(fetchMock).get('/x', ItemSchema));
-    expect(error).toMatchObject({ status: 502, code: 'internal_error' });
+    expect(error).toMatchObject({ status, code: 'service_unavailable', fromServer: false });
   });
 
-  it('turns a network failure into an internal_error with status 0', async () => {
+  it('uses internal_error as the last resort for unmapped statuses', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('', { status: 507 }));
+    const error = await catchError(clientWith(fetchMock).get('/x', ItemSchema));
+    expect(error).toMatchObject({ status: 507, code: 'internal_error' });
+  });
+
+  it('keeps the server message and details for an unknown error code', async () => {
+    const body = { error: { code: 'new_code', message: 'Newer API.', details: { a: 1 } } };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(body, 409));
+    const error = await catchError(clientWith(fetchMock).get('/x', ItemSchema));
+    expect(error).toMatchObject({
+      status: 409,
+      code: 'conflict',
+      message: 'Newer API.',
+      details: { a: 1 },
+    });
+  });
+
+  it('turns a network failure into service_unavailable with status 0', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     const error = await catchError(clientWith(fetchMock).get('/x', ItemSchema));
-    expect(error).toMatchObject({ status: 0, code: 'internal_error', fromServer: false });
+    expect(error).toMatchObject({ status: 0, code: 'service_unavailable', fromServer: false });
     expect(error.cause).toBeInstanceOf(TypeError);
+    expect(isNetworkError(error)).toBe(true);
+  });
+
+  it('turns a failure while reading the body into an ApiClientError', async () => {
+    const broken = {
+      ok: true,
+      status: 200,
+      text: () => Promise.reject(new TypeError('terminated')),
+    } as unknown as Response;
+    const error = await catchError(
+      clientWith(vi.fn().mockResolvedValue(broken)).get('/x', ItemSchema),
+    );
+    expect(error).toMatchObject({ status: 0, code: 'service_unavailable' });
+  });
+
+  it('distinguishes invalid JSON from a contract mismatch', async () => {
+    const invalid = vi.fn().mockResolvedValue(new Response('{oops', { status: 200 }));
+    const e1 = await catchError(clientWith(invalid).get('/x', ItemSchema));
+    expect(e1).toMatchObject({
+      code: 'internal_error',
+      message: 'The API response is not valid JSON.',
+    });
+    const mismatch = vi.fn().mockResolvedValue(jsonResponse({ id: 1 }));
+    const e2 = await catchError(clientWith(mismatch).get('/x', ItemSchema));
+    expect(e2.message).toContain('expected contract');
+  });
+
+  it('accepts an empty 204 response with z.undefined()', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(
+      clientWith(fetchMock).request({ method: 'DELETE', path: '/x', schema: z.undefined() }),
+    ).resolves.toBeUndefined();
   });
 
   it('does not wrap an aborted request', async () => {
@@ -135,6 +213,8 @@ describe('apiErrorCodeFromStatus', () => {
     [429, 'rate_limited'],
     [500, 'internal_error'],
     [503, 'service_unavailable'],
+    [502, 'service_unavailable'],
+    [504, 'service_unavailable'],
     [418, 'internal_error'],
   ])('maps %i to %s', (status, code) => {
     expect(apiErrorCodeFromStatus(status)).toBe(code);

@@ -10,13 +10,13 @@ import { createQueryClient } from './query-client';
 import { routes } from './routes';
 
 export interface AppProps {
-  /** Overrides for tests: query client, API client and router. */
+  /** Substituições para testes: cliente de consultas, cliente da API e router. */
   queryClient?: QueryClient;
   apiClient?: ApiClient;
   router?: DataRouter;
 }
 
-/** Root component: providers (i18n, API client, TanStack Query) and the router. */
+/** Componente raiz: fornecedores (i18n, cliente da API, TanStack Query) e router. */
 export function App(props: AppProps) {
   const [queryClient] = useState(() => props.queryClient ?? createQueryClient());
   const [apiClient] = useState(

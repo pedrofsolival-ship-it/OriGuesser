@@ -1,7 +1,7 @@
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useTranslation } from '../../lib/i18n';
 
-/** Empty home page: only an accessible heading until the design gate (G-Design). */
+/** Página inicial vazia: apenas um título acessível, até à porta de design (G-Design). */
 export function HomePage() {
   const { t } = useTranslation();
   return (

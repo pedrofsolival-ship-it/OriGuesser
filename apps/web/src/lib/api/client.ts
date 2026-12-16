@@ -3,23 +3,38 @@ import { ApiClientError, apiErrorFromResponse } from './api-error';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
+/** Cabeçalhos adicionais de um pedido. */
+export type RequestHeaders = Readonly<Record<string, string>>;
+
 export interface ApiRequestOptions<TSchema extends z.ZodType> {
   method?: HttpMethod;
-  /** Path under the API base URL, starting with `/`. */
+  /** Caminho sob o URL base da API, começado por `/`. */
   path: string;
-  /** Schema of the successful response body (from `@origuesser/shared`). Never `strictObject`. */
+  /**
+   * Esquema do corpo da resposta de sucesso (de `@origuesser/shared`, nunca `strictObject`).
+   * Respostas sem corpo (204) exigem `z.undefined()`.
+   */
   schema: TSchema;
-  /** JSON request body. Validate it with the contract schema before calling. */
+  /** Corpo JSON do pedido. Deve ser validado com o esquema do contrato antes da chamada. */
   body?: unknown;
   query?: Readonly<Record<string, string | number | boolean | undefined>>;
+  /** Cabeçalhos deste pedido; prevalecem sobre os de `getHeaders`. */
+  headers?: RequestHeaders;
   signal?: AbortSignal;
 }
 
 export interface ApiClientOptions {
-  /** Base URL of the API without trailing slash, for example `/api`. */
+  /** URL base da API sem barra final, por exemplo `/api`. */
   baseUrl: string;
-  /** `fetch` implementation; defaults to the global one. Injected in tests. */
+  /** Implementação de `fetch`; por omissão a global. Substituída nos testes. */
   fetch?: typeof fetch;
+  /** Política de credenciais; por omissão `same-origin` (a API é servida na mesma origem). */
+  credentials?: RequestCredentials;
+  /**
+   * Ponto de extensão para cabeçalhos globais calculados a cada pedido (por exemplo, o
+   * token CSRF da tarefa de autenticação).
+   */
+  getHeaders?: (request: { method: HttpMethod; path: string }) => RequestHeaders | undefined;
 }
 
 export interface ApiClient {
@@ -29,13 +44,13 @@ export interface ApiClient {
   get<TSchema extends z.ZodType>(
     path: string,
     schema: TSchema,
-    options?: Pick<ApiRequestOptions<TSchema>, 'query' | 'signal'>,
+    options?: Pick<ApiRequestOptions<TSchema>, 'query' | 'signal' | 'headers'>,
   ): Promise<z.output<TSchema>>;
   post<TSchema extends z.ZodType>(
     path: string,
     schema: TSchema,
     body?: unknown,
-    options?: Pick<ApiRequestOptions<TSchema>, 'signal'>,
+    options?: Pick<ApiRequestOptions<TSchema>, 'signal' | 'headers'>,
   ): Promise<z.output<TSchema>>;
 }
 
@@ -48,19 +63,23 @@ function buildUrl(baseUrl: string, path: string, query: ApiRequestOptions<z.ZodT
   return `${baseUrl}${path}${qs === '' ? '' : `?${qs}`}`;
 }
 
-async function readJson(response: Response): Promise<unknown> {
+type JsonRead = { readonly valid: true; readonly value: unknown } | { readonly valid: false };
+
+/** Lê o corpo como JSON; corpo vazio dá `undefined` e texto inválido dá `valid: false`. */
+async function readJson(response: Response): Promise<JsonRead> {
   const text = await response.text();
-  if (text === '') return undefined;
+  if (text === '') return { valid: true, value: undefined };
   try {
-    return JSON.parse(text) as unknown;
+    return { valid: true, value: JSON.parse(text) as unknown };
   } catch {
-    return undefined;
+    return { valid: false };
   }
 }
 
 /**
- * Creates a typed HTTP client for the API. Every failure (error response, network failure,
- * invalid success body) is raised as an {@link ApiClientError} in the common error format.
+ * Cria o cliente HTTP tipado da API. Qualquer falha (resposta de erro, falha de rede, falha na
+ * leitura do corpo, corpo de sucesso inválido) é lançada como {@link ApiClientError} no formato
+ * comum de erro.
  */
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
@@ -69,8 +88,17 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     req: ApiRequestOptions<TSchema>,
   ): Promise<z.output<TSchema>> {
     const doFetch = options.fetch ?? fetch;
-    const headers: Record<string, string> = { Accept: 'application/json' };
-    const init: RequestInit = { method: req.method ?? 'GET', headers, credentials: 'include' };
+    const method = req.method ?? 'GET';
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...options.getHeaders?.({ method, path: req.path }),
+      ...req.headers,
+    };
+    const init: RequestInit = {
+      method,
+      headers,
+      credentials: options.credentials ?? 'same-origin',
+    };
     if (req.body !== undefined) {
       headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(req.body);
@@ -78,23 +106,34 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (req.signal) init.signal = req.signal;
 
     let response: Response;
+    let payload: JsonRead;
     try {
       response = await doFetch(buildUrl(baseUrl, req.path, req.query), init);
+      payload = await readJson(response);
     } catch (cause) {
       if (req.signal?.aborted) throw cause;
       throw new ApiClientError({
         status: 0,
-        code: 'internal_error',
-        message: 'Network error: no response from the API.',
+        code: 'service_unavailable',
+        message: 'Network error: no complete response from the API.',
         fromServer: false,
         cause,
       });
     }
 
-    const payload = await readJson(response);
-    if (!response.ok) throw apiErrorFromResponse(response.status, payload);
+    if (!response.ok) {
+      throw apiErrorFromResponse(response.status, payload.valid ? payload.value : undefined);
+    }
+    if (!payload.valid) {
+      throw new ApiClientError({
+        status: response.status,
+        code: 'internal_error',
+        message: 'The API response is not valid JSON.',
+        fromServer: false,
+      });
+    }
 
-    const parsed = req.schema.safeParse(payload);
+    const parsed = req.schema.safeParse(payload.value);
     if (!parsed.success) {
       throw new ApiClientError({
         status: response.status,

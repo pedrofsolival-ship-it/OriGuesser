@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { isApiClientError } from '../lib/api';
 
-/** Query client: client errors (4xx) are not retried; other failures are retried once. */
+/** Cliente de consultas: erros 4xx não são repetidos; as restantes falhas são repetidas uma vez. */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {

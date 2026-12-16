@@ -10,7 +10,10 @@ describe('message catalogues', () => {
 
   it('contain every shared translation key with a non-empty text', () => {
     for (const messages of Object.values(catalogues)) {
-      for (const key of I18N_KEYS) expect(messages[key]).not.toBe('');
+      for (const key of I18N_KEYS) {
+        expect(messages[key]).toEqual(expect.any(String));
+        expect(messages[key]).not.toBe('');
+      }
     }
   });
 });
