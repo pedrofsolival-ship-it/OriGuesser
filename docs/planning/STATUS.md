@@ -1,6 +1,6 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 16 de dezembro de 2026 · **Fase atual:** F0 (em curso) · **Último marco:** nenhum
+**Atualizado em:** 16 de dezembro de 2026 · **Fase atual:** F0 (a fechar com a TST-01) · **Último marco:** M0 (fundações), 2026-12-16
 
 ## Sumário
 
@@ -10,7 +10,7 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Marco | Descrição | Estado | Data |
 |---|---|---|---|
-| M0 | Fundações | por atingir | |
+| M0 | Fundações | atingido | 2026-12-16 (CI verde com PostGIS; `check.sh` do Docker verde) |
 | M1 | Contas e papéis | por atingir | |
 | M2 | Mapas e fotografias | por atingir | |
 | M3 | Partida jogável (sem design) | por atingir | |
@@ -25,7 +25,7 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Tarefa | Agente (modelo) | Ramo | Ficheiros e diretórios reservados | Desde |
 |---|---|---|---|---|
-| ARQ-08 | Sonnet | task/arq-08-api-skeleton | `apps/api/**`, `.env.example` | 2026-12-16 |
+| TST-01 | Sonnet | task/tst-01-test-infra | `vitest.workspace.ts`, `apps/api/test/**`, `apps/api/package.json` | 2026-12-16 |
 
 ## 3. Decisões pendentes que bloqueiam trabalho
 
@@ -46,7 +46,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-05 | Convenções e registos de decisão | Sonnet (medium) | concluída | | PR #6; falta o teste de ligações (ARQ-05a) |
 | ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | concluída | | PR #7 |
 | ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | concluída | | PR #10; subtarefa Node 26 e ESLint: PR #13 |
-| ARQ-08 | Esqueleto da API | Sonnet (high) | em revisão | | correções da revisão do Opus em curso |
+| ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
 | BD-01 | Esquema do núcleo | Opus (high) | por iniciar | |  |
 | BD-02 | Esquema de mapas | Opus (high) | por iniciar | |  |
 | BD-03 | Esquema de fotografias e moderação | Opus (high) | por iniciar | |  |
@@ -103,7 +103,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | EST-02 | Estatísticas pessoais | Sonnet (high) | por iniciar | |  |
 | EST-03 | Estatísticas por desafio | Sonnet (medium) | por iniciar | |  |
 | EST-04 | Interface de histórico e estatísticas | Sonnet (medium) | por iniciar | |  |
-| TST-01 | Infraestrutura de testes | Sonnet (high) | por iniciar | |  |
+| TST-01 | Infraestrutura de testes | Sonnet (high) | em curso | | |
 | TST-02 | Testes ponta a ponta | Sonnet (high) | por iniciar | |  |
 | TST-03 | Matriz de autorização | Sonnet (high) | por iniciar | |  |
 | TST-04 | Regressão visual | Sonnet (medium) | por iniciar | |  |
@@ -135,4 +135,4 @@ Atualizar no fim de cada sessão.
 - **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
 - **Por validar:** nada.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas prontas:** subtarefa ARQ-05a (verificação de ligações internas); BD-01 depois da ARQ-08 integrada; CI com PostGIS (serviço do job) depois da ARQ-08.
+- **Próximas tarefas prontas:** TST-01 (em curso); BD-01 e subtarefa ARQ-05a (verificação de ligações internas) a seguir.
