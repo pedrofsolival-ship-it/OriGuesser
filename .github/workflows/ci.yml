@@ -91,6 +91,34 @@ jobs:
       - name: Formatação
         run: pnpm format
 
+  # Testes de integração da API com Testcontainers (TST-01): PostgreSQL com PostGIS e MinIO arrancados pelos próprios testes.
+  # Não usa `services` nem login no Docker Hub: as imagens vêm de mirror.gcr.io (PostGIS e Ryuk) e de cgr.dev (MinIO e cliente),
+  # fixadas em apps/api/test/setup/images.ts. Corre em paralelo com o job quality, que mantém o teste antigo com DATABASE_URL.
+  integration:
+    name: Integração (Testcontainers com PostgreSQL/PostGIS e MinIO)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Instalar Node.js (versão indicada em .nvmrc, com cache do pnpm)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependências (lockfile fixo)
+        run: pnpm install --frozen-lockfile
+
+      - name: Testes de integração
+        run: pnpm test:integration
+
   docker:
     name: Serviços Docker (verificação do ambiente de desenvolvimento)
     runs-on: ubuntu-24.04

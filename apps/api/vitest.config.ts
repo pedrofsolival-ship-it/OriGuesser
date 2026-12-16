@@ -7,7 +7,9 @@ import { defineConfig } from 'vitest/config';
  * da pasta `test`). Os testes com Testcontainers (ficheiros `*.integration.test.ts` da pasta `test`)
  * pertencem a `test/vitest.integration.config.ts`.
  *
- * Cobertura (`pnpm test:coverage`): mede apenas o que estes testes executam, sem base de dados.
+ * Cobertura (`pnpm test:coverage`, que corre dentro de `apps/api`): no modo `projects` (`vitest.workspace.ts`) o Vitest
+ * ignora o `coverage` de cada projeto, por isso a cobertura só vale quando este ficheiro é a configuração principal.
+ * Mede apenas o que estes testes executam, sem base de dados.
  * Os limiares são um piso: ficam ligeiramente abaixo do valor medido e só devem subir.
  * Nunca se baixam para fazer passar uma alteração; excluir ficheiros da medição exige justificação na revisão.
  */

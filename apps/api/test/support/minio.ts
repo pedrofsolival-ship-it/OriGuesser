@@ -11,6 +11,9 @@ export interface TestBucket {
   readonly endpoint: string;
   readonly accessKey: string;
   readonly secretKey: string;
+  /** Região S3 (`us-east-1`) e estilo de endereçamento (`forcePathStyle: true`) para clientes S3. */
+  readonly region: string;
+  readonly forcePathStyle: boolean;
   /** Guarda um texto como objeto. */
   putText(key: string, text: string): Promise<void>;
   /** Lê um objeto como texto. */
@@ -59,6 +62,8 @@ export async function createTestBucket(
     endpoint: minio.endpoint,
     accessKey: minio.accessKey,
     secretKey: minio.secretKey,
+    region: minio.region,
+    forcePathStyle: minio.forcePathStyle,
     async putText(key, text) {
       // O texto e o destino passam como argumentos do shell (`$1`, `$2`), nunca interpolados no comando.
       await run(minio, [

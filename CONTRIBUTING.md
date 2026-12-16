@@ -28,7 +28,9 @@ Executar na raiz e confirmar que passam antes de integrar:
 |---|---|
 | `pnpm lint` | ESLint em todos os pacotes |
 | `pnpm typecheck` | Verificação de tipos (`tsc --noEmit`), incluindo os testes |
-| `pnpm test` | Testes (Vitest) |
+| `pnpm test` | Testes unitários (Vitest), sem Docker |
+| `pnpm test:integration` | Testes de integração da API com Testcontainers (PostgreSQL/PostGIS e MinIO); exige Docker |
+| `pnpm test:coverage` | Testes unitários da API com cobertura (V8) e limiares mínimos |
 | `pnpm build` | Compilação ou verificação de cada pacote |
 | `pnpm format` | Verificação do Prettier em código e configuração, não em Markdown (`pnpm format:write` aplica as correções) |
 
@@ -46,7 +48,7 @@ Resumo do `MASTER_PLAN.md`, ponto 4.11, com o pormenor dos ADR.
 | Tipos, interfaces e componentes React | `PascalCase` | `RoundScore`, `OrienteeringMapView` |
 | Constantes de lista | `UPPER_SNAKE_CASE`, no plural | `USER_ROLES` |
 | Tabelas e colunas SQL | `snake_case` | `scoring_configs` |
-| Ficheiros e pastas | `kebab-case`; testes ao lado, com `.test.ts` | `api-error.test.ts` |
+| Ficheiros e pastas | `kebab-case`; testes ao lado, com `.test.ts` (exceção: em `apps/api/test/`, `*.unit.test.ts` e `*.integration.test.ts`) | `api-error.test.ts` |
 | Propriedades JSON | `camelCase` | `retryAfterSeconds` |
 
 Os pormenores dos contratos (esquemas `*Schema`, identificadores tipados, unidades no nome) estão no ADR-0002.
@@ -85,6 +87,8 @@ Não se copia, traduz nem parafraseia código do Openguess (GPL-3.0). O projeto 
 
 - Todo o comportamento novo tem testes (Vitest nos testes unitários; `fastify.inject` com Testcontainers nos testes da API; Playwright nos testes de ponta a ponta, E2E, de *end-to-end*).
 - Os testes novos têm de falhar sem a alteração que cobrem.
+- Na API, os testes unitários ficam ao lado do código (`src/**/*.test.ts`) e os que precisam de PostgreSQL ou MinIO em `apps/api/test/integration/*.integration.test.ts` (utilitários e instruções em `apps/api/test/README.md`). Os utilitários de teste têm testes `*.unit.test.ts` ao lado.
+- Os testes esperam por condições observáveis (`vi.waitFor`, `expect.poll`), nunca por pausas fixas.
 - Nunca se desativam, saltam nem enfraquecem testes existentes. Se um teste está errado, corrige-se e explica-se no PR.
 - Nunca se declara um passo como feito sem o ter executado: um teste que falha ou um passo em falta dizem-se no relatório.
 

@@ -42,8 +42,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
     await stopAll();
     const failure = postgresResult.status === 'rejected' ? postgresResult : minioResult;
     throw new Error(
-      'Could not start the integration test containers. Docker must be running and able to pull ' +
-        `${images.postgis}, ${images.minio} and ${images.minioClient} ` +
+      'Could not start the integration test containers. Docker must be running and reachable ' +
+        '(DOCKER_HOST) and able to pull ' +
+        `${images.postgis}, ${images.minio}, ${images.minioClient} and ${images.ryuk} ` +
         '(configure TEST_POSTGIS_IMAGE, TEST_MINIO_IMAGE, TEST_MINIO_CLIENT and RYUK_CONTAINER_IMAGE for another registry). ' +
         'Use `pnpm test` for the unit tests, which need no Docker.',
       { cause: failure.status === 'rejected' ? (failure.reason as unknown) : undefined },

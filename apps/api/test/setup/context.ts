@@ -21,6 +21,10 @@ export interface MinioInfo {
   readonly endpoint: string;
   readonly accessKey: string;
   readonly secretKey: string;
+  /** Região S3 a indicar aos clientes (a do MinIO por omissão). */
+  readonly region: string;
+  /** O MinIO só serve *buckets* no caminho (`endpoint/bucket/chave`): os clientes S3 têm de o usar. */
+  readonly forcePathStyle: boolean;
   /** Contentor com o cliente `mc` (ligado ao MinIO pela rede interna do Docker). */
   readonly clientContainerId: string;
 }

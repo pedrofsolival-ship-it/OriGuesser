@@ -11,14 +11,14 @@
     "pnpm": ">=10.28.0 <11"
   },
   "scripts": {
-    "lint": "pnpm -r lint",
+    "lint": "pnpm -r lint && eslint vitest.workspace.ts",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "test:integration": "vitest run --config vitest.workspace.ts --project api-integration",
     "test:coverage": "pnpm --filter @origuesser/api test:coverage",
     "build": "pnpm -r build",
-    "format": "pnpm -r format && prettier --check --ignore-unknown *.js *.json pnpm-workspace.yaml .prettierrc .editorconfig .gitignore",
-    "format:write": "pnpm -r format:write && prettier --write --ignore-unknown *.js *.json pnpm-workspace.yaml .prettierrc .editorconfig .gitignore"
+    "format": "pnpm -r format && prettier --check --ignore-unknown *.js *.ts *.json pnpm-workspace.yaml .prettierrc .editorconfig .gitignore",
+    "format:write": "pnpm -r format:write && prettier --write --ignore-unknown *.js *.ts *.json pnpm-workspace.yaml .prettierrc .editorconfig .gitignore"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -30,5 +30,13 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "cpu-features",
+      "esbuild",
+      "protobufjs",
+      "ssh2"
+    ]
   }
 }

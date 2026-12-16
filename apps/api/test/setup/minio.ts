@@ -64,6 +64,8 @@ export async function startMinio(image: string, clientImage: string): Promise<St
         endpoint: minio.getConnectionUrl(),
         accessKey,
         secretKey,
+        region: 'us-east-1',
+        forcePathStyle: true,
         clientContainerId: client.getId(),
       },
       stop: stopAll,

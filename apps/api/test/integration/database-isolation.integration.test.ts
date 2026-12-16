@@ -1,6 +1,7 @@
 import { describe, expect, inject, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
+import { createDatabase } from '../../src/db';
 import { buildConnectionUrl } from '../setup/connection';
 import { createTestDatabase, useTestDatabase, type TestDatabase } from '../support';
 
@@ -30,19 +31,25 @@ describe('per-test isolation (scope: test)', () => {
 describe('per-suite isolation (scope: suite)', () => {
   const getDatabase = useTestDatabase();
 
-  it('keeps the data written by earlier tests of the same suite', async () => {
+  // Um único teste: o que o isolamento por suite garante é partilhar a base de dados dentro do
+  // ficheiro, e dois testes dependentes da ordem de execução falhariam com `--sequence.shuffle`.
+  it('shares one database across the whole suite', async () => {
     await getDatabase().database.orm.execute(sql`create table suite_probe (id integer)`);
     await getDatabase().database.orm.execute(sql`insert into suite_probe values (1)`);
 
-    expect(await tableExists(getDatabase(), 'suite_probe')).toBe(true);
-  });
-
-  it('still sees that data in the next test, because the suite shares one database', async () => {
-    const result = await getDatabase().database.orm.execute<{ total: string }>(
-      sql`select count(*)::text as total from suite_probe`,
-    );
-
-    expect(result.rows[0]?.total).toBe('1');
+    // A mesma suite, outra ligação: o pool abre ligações novas e continua a ver os dados.
+    const other = createDatabase({
+      connectionString: getDatabase().url,
+      onError: () => undefined,
+    });
+    try {
+      const result = await other.orm.execute<{ total: string }>(
+        sql`select count(*)::text as total from suite_probe`,
+      );
+      expect(result.rows[0]?.total).toBe('1');
+    } finally {
+      await other.close();
+    }
   });
 });
 

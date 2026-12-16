@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
@@ -19,5 +20,7 @@ export default defineConfig({
     // Os testes esperam por condições observáveis; os prazos são só o limite de segurança.
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    // Cada worker abre ligações ao mesmo PostgreSQL (`max_connections=300`); limita-se o paralelismo em máquinas grandes.
+    maxWorkers: Math.min(8, availableParallelism()),
   },
 });
