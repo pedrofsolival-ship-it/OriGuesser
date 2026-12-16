@@ -28,3 +28,7 @@ Estas ideias descrevem a intenção do projeto e não correspondem a funcionalid
 - Versão para orientação urbana.
 - Extensão posterior à orientação em floresta.
 - Eventual articulação com o LidOri e o MapCompouser (a confirmar).
+
+## Planeamento
+
+Os documentos de planeamento e de orquestração multi-modelo estão em [`docs/planning/`](docs/planning/MASTER_PLAN.md).

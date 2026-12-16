@@ -1,0 +1,100 @@
+# OriGuesser: Registo de Decisões do Utilizador
+
+**Atualizado em:** 16 de dezembro de 2026 (segunda ronda de decisões)
+
+## Sumário
+
+Este documento regista todas as decisões que pertencem ao utilizador. Nenhum modelo de IA (incluindo o orquestrador) pode tomar, alterar ou contornar estas decisões. Quando uma tarefa depende de uma decisão **[PENDENTE]**, essa tarefa fica bloqueada até o utilizador decidir.
+
+## Regras de utilização
+
+1. Só o utilizador altera o estado de uma decisão para **[APROVADA]**.
+2. O orquestrador pode acrescentar decisões pendentes novas, com contexto, opções e impacto. Não pode escolher uma opção.
+3. Cada decisão aprovada indica a data e a origem (pergunta, mensagem ou documento).
+4. Uma decisão aprovada só é revista com autorização expressa do utilizador. A revisão fica registada no histórico, no fim deste documento.
+5. As perguntas ao utilizador fazem-se **uma de cada vez**, numeradas com o prefixo P (continuando a numeração atual).
+
+## 1. Decisões aprovadas
+
+| ID | Tema | Decisão | Data | Origem |
+|---|---|---|---|---|
+| P1 | Mapa de resposta | O jogador marca o local num **mapa de orientação** (ISSprOM 2019-2), não num mapa genérico | 2026-12-16 | P1 |
+| P3 | Licença | Licença **livre permissiva**; o código é reescrito de raiz; **proibido copiar código do Openguess** (GPL-3.0) | 2026-12-16 | P3 |
+| P4 | Origem das fotografias | Podem carregar fotografias: **administradores**, **utilizadores registados (com moderação)** e **organizadores de clube** | 2026-12-16 | P4 |
+| P5 | Servidor | **API própria em Node.js/TypeScript (Fastify) + PostgreSQL com PostGIS + armazenamento compatível S3, em Docker** | 2026-12-16 | P5 |
+| P6 | Pontuação | **Configurável por desafio** (fórmula e parâmetros escolhidos pelo organizador) | 2026-12-16 | P6 |
+| P7 | Modelos de IA | Só a família Claude, **sem o Fable 5.2**: Opus 5.5, Sonnet 5.5 e Haiku 5.5 | 2026-12-16 | P7 e P8 |
+| P8 | Esforço dos modelos | Esforço de raciocínio **no máximo `high`** em todos os modelos; nunca `xhigh` nem `max` | 2026-12-16 | P10 |
+| P10 | Pilha técnica | **React + Vite**, **MapLibre GL JS**, **Drizzle ORM**, **monorepo pnpm** | 2026-12-16 | P10 |
+| P11 | Âmbito da versão 1.0 | **Todo o âmbito pedido**: jogo, administração, moderação, clubes, rankings, perfis, estatísticas e histórico | 2026-12-16 | P11 |
+| P12 | Autenticação | **E-mail e palavra-passe**, **ligação mágica por e-mail** e **modo convidado** (sem rankings nem histórico) | 2026-12-16 | P12 |
+| P13 | Dados pessoais nas fotografias | **Desfocagem manual** de rostos e matrículas, desenhada no carregamento ou na moderação e aplicada no servidor antes da publicação | 2026-12-16 | P13 |
+| P2 | Formato dos mapas | Aceitam-se **imagem + KMZ/KML**, **imagem + world file** (com indicação da projeção, por exemplo PT-TM06/EPSG:3763), **GeoTIFF** e **imagem sem georreferenciação** (alinhamento manual por pontos de controlo) | 2026-12-16 | P2 |
+| P2a | Ficheiros nativos | **Não** se importam ficheiros nativos do OCAD nem do OpenOrienteering Mapper (.ocd, .omap, .xmap); os organizadores usam as exportações acima. O guia do organizador descreve o procedimento de exportação | 2026-12-16 | P2a |
+| P14 | Variante da licença | **MIT** | 2026-12-16 | P14 |
+| P15 | Envio de e-mail | **Serviço transacional com servidores na UE**; o fornecedor concreto é escolhido em F8 | 2026-12-16 | P15 |
+| P16 | Retenção de dados (RGPD) | Sessões de convidado: 24 h. Contas inativas: aviso aos 24 meses, apagamento aos 36. Originais das fotografias: enquanto estiverem em uso e até 30 dias após rejeição ou remoção. Registos técnicos: 90 dias. Auditoria: 2 anos. Valores configuráveis; a política de privacidade final é validada por uma pessoa com competência jurídica | 2026-12-16 | P16 |
+| P17 | Pontuação por omissão | Perfil **equilibrado**: 5000 pontos por ronda; pontuação máxima até 5 m; acima disso `5000 × 2^(-(d - 5) / 45)`, ou seja, metade dos pontos a 50 m e cerca de 53 pontos a 300 m; sem bónus de tempo. Cada organizador pode alterar por desafio (P6) | 2026-12-16 | P17 |
+| P18 | Tentativas nos rankings | Conta a **melhor tentativa** de cada jogador em cada desafio | 2026-12-16 | P18 |
+| P18a | Períodos dos rankings | **Ambos**: ranking da **época anual** (reinicia a 1 de janeiro) e ranking **histórico acumulado**, lado a lado | 2026-12-16 | P18a |
+| P19 | Línguas da interface | **Português europeu e inglês** | 2026-12-16 | P19 |
+| P20 | Utilização no telemóvel | **PWA instalável**; jogar exige ligação à rede | 2026-12-16 | P20 |
+| P21 | Multijogador | **Sem multijogador** na versão 1.0 | 2026-12-16 | P21 |
+| P22 | Alojamento | **VPS na União Europeia com Docker Compose** | 2026-12-16 | P22 |
+| P26 | Rankings de clube e global | **Soma das melhores pontuações** de cada jogador em cada desafio do período | 2026-12-16 | P26 |
+| P27 | Fontes da identidade visual (DS-11) | Combinar **referências do utilizador**, **um tema ou template externo**, **a identidade LidOri** e **a cartografia de orientação** | 2026-12-16 | P27 |
+| P28 | Identidade LidOri | **Ainda não existe** | 2026-12-16 | P28 |
+| P29 | Marca (DS-01) | O OriGuesser terá **marca própria**, desenvolvida pelo utilizador com o **Claude Design**, a partir do prompt `docs/design/CLAUDE_DESIGN_PROMPT.md` | 2026-12-16 | P29 |
+| P24 | Criação de clubes | **Qualquer utilizador pede a criação; um `platform_admin` aprova**; quem pede passa a primeiro `org_admin` | 2026-12-16 | P24 |
+| P25 | Sugestões do arquiteto | Aprovadas **S1**, **S3** e **S4** (ver ponto 4) | 2026-12-16 | P25 |
+| D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
+| D-PAPEIS | Papéis dos modelos | Opus 5.5 como arquiteto e planeador; Sonnet 5.5 como orquestrador; restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
+| D-LINGUA | Língua | Documentação e comunicação em português europeu; identificadores de código em inglês | 2026-12-16 | Pedido inicial |
+
+
+Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`) em pontos de controlo WGS84. Por isso a MapLibre GL JS (P10) mantém-se adequada e não é preciso reavaliar o OpenLayers.
+
+## 2. Decisões pendentes
+
+A próxima pergunta ao utilizador usa o número **P30**.
+
+### P23. Articulação com o LidOri e o MapCompouser
+- **Contexto:** o README prevê uma eventual articulação.
+- **Bloqueia:** nenhuma tarefa da versão 1.0. Pode influenciar, no futuro, a importação de mapas e uma autenticação partilhada.
+
+## 3. Decisões de design (todas pendentes)
+
+**Nenhum agente pode decidir nem implementar nenhum destes elementos.** A porta **G-Design** (ver `DEVELOPMENT_ROADMAP.md`) é uma sessão com o utilizador para recolher estas decisões. O utilizador pode fornecer referências, imagens, templates ou temas de plataformas externas.
+
+| ID | Elemento | Estado |
+|---|---|---|
+| DS-01 | Nome visual, logótipo e identidade gráfica | Marca própria aprovada (P29); conteúdo [PENDENTE], em desenvolvimento no Claude Design |
+| DS-02 | Paleta de cores | [PENDENTE] |
+| DS-03 | Tipografia | [PENDENTE] |
+| DS-04 | Temas claro e escuro (existência, alternância, preferência do sistema) | [PENDENTE] |
+| DS-05 | Estilo visual geral (por exemplo, inspirado na cartografia de orientação ou outro) | [PENDENTE] |
+| DS-06 | Layout das páginas e composição do ecrã de jogo (fotografia e mapa) | [PENDENTE] |
+| DS-07 | Componentes visuais (botões, cartões, formulários, tabelas, navegação) | [PENDENTE] |
+| DS-08 | Animações e transições | [PENDENTE] |
+| DS-09 | Iconografia | [PENDENTE] |
+| DS-10 | Estilo do marcador do palpite, da linha até ao local correto e do resultado da ronda | [PENDENTE] |
+| DS-11 | Referências externas a adotar (temas, templates, plataformas) | Fontes aprovadas (P27); referências e tema concretos [PENDENTE] |
+
+Até haver decisão, a interface usa apenas o tema neutro de desenvolvimento, explicitamente provisório (ver `MASTER_PLAN.md`, ponto 4.9).
+
+## 4. Sugestões do arquiteto
+
+| ID | Sugestão | Estado |
+|---|---|---|
+| S1 | Entregar os três modelos de carregamento de fotografias por etapas dentro da versão 1.0: primeiro administradores (F2), depois moderação (F4), por fim clubes (F6) | [APROVADA: P25] |
+| S2 | Alojar a produção na União Europeia | Coberta pela P22 |
+| S3 | Aprovar automaticamente as fotografias de `organizer` e `platform_admin`, mantendo sempre a desfocagem | [APROVADA: P25] |
+| S4 | Demonstração ao utilizador no fim de cada fase (marco interno), antes de avançar para a seguinte | [APROVADA: P25] |
+
+## 5. Histórico de alterações
+
+| Data | Alteração | Autorizada por |
+|---|---|---|
+| 2026-12-16 | Criação do registo com as decisões P1 a P13 | Utilizador |
+| 2026-12-16 | Registo das decisões P2, P2a, P14 a P22 e P24 a P26; restam pendentes a P23 e as DS-01 a DS-11 | Utilizador |
+| 2026-12-16 | Registo das decisões P27 a P29 (fontes da identidade visual e marca própria) | Utilizador |
