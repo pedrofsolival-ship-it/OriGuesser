@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Verifica os serviços do ambiente de desenvolvimento (ARQ-03). Executado em CI na ARQ-04.
 #
-# Requisitos: docker (com o plugin compose) e curl.
+# Requisitos: docker (com o plugin compose, v2.20 ou superior) e curl.
 # Variáveis: ENV_FILE (por omissão, <raiz>/.env; se não existir, usa <raiz>/.env.example).
-# As variáveis já definidas no ambiente têm prioridade sobre o ficheiro (por exemplo MINIO_IMAGE em CI).
+# As variáveis já definidas no ambiente têm prioridade sobre o ficheiro.
 # Código de saída: 0 se todas as verificações passarem; 1 caso contrário.
 
 set -euo pipefail
@@ -56,6 +56,7 @@ else
   fail "minio-init terminou com erro (ver: docker compose logs minio-init)"
 fi
 
+
 # 1. PostGIS: a extensão tem de estar instalada na base de dados de desenvolvimento.
 ext_name="$("${COMPOSE[@]}" exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc \
   "SELECT extname FROM pg_extension WHERE extname = 'postgis';" | tr -d '[:space:]')"
@@ -67,13 +68,16 @@ else
   fail "extensão PostGIS não está ativa na base $POSTGRES_DB"
 fi
 
-# 2. MinIO: escrita e leitura de um objeto com as credenciais de exemplo, depois remoção.
-#    Corre dentro de um contentor com o cliente AWS CLI, na mesma rede do MinIO.
+# 2. MinIO: escrita e leitura de um objeto com as credenciais do ambiente, depois remoção.
+#    Corre dentro de um contentor minio-init (cliente mc, na mesma rede do MinIO).
 s3_check='set -e
-key="check-$(date +%s)-$$.txt"
-printf "ok" | aws --endpoint-url http://minio:9000 s3 cp - "s3://$MINIO_BUCKET/$key" >/dev/null
-content="$(aws --endpoint-url http://minio:9000 s3 cp "s3://$MINIO_BUCKET/$key" -)"
-aws --endpoint-url http://minio:9000 s3 rm "s3://$MINIO_BUCKET/$key" >/dev/null
+f="/tmp/check-$$.txt"
+key="check-$$.txt"
+printf "ok" > "$f"
+mc cp "$f" "local/$MINIO_BUCKET/$key" >/dev/null
+content="$(mc cat "local/$MINIO_BUCKET/$key")"
+mc rm "local/$MINIO_BUCKET/$key" >/dev/null
+rm -f "$f"
 [ "$content" = "ok" ]'
 if "${COMPOSE[@]}" run --rm -T --no-deps --entrypoint /bin/sh minio-init -c "$s3_check" >/dev/null 2>&1; then
   pass "MinIO aceita escrita e leitura no bucket $MINIO_BUCKET"

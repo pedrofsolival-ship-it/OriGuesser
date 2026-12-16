@@ -2,6 +2,8 @@
 # Serviços: PostgreSQL 16 com PostGIS, MinIO (armazenamento compatível S3) e Mailpit (e-mail de teste).
 # Uso e variáveis: ver infra/docker/README.md. Os valores de exemplo estão em .env.example (raiz do repositório).
 # Todas as portas ficam ligadas apenas a 127.0.0.1.
+# As imagens do MinIO são da Chainguard, fixadas por digest do índice multi-arquitetura (verificadas a 2026-12-16).
+# A etiqueta indicada em cada comentário serve apenas de referência humana; o digest é o que se usa.
 
 name: origuesser-dev
 
@@ -24,8 +26,11 @@ services:
       retries: 20
       start_period: 10s
 
+  # Servidor MinIO (imagem Chainguard, latest, 2026-12-15). Sem shell nem curl, por isso não tem health check
+  # dentro do contentor: a prontidão é verificada pelo minio-init, que tenta de novo até o servidor responder.
+  # A imagem executa só o binário minio, sem argumentos, pelo que o comando é explícito.
   minio:
-    image: ${MINIO_IMAGE:?Definir MINIO_IMAGE no ficheiro .env com uma etiqueta verificada (ver infra/docker/README.md)}
+    image: chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
     command: server /data --console-address ":9001"
     restart: unless-stopped
     environment:
@@ -36,28 +41,30 @@ services:
       - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 5s
 
-  # Cria o bucket de desenvolvimento depois de o MinIO estar pronto. Termina com código 0 e não reinicia.
+  # Cria o bucket de desenvolvimento quando o servidor responde (tenta durante até cerca de dois minutos).
+  # Imagem Chainguard minio-client, variante latest-dev (com shell). Termina com código 0 e não reinicia.
   minio-init:
-    image: amazon/aws-cli:2.44.1
+    image: chainguard/minio-client@sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb
     depends_on:
       minio:
-        condition: service_healthy
+        condition: service_started
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - >-
-        aws --endpoint-url http://minio:9000 s3api head-bucket --bucket "$$MINIO_BUCKET" >/dev/null 2>&1 ||
-        aws --endpoint-url http://minio:9000 s3api create-bucket --bucket "$$MINIO_BUCKET"
+      - |
+        set -eu
+        tentativas=0
+        until mc ready local >/dev/null 2>&1; do
+          tentativas=$$((tentativas + 1))
+          if [ "$$tentativas" -ge 60 ]; then
+            echo "O MinIO não ficou pronto a tempo." >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        mc mb --ignore-existing "local/$$MINIO_BUCKET"
     environment:
-      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-origuesser-dev}
-      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Definir MINIO_ROOT_PASSWORD no ficheiro .env (ver infra/docker/README.md)}
-      AWS_DEFAULT_REGION: us-east-1
+      MC_HOST_local: http://${MINIO_ROOT_USER:-origuesser-dev}:${MINIO_ROOT_PASSWORD:?Definir MINIO_ROOT_PASSWORD no ficheiro .env (ver infra/docker/README.md)}@minio:9000
       MINIO_BUCKET: ${MINIO_BUCKET:-origuesser-dev}
     restart: "no"
 
