@@ -35,6 +35,23 @@ jobs:
     name: Qualidade (lint, tipos, testes, build, formatação)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Base de dados PostgreSQL com PostGIS para os testes de integração da API.
+    # A imagem vem do espelho público do Google (mirror.gcr.io), que não tem o limite de pedidos anónimos do Docker Hub.
+    # Credenciais apenas de teste, efémeras e sem relação com segredos reais.
+    services:
+      postgres:
+        image: mirror.gcr.io/postgis/postgis:16-3.7
+        env:
+          POSTGRES_USER: origuesser
+          POSTGRES_PASSWORD: origuesser-ci-only
+          POSTGRES_DB: origuesser
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U origuesser -d origuesser"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - name: Obter o código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,7 +78,11 @@ jobs:
       - name: Tipos
         run: pnpm typecheck
 
-      - name: Testes unitários
+      # REQUIRE_DATABASE=1 faz os testes de integração falharem (em vez de serem saltados) se a base de dados não responder.
+      - name: Testes (unitários e de integração com PostgreSQL)
+        env:
+          DATABASE_URL: postgres://origuesser:origuesser-ci-only@127.0.0.1:5432/origuesser
+          REQUIRE_DATABASE: '1'
         run: pnpm test
 
       - name: Build
