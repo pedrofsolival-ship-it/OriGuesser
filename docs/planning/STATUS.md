@@ -1,6 +1,6 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 16 de dezembro de 2026 · **Fase atual:** F0 (por iniciar) · **Último marco:** nenhum
+**Atualizado em:** 16 de dezembro de 2026 · **Fase atual:** F0 (em curso) · **Último marco:** nenhum
 
 ## Sumário
 
@@ -25,7 +25,8 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Tarefa | Agente (modelo) | Ramo | Ficheiros e diretórios reservados | Desde |
 |---|---|---|---|---|
-| | | | | |
+| ARQ-03 | Haiku | task/arq-03-docker-dev | `infra/docker/**`, `.env.example` | 2026-12-16 |
+| ARQ-07 | Sonnet | task/arq-07-web-skeleton | `apps/web/**` | 2026-12-16 |
 
 ## 3. Decisões pendentes que bloqueiam trabalho
 
@@ -39,13 +40,13 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 
 | Tarefa | Título | Modelo | Estado | Ramo | Notas |
 |---|---|---|---|---|---|
-| ARQ-01 | Monorepo e configuração base | Sonnet (medium) | por iniciar | |  |
-| ARQ-02 | Pacote partilhado (contratos e utilitários) | Opus (high) | por iniciar | |  |
-| ARQ-03 | Docker para desenvolvimento | Haiku (medium) | por iniciar | |  |
+| ARQ-01 | Monorepo e configuração base | Sonnet (medium) | concluída | | PR #4 |
+| ARQ-02 | Pacote partilhado (contratos e utilitários) | Opus (high) | concluída | | PR #5, integrada com o PR #4 |
+| ARQ-03 | Docker para desenvolvimento | Haiku (medium) | em curso | | P33 decidida; a rever imagens chainguard |
 | ARQ-04 | Integração contínua | Haiku (medium) | por iniciar | |  |
-| ARQ-05 | Convenções e registos de decisão | Sonnet (medium) | por iniciar | |  |
-| ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | por iniciar | |  |
-| ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | por iniciar | |  |
+| ARQ-05 | Convenções e registos de decisão | Sonnet (medium) | concluída | | PR #6; falta o teste de ligações (ARQ-05a) |
+| ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | concluída | | PR #7 |
+| ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | em curso | |  |
 | ARQ-08 | Esqueleto da API | Sonnet (high) | por iniciar | |  |
 | BD-01 | Esquema do núcleo | Opus (high) | por iniciar | |  |
 | BD-02 | Esquema de mapas | Opus (high) | por iniciar | |  |
@@ -135,4 +136,4 @@ Atualizar no fim de cada sessão.
 - **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
 - **Por validar:** nada.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas prontas:** ARQ-01.
+- **Próximas tarefas prontas:** ARQ-04 (depois da ARQ-03), ARQ-08 (depois da ARQ-03); subtarefa de alinhamento com o Node 26 (P34) depois da ARQ-07.

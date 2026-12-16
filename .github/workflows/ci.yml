@@ -1,0 +1,98 @@
+# Integração contínua (ARQ-04).
+# Corre em cada push para o main e em cada pull request (evita execuções duplicadas nos ramos com PR). Os jobs não recebem segredos em PRs vindos de forks
+# (o GitHub não os disponibiliza), pelo que o login no Docker Hub fica ignorado nesses casos.
+#
+# Versões das ações (confirmadas em 2026-12-16 por git ls-remote, com o commit peeled para tags anotadas):
+#   actions/checkout@v7.0.1        (release "Latest" em github.com/actions/checkout/releases)
+#   pnpm/action-setup@v6.1.1       (release "Latest" em github.com/pnpm/action-setup/releases)
+#   actions/setup-node@v7.2.0      (release "Latest" em github.com/actions/setup-node/releases)
+# ALERTA: as páginas de releases não mostram o ano de publicação; a validação humana fica pendente.
+# Os SHA foram obtidos por git ls-remote e confirmados na revisão; a primeira execução real (PR #11, 2026-12-16) terminou com sucesso.
+#
+# Docker Hub: a imagem postgis/postgis só existe no Docker Hub, que limita pedidos anónimos.
+# O login é feito SÓ se os segredos DOCKERHUB_USERNAME e DOCKERHUB_TOKEN existirem no repositório.
+# Sem segredos o passo não faz login e o workflow não falha. Os segredos só existem no ambiente desse passo.
+#
+# Este workflow não se executa localmente; a verificação faz-se nos pull requests.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Só cancela execuções de pull requests; as de push para o main terminam sempre.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Qualidade (lint, tipos, testes, build, formatação)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Deve vir antes do setup-node: o cache do pnpm precisa do pnpm instalado.
+      # Não se indica version: a ação lê a versão do campo packageManager do package.json.
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Instalar Node.js (versão indicada em .nvmrc, com cache do pnpm)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependências (lockfile fixo)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Tipos
+        run: pnpm typecheck
+
+      - name: Testes unitários
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Formatação
+        run: pnpm format
+
+  docker:
+    name: Serviços Docker (verificação do ambiente de desenvolvimento)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Login no Docker Hub (só se os segredos existirem)
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          else
+            echo "Segredos do Docker Hub não definidos: pedidos anónimos."
+          fi
+
+      - name: Preparar o ficheiro de ambiente de exemplo
+        run: cp .env.example .env
+
+      - name: Arrancar os serviços e verificar PostGIS, MinIO e Mailpit
+        run: bash infra/docker/check.sh

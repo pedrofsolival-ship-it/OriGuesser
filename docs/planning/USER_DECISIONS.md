@@ -47,6 +47,10 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P29 | Marca (DS-01) | O OriGuesser terá **marca própria**, desenvolvida pelo utilizador com o **Claude Design**, a partir do prompt `docs/design/CLAUDE_DESIGN_PROMPT.md` | 2026-12-16 | P29 |
 | P24 | Criação de clubes | **Qualquer utilizador pede a criação; um `platform_admin` aprova**; quem pede passa a primeiro `org_admin` | 2026-12-16 | P24 |
 | P25 | Sugestões do arquiteto | Aprovadas **S1**, **S3** e **S4** (ver ponto 4) | 2026-12-16 | P25 |
+| P31 | Organização do código | **Um ramo e um PR por tarefa**, a partir do `main` | 2026-12-16 | P31 |
+| P32 | Execução do `shared` pela API | Ferramenta de execução (tsx) em desenvolvimento e empacotador (esbuild) em produção; o `shared` exporta a fonte TypeScript | 2026-12-16 | P32 (recomendação do arquiteto aceite) |
+| P33 | Servidor S3 de desenvolvimento | **chainguard/minio** (imagens fixadas por digest, porque só há etiquetas `latest`); cliente `chainguard/minio-client`; o `minio/minio` oficial não está acessível no Docker Hub (consulta de 2026-12-16) | 2026-12-16 | P33 |
+| P34 | Versão de Node alvo | **Node 26** (LTS ativa desde 2026-10-28, suporte até 2029-04-30, segundo o calendário oficial do Node.js) | 2026-12-16 | P34 |
 | D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
 | D-PAPEIS | Papéis dos modelos | Opus 5.5 como arquiteto e planeador; Sonnet 5.5 como orquestrador; restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
 | D-LINGUA | Língua | Documentação e comunicação em português europeu; identificadores de código em inglês | 2026-12-16 | Pedido inicial |
@@ -56,7 +60,7 @@ Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`)
 
 ## 2. Decisões pendentes
 
-A próxima pergunta ao utilizador usa o número **P33**.
+A próxima pergunta ao utilizador usa o número **P35**.
 
 ### P23. Articulação com o LidOri e o MapCompouser
 - **Contexto:** o README prevê uma eventual articulação.
@@ -105,3 +109,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a i
 | 2026-12-16 | Integração da sessão de design (PR #2, direção B) e redação do `DESIGN_SPEC.md`; DS-01 a DS-11 com proposta, à espera de aprovação (P30) | Utilizador (decisões da sessão de design) |
 | 2026-12-16 | Aprovação do `DESIGN_SPEC.md` (P30): DS-01 a DS-11 aprovadas, com N1 e N2; marco MD atingido | Utilizador |
 | 2026-12-16 | P31 (ARQ-01 num ramo próprio, um PR por tarefa) e P32 (execução do `shared` pela API: ferramenta de execução e empacotador, tsx em desenvolvimento e esbuild na produção, mantendo as exportações do `shared` na fonte; registo em ADR na ARQ-05) | Utilizador |
+| 2026-12-16 | P33 (chainguard/minio) e P34 (Node 26) | Utilizador |

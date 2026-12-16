@@ -58,7 +58,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 ### 4. Formato de erro da API
 
 - Corpo: `{ error: { code, message, details? } }` (`ApiErrorBodySchema`).
-- `code` pertence ao catálogo `API_ERROR_CODES`: `validation_error`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `internal_error`. Cada código tem um estado HTTP por omissão em `API_ERROR_HTTP_STATUS` (400, 401, 403, 404, 409, 429 e 500, respetivamente).
+- `code` pertence ao catálogo `API_ERROR_CODES`: `validation_error`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `rate_limited`, `payload_too_large`, `unsupported_media_type`, `internal_error` e `service_unavailable` (10 códigos). Cada código tem um estado HTTP por omissão em `API_ERROR_HTTP_STATUS` (400, 401, 403, 404, 409, 429, 413, 415, 500 e 503, respetivamente).
 - `message` é uma descrição técnica em inglês, para quem desenvolve e para os registos. A interface não a mostra: usa o código para obter a mensagem traduzida (chave `errors.<code>`, ver ponto 7).
 - `details` é opcional e estruturado. Nunca contém *stack traces*, dados pessoais nem informação que permita batota. Num `validation_error`, tem a forma `{ issues: [{ path, code, message }] }` (`ValidationErrorDetailsSchema`), produzida por `createValidationError` a partir de um `ZodError`.
 - Os erros constroem-se com `createApiError(code, message, details?)`. Com `exactOptionalPropertyTypes`, a propriedade `details` é omitida quando não existe; nunca é enviada como `undefined`.
@@ -99,7 +99,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 ## Decisões complementares (revisão da ARQ-02)
 
 1. Geração dos identificadores: UUID v4 gerado pela base de dados por omissão; confirmar na BD-01.
-2. Código de erro desconhecido ou corpo que não cumpre `ApiErrorBodySchema` (erro do Fastify, falha de rede): o cliente (ARQ-07) sintetiza um erro a partir do estado HTTP e usa `internal_error` como último recurso.
+2. Código de erro desconhecido ou corpo que não cumpre `ApiErrorBodySchema` (erro do Fastify, falha de rede): o cliente (ARQ-07) sintetiza um erro a partir do estado HTTP e usa `internal_error` como último recurso. Perante um código desconhecido com corpo no formato comum, o cliente deduz o código do estado HTTP mas conserva `message` e `details` do servidor. Falha de rede (sem resposta, estado 0) e os estados 502 e 504 (sintetizados) correspondem a `service_unavailable`.
 3. A AUT-05 usa `packages/shared/src/auth/**` para ações, recursos e permissões, e importa `UserRole` de `contracts/roles.ts`.
 4. PWA: o *service worker* guarda só recursos estáticos, nunca respostas da API (P20); a atualização é forçada a cada publicação (ARQ-06); as respostas são lidas de forma tolerante (ver regra acima).
 5. O UUID nulo e o UUID máximo são aceites, sem `refine`: o PostgreSQL aceita-os e uma `refine` seria ignorada por `z.toJSONSchema`, tornando o OpenAPI mais permissivo do que a validação real.

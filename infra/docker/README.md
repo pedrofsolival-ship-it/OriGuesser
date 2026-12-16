@@ -47,7 +47,7 @@ Imagens usadas, com os digests verificados em 2026-12-16:
 - Servidor `cgr.dev/chainguard/minio`: `sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c` (etiqueta `latest`, publicada a 2026-12-15).
 - Cliente `cgr.dev/chainguard/minio-client`, variante com shell (usada no `minio-init` e no teste do `check.sh`): `sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb` (etiqueta `latest-dev`).
 - Mailpit `ghcr.io/axllent/mailpit:v1.35.1`: `sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721`.
-- PostgreSQL `postgis/postgis:16-3.7`: só existe no Docker Hub, pelo que é fixado por etiqueta. A ARQ-04 deve autenticar-se no Docker Hub com um segredo do repositório, para evitar o limite de pedidos anónimos.
+- PostgreSQL `postgis/postgis:16-3.7`: só existe no Docker Hub, pelo que é fixado por etiqueta. A integração contínua (`.github/workflows/ci.yml`) autentica-se no Docker Hub apenas se existirem os segredos do repositório `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`; sem eles, os pedidos são anónimos e sujeitos ao limite do Docker Hub.
 
 Pontos a ter em conta sobre as imagens do MinIO:
 
@@ -113,7 +113,7 @@ O script arranca `db`, `minio` e `mailpit` (se necessário) e executa o `minio-i
 3. que o endpoint de saúde do MinIO responde a partir do anfitrião (`/minio/health/live`);
 4. que a API do Mailpit responde.
 
-Termina com código 0 se tudo passar e com código 1 caso contrário. Em caso de falha, imprime `docker compose logs --tail=50` dos serviços. Não remove contentores nem volumes. Requer `docker` e `curl`. Para usar um projeto Compose separado, defina `COMPOSE_PROJECT_NAME`. A ARQ-04 executa este script em CI.
+Termina com código 0 se tudo passar e com código 1 caso contrário. Em caso de falha, imprime `docker compose logs --tail=50` dos serviços. Não remove contentores nem volumes. Requer `docker` e `curl`. Para usar um projeto Compose separado, defina `COMPOSE_PROJECT_NAME`. A integração contínua executa este script (job `docker`).
 
 ## Validação da configuração (sem arrancar contentores)
 
