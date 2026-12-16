@@ -83,7 +83,7 @@ Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já 
 | UI-03 | Navegação e estrutura de páginas | Sonnet (medium) | por iniciar | |  |
 | UI-04 | Infraestrutura de internacionalização | Haiku (medium) | por iniciar | |  |
 | UI-05 | Acessibilidade base | Sonnet (high) | por iniciar | |  |
-| UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | por iniciar | |  |
+| UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | em validação | | `DESIGN_SPEC.md` escrito; espera aprovação do utilizador (P30) |
 | UI-11 | Aplicação dos tokens aprovados | Sonnet (high) | bloqueada | | Espera MD |
 | UI-12 | Layouts e componentes aprovados | Sonnet (high) | bloqueada | | Espera MD |
 | UI-13 | Animações e transições aprovadas | Sonnet (medium) | bloqueada | | Espera MD |
@@ -134,5 +134,5 @@ Atualizar no fim de cada sessão.
 
 - **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
 - **Por validar:** nada.
-- **Perguntas abertas ao utilizador:** nenhuma que bloqueie o arranque; as decisões de design (DS-01 a DS-11) recolhem-se na porta G-Design, a partir de M1.
+- **Perguntas abertas ao utilizador:** P30 (aprovação do `docs/design/DESIGN_SPEC.md`, marco MD). Não bloqueia o arranque da F0.
 - **Próximas tarefas prontas:** ARQ-01.
