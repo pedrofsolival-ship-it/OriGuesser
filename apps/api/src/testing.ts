@@ -9,6 +9,9 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
     host: '127.0.0.1',
     port: 3000,
     logLevel: 'silent',
+    shutdownTimeoutMs: 8_000,
+    requestTimeoutMs: 60_000,
+    databaseStatementTimeoutMs: 15_000,
     databaseUrl: 'postgres://user:secret-password@127.0.0.1:5432/origuesser',
     ...overrides,
   };
@@ -52,4 +55,23 @@ export function createLogCapture(): {
         .map((line) => JSON.parse(line) as Record<string, unknown>),
     text: () => chunks.join(''),
   };
+}
+
+/** Como se comportam os testes de integração com PostgreSQL: correm, saltam (com aviso) ou falham. */
+export type IntegrationMode = 'run' | 'skip' | 'fail';
+
+/**
+ * Decide o modo dos testes de integração. Com a base de dados disponível (`skipReason`
+ * indefinido) correm. Sem ela, saltam, a não ser que `REQUIRE_DATABASE=1` (por exemplo, na CI
+ * com um serviço PostgreSQL): nesse caso falham, para nunca ficarem silenciosamente por correr.
+ *
+ * @param skipReason Motivo pelo qual a base de dados não está disponível, ou `undefined`.
+ * @param env Ambiente onde se lê `REQUIRE_DATABASE`.
+ */
+export function integrationMode(
+  skipReason: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): IntegrationMode {
+  if (skipReason === undefined) return 'run';
+  return env['REQUIRE_DATABASE'] === '1' ? 'fail' : 'skip';
 }

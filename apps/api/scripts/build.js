@@ -4,7 +4,7 @@
 //   Node 26 executam ESM sem opções e o código usa importação dinâmica (plugins só de desenvolvimento).
 // - Alvo node22: sintaxe aceite pelo Node 22 LTS e, por compatibilidade para a frente, pelo Node 26.
 // - O @origuesser/shared exporta TypeScript (.ts) e o Node não o executa a partir de node_modules,
-//   por isso é incorporado no pacote. As restantes dependências (fastify, pg, drizzle-orm, zod...)
+//   por isso é incorporado no pacote (e por isso é uma devDependency da API). As restantes dependências (fastify, pg, drizzle-orm, zod...)
 //   ficam externas e são instaladas com a API; o zod importado pelo código do shared resolve para
 //   o zod da API, por isso a versão exata tem de ser a mesma nos dois pacotes.
 import { readFileSync } from 'node:fs';

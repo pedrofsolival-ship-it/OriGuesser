@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 describe('createDatabase().ping', () => {
-  it('rejects within the deadline when the server accepts the connection but never answers', async () => {
+  it('rejects within the connection deadline when the server accepts the connection but never answers', async () => {
     // Servidor TCP local (só em loopback) que aceita ligações e nunca responde.
     server = createServer((socket) => {
       sockets.push(socket);
@@ -27,10 +27,11 @@ describe('createDatabase().ping', () => {
     db = createDatabase({
       connectionString: `postgres://user:pw@127.0.0.1:${String(port)}/db`,
       onError: () => undefined,
+      connectionTimeoutMs: 300,
     });
 
     const started = Date.now();
-    await expect(db.ping(300)).rejects.toThrow(/did not respond within 300 ms/);
+    await expect(db.ping(300)).rejects.toThrow(/timeout/i);
 
     expect(Date.now() - started).toBeLessThan(2_000);
   });

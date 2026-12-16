@@ -1,4 +1,5 @@
 import { buildApp } from './app';
+import { shutdown } from './shutdown';
 import { ConfigError, loadConfig, type AppConfig } from './config';
 
 /** Sinais que provocam um encerramento ordenado (o Docker envia `SIGTERM`). */
@@ -29,15 +30,9 @@ async function main(): Promise<void> {
   for (const signal of SHUTDOWN_SIGNALS) {
     process.once(signal, () => {
       app.log.info({ signal }, 'shutting down');
-      app.close().then(
-        () => {
-          process.exitCode = 0;
-        },
-        (error: unknown) => {
-          app.log.error({ err: error }, 'error while shutting down');
-          process.exitCode = 1;
-        },
-      );
+      void shutdown(app, config.shutdownTimeoutMs).then((code) => {
+        process.exitCode = code;
+      });
     });
   }
 
@@ -45,7 +40,7 @@ async function main(): Promise<void> {
     await app.listen({ host: config.host, port: config.port });
   } catch (error) {
     app.log.fatal({ err: error }, 'failed to start');
-    await app.close();
+    await shutdown(app, config.shutdownTimeoutMs);
     process.exitCode = 1;
   }
 }

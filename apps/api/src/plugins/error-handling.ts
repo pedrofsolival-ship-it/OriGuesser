@@ -14,6 +14,34 @@ import { RequestValidationError } from './zod';
 export interface ErrorResponse {
   readonly statusCode: number;
   readonly body: ApiErrorBody;
+  /** Cabeçalhos a enviar (só `Allow`, `Retry-After` e `WWW-Authenticate`). */
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
+/** Cabeçalhos de um erro que são reenviados ao cliente (em minúsculas). */
+const FORWARDED_HEADERS = ['allow', 'retry-after', 'www-authenticate'] as const;
+
+/** Extrai de `source` (um objeto `headers`) apenas os cabeçalhos permitidos, com valores de texto ou numéricos. */
+function forwardedHeaders(source: unknown): Readonly<Record<string, string>> | undefined {
+  if (typeof source !== 'object' || source === null) return undefined;
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(source)) {
+    const lower = name.toLowerCase();
+    if (!(FORWARDED_HEADERS as readonly string[]).includes(lower)) continue;
+    if (typeof value === 'string' || typeof value === 'number') result[lower] = String(value);
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
+function withHeaders(response: ErrorResponse, source: unknown): ErrorResponse {
+  const headers = forwardedHeaders(source);
+  return headers === undefined ? response : { ...response, headers };
+}
+
+function headersOf(error: unknown): unknown {
+  return typeof error === 'object' && error !== null && 'headers' in error
+    ? error.headers
+    : undefined;
 }
 
 /** Mensagens fixas para erros que não são {@link ApiHttpError}: nunca se reenvia o `message` do erro original. */
@@ -65,10 +93,13 @@ function errorCode(error: unknown): string | undefined {
  */
 export function toErrorResponse(error: unknown): ErrorResponse {
   if (error instanceof ApiHttpError) {
-    return {
-      statusCode: error.statusCode,
-      body: createApiError(error.code, error.message, error.details),
-    };
+    return withHeaders(
+      {
+        statusCode: error.statusCode,
+        body: createApiError(error.code, error.message, error.details),
+      },
+      error.headers,
+    );
   }
   if (error instanceof RequestValidationError) {
     const issues = error.zodError.issues.map((issue) => ({
@@ -83,21 +114,32 @@ export function toErrorResponse(error: unknown): ErrorResponse {
 
   const status = numericStatusCode(error);
   const code = errorCode(error);
-  if (status === 503) return genericError('service_unavailable');
+  if (status === 503) return withHeaders(genericError('service_unavailable'), headersOf(error));
   if (status !== undefined && status >= 400 && status < 500) {
     if (code === 'FST_ERR_BAD_URL') return genericError('validation_error', 'Malformed URL.');
     if (status === 400 && code?.startsWith('FST_ERR_CTP_') === true) {
       return genericError('validation_error', 'Malformed request body.');
     }
-    // Outros 4xx sem código próprio no catálogo (por exemplo 406, 408, 431): erro do cliente.
-    return genericError(CODE_BY_STATUS.get(status) ?? 'validation_error');
+    // Limitação conhecida: o estado HTTP é sempre o do catálogo. Um 4xx sem código próprio (por
+    // exemplo 405, 406, 408 ou 431) sai como 400 `validation_error`; só se reenviam os
+    // cabeçalhos úteis (`Allow`, `Retry-After`, `WWW-Authenticate`) que o erro traga.
+    return withHeaders(
+      genericError(CODE_BY_STATUS.get(status) ?? 'validation_error'),
+      headersOf(error),
+    );
   }
   return genericError('internal_error');
 }
 
 /** Envia uma resposta de erro já construída. */
 export function sendErrorResponse(reply: FastifyReply, response: ErrorResponse): void {
-  void reply.status(response.statusCode).send(response.body);
+  if (response.headers) void reply.headers(response.headers);
+  // O corpo segue já serializado: assim não passa pelos hooks `preSerialization` (que, se
+  // lançassem, fariam o Fastify responder fora do formato de erro da API).
+  void reply
+    .status(response.statusCode)
+    .type('application/json; charset=utf-8')
+    .send(JSON.stringify(response.body));
 }
 
 /**

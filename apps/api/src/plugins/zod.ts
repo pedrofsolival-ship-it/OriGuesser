@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyTypeProvider } from 'fastify';
 import { z } from 'zod';
 
 /**
- * Provedor de tipos do Fastify para esquemas zod: o corpo, os parâmetros e a *query* de um
+ * Fornecedor de tipos do Fastify para esquemas zod: o corpo, os parâmetros e a *query* de um
  * pedido são tipados pelo resultado do `parse` (`z.output`) e a resposta pelo que o
  * *handler* pode devolver (`z.input`).
  *

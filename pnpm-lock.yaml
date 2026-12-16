@@ -38,9 +38,6 @@ importers:
 
   apps/api:
     dependencies:
-      '@origuesser/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
@@ -57,6 +54,9 @@ importers:
       '@fastify/swagger':
         specifier: 9.10.0
         version: 9.10.0
+      '@origuesser/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1

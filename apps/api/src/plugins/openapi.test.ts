@@ -79,6 +79,33 @@ describe('OpenAPI at /docs', () => {
 });
 
 describe('convertRouteSchema', () => {
+  it('keeps response objects tolerant: z.object has no additionalProperties:false, z.strictObject keeps it', () => {
+    const converted = convertRouteSchema({
+      body: z.strictObject({ name: z.string() }),
+      response: {
+        200: z.object({ ok: z.boolean() }),
+        201: z.strictObject({ ok: z.boolean() }),
+      },
+    });
+
+    const responses = converted.response as Record<string, Record<string, unknown>>;
+    expect(responses['200']).not.toHaveProperty('additionalProperties', false);
+    expect(responses['201']).toHaveProperty('additionalProperties', false);
+    expect(converted.body).toHaveProperty('additionalProperties', false);
+  });
+
+  it('serves a tolerant 200 response for /health in the generated document', async () => {
+    app = await buildApp({
+      config: createTestConfig({ nodeEnv: 'development' }),
+      db: createStubDatabase(),
+    });
+
+    const document = (await app.inject('/docs')).json<OpenApiDocument>();
+
+    const ok = document.paths['/health']?.['get']?.['responses'] as Record<string, unknown>;
+    expect(JSON.stringify(ok['200'])).not.toContain('"additionalProperties":false');
+  });
+
   it('converts zod schemas into JSON Schema and leaves other keys alone', () => {
     const converted = convertRouteSchema({
       body: z.strictObject({ name: z.string() }),

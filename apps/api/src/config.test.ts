@@ -23,6 +23,9 @@ describe('loadConfig', () => {
       port: 3000,
       logLevel: 'info',
       databaseUrl: VALID_ENV.DATABASE_URL,
+      shutdownTimeoutMs: 8000,
+      requestTimeoutMs: 60000,
+      databaseStatementTimeoutMs: 15000,
     });
   });
 
@@ -40,6 +43,31 @@ describe('loadConfig', () => {
       port: 8080,
       logLevel: 'debug',
     });
+  });
+
+  it('reads the timeouts (milliseconds); REQUEST_TIMEOUT_MS=0 disables the request timeout', () => {
+    const config = loadConfig({
+      ...VALID_ENV,
+      SHUTDOWN_TIMEOUT_MS: '2500',
+      REQUEST_TIMEOUT_MS: '0',
+      DATABASE_STATEMENT_TIMEOUT_MS: '0',
+    });
+    expect(config).toMatchObject({
+      shutdownTimeoutMs: 2500,
+      requestTimeoutMs: 0,
+      databaseStatementTimeoutMs: 0,
+    });
+  });
+
+  it.each([
+    ['SHUTDOWN_TIMEOUT_MS', '0'],
+    ['SHUTDOWN_TIMEOUT_MS', 'abc'],
+    ['REQUEST_TIMEOUT_MS', '-5'],
+    ['REQUEST_TIMEOUT_MS', '1.5'],
+    ['DATABASE_STATEMENT_TIMEOUT_MS', '10s'],
+  ])('rejects %s=%s', (variable, value) => {
+    const error = issuesOf({ ...VALID_ENV, [variable]: value });
+    expect(error.issues.map((issue) => issue.variable)).toEqual([variable]);
   });
 
   it('treats empty variables as unset', () => {

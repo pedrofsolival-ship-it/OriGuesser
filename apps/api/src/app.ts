@@ -16,6 +16,12 @@ import {
   sendErrorResponse,
   toErrorResponse,
 } from './plugins/error-handling';
+import {
+  LOG_REDACT_PATHS,
+  serializeError,
+  serializeRequest,
+  serializeResponse,
+} from './plugins/log-serializers';
 import { registerOpenApi } from './plugins/openapi';
 import { registerZodValidation, type ZodTypeProvider } from './plugins/zod';
 import { healthRoutes } from './routes/health';
@@ -26,7 +32,7 @@ export const BODY_LIMIT_BYTES = 1_048_576;
 /** Prefixo dos módulos de domínio. O `/health` e o `/docs` ficam na raiz. */
 export const API_PREFIX = '/api';
 
-/** Instância do Fastify com o provedor de tipos zod. */
+/** Instância do Fastify com o fornecedor de tipos zod. */
 export type App = FastifyInstance<
   Server,
   IncomingMessage,
@@ -48,12 +54,6 @@ export interface BuildAppOptions {
   readonly modules?: readonly ApiModule[];
   /** Destino dos registos (pino); por omissão o `stdout`. Serve para os testes capturarem os registos. */
   readonly logStream?: { write(message: string): void };
-}
-
-/** Remove a *query string* do URL: pode conter dados sensíveis (por exemplo, o token de uma ligação mágica). */
-function pathOnly(url: string): string {
-  const queryStart = url.indexOf('?');
-  return queryStart === -1 ? url : url.slice(0, queryStart);
 }
 
 /**
@@ -96,19 +96,14 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
     logger: {
       level: config.logLevel,
       ...(options.logStream ? { stream: options.logStream } : {}),
-      serializers: {
-        // Só método e caminho: sem cabeçalhos, endereço IP nem query string (dados pessoais e tokens).
-        req: (request: { method?: string; url?: string }) => ({
-          ...(request.method === undefined ? {} : { method: request.method }),
-          ...(request.url === undefined ? {} : { url: pathOnly(request.url) }),
-        }),
-        res: (reply: { statusCode?: number }) =>
-          reply.statusCode === undefined ? {} : { statusCode: reply.statusCode },
-      },
+      // `err`: o Fastify tipa o serializador com a forma do pino; o nosso devolve só campos seguros.
+      serializers: { req: serializeRequest, res: serializeResponse, err: serializeError as never },
+      redact: { paths: [...LOG_REDACT_PATHS], remove: true },
     },
     genReqId: () => randomUUID(),
     requestIdHeader: false,
     bodyLimit: BODY_LIMIT_BYTES,
+    requestTimeout: config.requestTimeoutMs,
     // O 503 embutido do Fastify durante o encerramento não segue o formato de erro: ver o hook onRequest.
     return503OnClosing: false,
     clientErrorHandler: handleClientError,
@@ -120,15 +115,23 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
 
   registerErrorHandling(app);
   registerZodValidation(app);
+  // Só `application/json` é aceite: sem o analisador de texto simples, um corpo `text/plain`
+  // recebe 415 `unsupported_media_type` (e não passa por formulários cross-site sem pré-verificação).
+  app.removeContentTypeParser('text/plain');
 
   let closing = false;
   app.addHook('preClose', () => {
     closing = true;
   });
+  // Durante o encerramento, todas as respostas (incluindo as de pedidos em voo) fecham a ligação,
+  // para o `close()` não ficar à espera de ligações *keep-alive*.
+  app.addHook('onSend', (_request, reply, _payload, done) => {
+    if (closing) void reply.header('connection', 'close');
+    done();
+  });
   app.addHook('onRequest', (request, reply, done) => {
     void reply.header('x-request-id', request.id);
     if (closing) {
-      void reply.header('connection', 'close');
       done(new ApiHttpError('service_unavailable', 'Server is shutting down.'));
       return;
     }
@@ -143,6 +146,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
     options.db ??
     createDatabase({
       connectionString: config.databaseUrl,
+      statementTimeoutMs: config.databaseStatementTimeoutMs,
       onError: (error) => {
         app.log.error({ err: error }, 'database pool error');
       },

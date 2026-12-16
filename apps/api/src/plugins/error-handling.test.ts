@@ -54,9 +54,53 @@ const testModule: ApiModule = (api) => {
   api.get('/native-4xx', () => {
     throw Object.assign(new Error('internal wording'), { statusCode: 429 });
   });
+  api.get('/retry-later', () => {
+    throw new ApiHttpError('rate_limited', 'Slow down.', undefined, {
+      'Retry-After': '30',
+      'X-Internal': 'must not be forwarded',
+    });
+  });
+  api.get('/native-405', () => {
+    throw Object.assign(new Error('internal wording'), {
+      statusCode: 405,
+      headers: { allow: 'GET, HEAD', 'x-leak': 'no' },
+    });
+  });
+  api.get('/native-401', () => {
+    throw Object.assign(new Error('internal wording'), {
+      statusCode: 401,
+      headers: { 'WWW-Authenticate': 'Bearer realm="origuesser"' },
+    });
+  });
   api.get('/native-406', () => {
     throw Object.assign(new Error('internal wording'), { statusCode: 406 });
   });
+  return Promise.resolve();
+};
+
+/** Módulo com um hook `preSerialization` que lança sempre. */
+const throwingPreSerializationModule: ApiModule = (api) => {
+  api.addHook('preSerialization', () => {
+    throw new Error('preSerialization secret');
+  });
+  api.get('/hooks/fine', () => ({ ok: true }));
+  api.get('/hooks/conflict', () => {
+    throw new ApiHttpError('conflict', 'Already there.');
+  });
+  return Promise.resolve();
+};
+
+/** Módulo com um hook `onSend` que lança no primeiro envio de cada pedido. */
+const throwingOnSendModule: ApiModule = (api) => {
+  const thrown = new WeakSet<object>();
+  api.addHook('onSend', (request, _reply, _payload, done) => {
+    if (!thrown.has(request)) {
+      thrown.add(request);
+      throw new Error('onSend secret');
+    }
+    done();
+  });
+  api.get('/onsend/once', () => ({ ok: true }));
   return Promise.resolve();
 };
 
@@ -67,7 +111,7 @@ async function createApp(
   app = await buildApp({
     config: createTestConfig({ logLevel: 'error', ...overrides }),
     db: createStubDatabase(),
-    modules: [testModule],
+    modules: [testModule, throwingPreSerializationModule, throwingOnSendModule],
     logStream: logs.stream,
   });
   return app;
@@ -280,5 +324,68 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const second = await instance.inject('/health');
     expect(first.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
     expect(first.headers['x-request-id']).not.toBe(second.headers['x-request-id']);
+  });
+
+  it('answers 415 unsupported_media_type for text/plain bodies (the text parser was removed)', async () => {
+    const instance = await createApp();
+    const response = await instance.inject({
+      method: 'POST',
+      url: '/api/echo',
+      headers: { 'content-type': 'text/plain' },
+      payload: 'hello',
+    });
+    expect(response.statusCode).toBe(415);
+    expectApiError(response.json(), 'unsupported_media_type');
+  });
+
+  it('forwards Retry-After from an ApiHttpError and ignores other headers', async () => {
+    const instance = await createApp();
+    const response = await instance.inject('/api/retry-later');
+    expect(response.statusCode).toBe(429);
+    expectApiError(response.json(), 'rate_limited');
+    expect(response.headers['retry-after']).toBe('30');
+    expect(response.headers['x-internal']).toBeUndefined();
+  });
+
+  it('forwards Allow and WWW-Authenticate from handled 4xx errors, keeping the catalog status', async () => {
+    const instance = await createApp();
+    const notAllowed = await instance.inject('/api/native-405');
+    expect(notAllowed.statusCode).toBe(400);
+    expectApiError(notAllowed.json(), 'validation_error');
+    expect(notAllowed.headers.allow).toBe('GET, HEAD');
+    expect(notAllowed.headers['x-leak']).toBeUndefined();
+    const unauthorized = await instance.inject('/api/native-401');
+    expect(unauthorized.statusCode).toBe(401);
+    expectApiError(unauthorized.json(), 'unauthorized');
+    expect(unauthorized.headers['www-authenticate']).toBe('Bearer realm="origuesser"');
+  });
+
+  describe('hooks that throw', () => {
+    it('a throwing preSerialization hook gives a contract-compliant 500 on success responses', async () => {
+      const instance = await createApp();
+      const response = await instance.inject('/api/hooks/fine');
+      expect(response.statusCode).toBe(500);
+      const body = expectApiError(response.json(), 'internal_error');
+      expect(body.error.message).toBe('Internal server error.');
+      expect(response.body).not.toContain('secret');
+    });
+
+    it('error responses are sent already serialized: a throwing preSerialization hook does not affect them', async () => {
+      const instance = await createApp();
+      const response = await instance.inject('/api/hooks/conflict');
+      expect(response.statusCode).toBe(409);
+      expect(expectApiError(response.json(), 'conflict').error.message).toBe('Already there.');
+      const notFound = await instance.inject('/api/hooks/nope');
+      expect(notFound.statusCode).toBe(404);
+      expectApiError(notFound.json(), 'not_found');
+    });
+
+    it('an onSend hook that throws once gives a contract-compliant 500 without its message', async () => {
+      const instance = await createApp();
+      const response = await instance.inject('/api/onsend/once');
+      expect(response.statusCode).toBe(500);
+      expectApiError(response.json(), 'internal_error');
+      expect(response.body).not.toContain('secret');
+    });
   });
 });

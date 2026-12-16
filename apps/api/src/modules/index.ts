@@ -12,6 +12,19 @@ export interface ApiModuleOptions {
  * Módulo de domínio da API (autenticação, mapas, fotografias, jogo...). É um plugin do Fastify
  * registado com o prefixo `/api`, com as rotas validadas por esquemas zod
  * (`app.withTypeProvider<ZodTypeProvider>()`).
+ *
+ * Regras para quem escreve módulos:
+ *
+ * - Os hooks `onSend` e `preSerialization` **nunca lançam** (usar `try/catch`): um erro lançado
+ *   nestes hooks acontece depois de o tratamento de erros comum e o Fastify responde com o seu
+ *   formato por omissão, fora de `{ error: { code, message, details? } }`. As respostas de erro
+ *   comuns já seguem serializadas e não passam por `preSerialization`.
+ * - Só se aceita `application/json` nos corpos (o analisador de `text/plain` foi removido: 415).
+ *   As rotas que alteram estado exigem `application/json` (a verificação de origem e os
+ *   cookies da AUT-01 contam com isso: um formulário HTML não consegue enviar esse tipo sem
+ *   pré-verificação CORS).
+ * - Para erros de domínio, lançar `ApiHttpError` (`src/errors.ts`); os cabeçalhos `Allow`,
+ *   `Retry-After` e `WWW-Authenticate` podem seguir no quarto argumento.
  */
 export type ApiModule = FastifyPluginAsync<ApiModuleOptions, Server, ZodTypeProvider>;
 

@@ -18,6 +18,12 @@ export interface AppConfig {
   readonly logLevel: (typeof LOG_LEVELS)[number];
   /** URL de ligação ao PostgreSQL; contém credenciais e nunca deve ser registada nem devolvida. */
   readonly databaseUrl: string;
+  /** Prazo máximo do encerramento ordenado, em milissegundos; depois disso o processo termina à força. */
+  readonly shutdownTimeoutMs: number;
+  /** Prazo máximo para receber um pedido completo, em milissegundos; `0` desativa o prazo. */
+  readonly requestTimeoutMs: number;
+  /** Prazo máximo de cada instrução SQL (`statement_timeout`), em milissegundos; `0` desativa o prazo. */
+  readonly databaseStatementTimeoutMs: number;
 }
 
 /** Um problema de configuração: nome da variável e motivo (nunca o valor, que pode ser um segredo). */
@@ -51,6 +57,20 @@ function isPostgresUrl(value: string): boolean {
   }
 }
 
+/** Inteiro não negativo (milissegundos) lido de texto, com um valor por omissão. */
+function milliseconds(defaultValue: number, min = 0) {
+  const message =
+    min === 0
+      ? 'must be an integer number of milliseconds (0 or more)'
+      : 'must be an integer number of milliseconds (1 or more)';
+  return z
+    .string()
+    .regex(/^\d{1,9}$/, message)
+    .transform(Number)
+    .pipe(z.number().int().min(min, message))
+    .default(defaultValue);
+}
+
 const EnvSchema = z.object({
   NODE_ENV: z
     .enum(NODE_ENVS, { error: `must be one of: ${NODE_ENVS.join(', ')}` })
@@ -71,6 +91,9 @@ const EnvSchema = z.object({
   LOG_LEVEL: z
     .enum(LOG_LEVELS, { error: `must be one of: ${LOG_LEVELS.join(', ')}` })
     .default('info'),
+  SHUTDOWN_TIMEOUT_MS: milliseconds(8_000, 1),
+  REQUEST_TIMEOUT_MS: milliseconds(60_000),
+  DATABASE_STATEMENT_TIMEOUT_MS: milliseconds(15_000),
   DATABASE_URL: z.string({ error: 'is required' }).refine(isPostgresUrl, {
     error: 'must be a PostgreSQL URL (postgres://user:password@host:port/database)',
   }),
@@ -106,5 +129,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: data.PORT,
     logLevel: data.LOG_LEVEL,
     databaseUrl: data.DATABASE_URL,
+    shutdownTimeoutMs: data.SHUTDOWN_TIMEOUT_MS,
+    requestTimeoutMs: data.REQUEST_TIMEOUT_MS,
+    databaseStatementTimeoutMs: data.DATABASE_STATEMENT_TIMEOUT_MS,
   };
 }

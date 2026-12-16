@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifySchema } from 'fastify';
 import { z } from 'zod';
-import packageJson from '../../package.json' with { type: 'json' };
+import { version } from '../../package.json';
 
 type JsonSchemaTarget = 'openapi-3.0';
 
@@ -8,14 +8,19 @@ function isZodSchema(value: unknown): value is z.ZodType {
   return value instanceof z.ZodType;
 }
 
-/** Converte um esquema zod em JSON Schema compatível com OpenAPI 3.0. */
-function toJsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, unknown> {
+/**
+ * Converte um esquema zod em JSON Schema compatível com OpenAPI 3.0. Usa sempre `io: 'input'`,
+ * também nas respostas: nesse modo `z.object` não leva `additionalProperties: false`, o que
+ * reflete a regra do ADR-0002 (esquemas de resposta tolerantes a campos desconhecidos); um
+ * `z.strictObject` mantém `additionalProperties: false`.
+ */
+function toJsonSchema(schema: z.ZodType): Record<string, unknown> {
   const target: JsonSchemaTarget = 'openapi-3.0';
-  return z.toJSONSchema(schema, { target, io });
+  return z.toJSONSchema(schema, { target, io: 'input' });
 }
 
-function convertSchemaPart(value: unknown, io: 'input' | 'output'): unknown {
-  return isZodSchema(value) ? toJsonSchema(value, io) : value;
+function convertSchemaPart(value: unknown): unknown {
+  return isZodSchema(value) ? toJsonSchema(value) : value;
 }
 
 /**
@@ -26,15 +31,12 @@ function convertSchemaPart(value: unknown, io: 'input' | 'output'): unknown {
 export function convertRouteSchema(schema: FastifySchema): FastifySchema {
   const converted: FastifySchema & Record<string, unknown> = { ...schema };
   for (const part of ['body', 'querystring', 'params', 'headers'] as const) {
-    if (part in converted) converted[part] = convertSchemaPart(converted[part], 'input');
+    if (part in converted) converted[part] = convertSchemaPart(converted[part]);
   }
   const response = schema.response;
   if (typeof response === 'object' && response !== null) {
     converted.response = Object.fromEntries(
-      Object.entries(response).map(([status, value]) => [
-        status,
-        convertSchemaPart(value, 'output'),
-      ]),
+      Object.entries(response).map(([status, value]) => [status, convertSchemaPart(value)]),
     );
   }
   return converted;
@@ -55,7 +57,7 @@ export async function registerOpenApi(app: FastifyInstance): Promise<void> {
       openapi: '3.0.3',
       info: {
         title: 'OriGuesser API',
-        version: packageJson.version,
+        version,
         description: 'Documento gerado automaticamente a partir dos esquemas zod das rotas.',
       },
     },

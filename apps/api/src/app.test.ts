@@ -52,16 +52,46 @@ describe('buildApp', () => {
     expect(BODY_LIMIT_BYTES).toBe(1024 * 1024);
   });
 
+  it('applies REQUEST_TIMEOUT_MS to the server (0 disables it)', async () => {
+    app = await buildApp({
+      config: createTestConfig({ requestTimeoutMs: 12_345 }),
+      db: createStubDatabase(),
+    });
+    expect(app.server.requestTimeout).toBe(12_345);
+    await app.close();
+
+    app = await buildApp({
+      config: createTestConfig({ requestTimeoutMs: 0 }),
+      db: createStubDatabase(),
+    });
+    expect(app.server.requestTimeout).toBe(0);
+  });
+
   it('answers a request during shutdown with 503 service_unavailable in the API error format', async () => {
     const db = createStubDatabase();
-    const instance = await buildApp({ config: createTestConfig(), db });
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const holdModule: ApiModule = (api) => {
+      api.addHook('onClose', async () => {
+        await gate;
+      });
+      return Promise.resolve();
+    };
+    const instance = await buildApp({ config: createTestConfig(), db, modules: [holdModule] });
     app = instance;
 
     const closing = instance.close();
-    const response = await instance.inject('/health');
+    // O hook `preClose` corre alguns ciclos depois de `close()`; até lá a resposta ainda é 200.
+    const response = await vi.waitFor(async () => {
+      const attempt = await instance.inject('/health');
+      expect(attempt.statusCode).toBe(503);
+      return attempt;
+    });
+    release();
     await closing;
 
-    expect(response.statusCode).toBe(503);
     expect(ApiErrorBodySchema.parse(response.json()).error.code).toBe('service_unavailable');
     expect(response.headers.connection).toBe('close');
   });
