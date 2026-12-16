@@ -4,20 +4,20 @@
 - **Data:** 2026-12-16
 - **Âmbito:** monorepo `origuesser` (todos os pacotes)
 - **Tarefa:** ARQ-05
-- **Decisões do utilizador relacionadas:** P3, P5, P10, P14, P19, P20, P22, P31, P32 e D-DESIGN (`docs/planning/USER_DECISIONS.md`)
+- **Decisões do utilizador relacionadas:** P1, P3, P5, P6, P10, P14, P17, P19, P20, P22, P30, P31, P32 e D-DESIGN (`docs/planning/USER_DECISIONS.md`)
 
 ## Sumário
 
-O OriGuesser é um monorepo pnpm com duas aplicações (`apps/web`, uma SPA React com Vite e MapLibre GL JS, e `apps/api`, uma API Fastify com Drizzle e PostgreSQL/PostGIS) e dois pacotes (`packages/shared`, com contratos zod, georreferenciação e pontuação, e `packages/theme`, com os tokens de design). Este registo descreve a arquitetura geral e reúne as decisões já tomadas que as tarefas seguintes herdam. A fonte de detalhe continua a ser `docs/planning/MASTER_PLAN.md`; em caso de divergência prevalece o plano mestre e este ADR deve ser corrigido.
+O OriGuesser é um monorepo pnpm com duas aplicações (`apps/web`, uma aplicação de página única (SPA, de *single-page application*) React com Vite e MapLibre GL JS, e `apps/api`, uma API Fastify com Drizzle e PostgreSQL/PostGIS) e dois pacotes (`packages/shared`, com contratos zod, georreferenciação e pontuação, e `packages/theme`, com os tokens de design). Este registo descreve a arquitetura geral e reúne as decisões já tomadas que as tarefas seguintes herdam. A fonte de detalhe continua a ser `docs/planning/MASTER_PLAN.md`; em caso de divergência prevalece o plano mestre e este ADR deve ser corrigido.
 
 ## Contexto
 
 - O jogo mostra uma fotografia de terreno urbano e o jogador marca num mapa de orientação (ISSprOM 2019-2) o local onde julga estar (P1). A pontuação depende da distância e, se o desafio o definir, do tempo (P6, P17).
-- O servidor é próprio: Node.js/TypeScript com Fastify, PostgreSQL com PostGIS, armazenamento compatível com S3, tudo em Docker (P5). A produção corre num VPS na União Europeia com Docker Compose (P22).
+- O servidor é próprio: Node.js/TypeScript com Fastify, PostgreSQL com PostGIS, armazenamento compatível com S3, tudo em Docker (P5). A produção corre num servidor virtual privado (VPS, de *virtual private server*) na União Europeia (UE) com Docker Compose (P22).
 - A pilha é React + Vite, MapLibre GL JS, Drizzle ORM e monorepo pnpm (P10). A licença é MIT (P3, P14) e o código é escrito de raiz, sem copiar o Openguess (GPL-3.0).
-- A interface existe em português europeu e inglês (P19) e é uma PWA instalável que exige rede para jogar (P20).
+- A interface existe em português europeu e inglês (P19) e é uma aplicação web progressiva (PWA, de *progressive web app*) instalável que exige rede para jogar (P20).
 - O design pertence exclusivamente ao utilizador (D-DESIGN). A especificação aprovada está em `docs/design/DESIGN_SPEC.md` (P30).
-- Cada tarefa tem um ramo e um pedido de integração próprios (P31).
+- Cada tarefa tem um ramo e um pedido de integração (PR, de *pull request*) próprios (P31). SMTP (*simple mail transfer protocol*) é o protocolo de envio de e-mail de conta.
 
 ## Decisão
 
@@ -64,14 +64,23 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 
 #### 4.1 TypeScript
 
-- O TypeScript fica fixado na série 6.0.x (versão atual: 6.0.3, fixada em `package.json`) até que o `typescript-eslint` suporte a versão 7. A passagem à versão 7 exige tarefa própria e confirmação de que lint e tipos passam.
+- O TypeScript fica na última versão da série 6.0.x (6.0.3, publicada em 2026-04-16, fixada em `package.json`); a versão mais recente do TypeScript é a 7.0.2 (https://registry.npmjs.org/typescript, consultado em 2026-12-16).
+- Condição: mantém-se a 6.0.x até uma versão estável do `typescript-eslint` declarar o TypeScript 7 nas `peerDependencies`. O `typescript-eslint` 8.76.0 exige `typescript` `>=4.8.4 <6.1.0` (https://registry.npmjs.org/typescript-eslint/8.76.0, consultado em 2026-12-16). A passagem à versão 7 exige tarefa própria e confirmação de que lint e tipos passam.
 - Modo `strict` em todos os pacotes, com as opções adicionais de `tsconfig.base.json` (por exemplo, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` e `verbatimModuleSyntax`).
 - `moduleResolution: "Bundler"`: importações relativas sem extensão e `import type` para importações só de tipos (ADR-0002, ponto 6).
 
 #### 4.2 Node.js
 
 - Node.js 22, com `.nvmrc` em `22` e `engines.node` em `>=22.13.0`. O `engine-strict` está ativo em `.npmrc`.
-- A versão é revista para a LTS ativa quando a 22 deixar de ser a recomendada; a revisão é uma tarefa própria (altera `.nvmrc`, `engines`, imagens Docker e CI em conjunto).
+- Factos, segundo o calendário de lançamentos do Node.js (https://raw.githubusercontent.com/nodejs/Release/main/schedule.json, consultado em 2026-12-16):
+
+| Versão | Manutenção desde | Fim do suporte | Estado |
+|---|---|---|---|
+| 22 | 2025-10-21 | 2027-04-30 | manutenção (LTS suportada) |
+| 24 | 2026-10-20 | 2028-04-30 | manutenção |
+| 26 | 2026-10-28 (LTS ativa desde esta data) | 2029-04-30 | LTS ativa |
+
+- O `.nvmrc` atual (22) continua válido como LTS suportada. A escolha da versão de Node a usar (manter a 22, ou mudar para a 24 ou a 26) é uma **decisão pendente do utilizador**: este ADR não escolhe. A mudança, quando aprovada, é uma tarefa própria (altera `.nvmrc`, `engines`, imagens Docker e integração contínua (CI, de *continuous integration*) em conjunto).
 
 #### 4.3 Sintaxe apagável (`erasableSyntaxOnly`)
 
@@ -82,15 +91,15 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 
 - O `shared` é consumido a partir do código-fonte (`"exports": { ".": "./src/index.ts" }`), sem passo de compilação para os consumidores.
 - Em desenvolvimento, a API executa-o com `tsx`; em produção, é empacotada com `esbuild`. A web usa o Vite.
-- As ferramentas `tsx` e `esbuild` só entram no repositório na tarefa que as usar (ARQ-08), com justificação de dependência no relatório dessa tarefa.
+- As ferramentas `tsx` e `esbuild` só entram no repositório na tarefa que as usar, com justificação de dependência no relatório dessa tarefa. É uma previsão, não uma atribuição: previsivelmente a ARQ-08 (esqueleto da API); o `esbuild` pode entrar na DEP-01.
 
 #### 4.5 Versões e dependências
 
-- As versões das ferramentas estão fixas em `package.json` (sem intervalos), com `save-exact=true` em `.npmrc` e `pnpm-lock.yaml` versionado. Uma dependência nova exige justificação no PR (`MASTER_PLAN.md`, ponto 4.11).
+- As versões das ferramentas estão fixas em `package.json` (sem intervalos; exceções: os campos `engines` e `workspace:*` entre pacotes), com `save-exact=true` em `.npmrc` e `pnpm-lock.yaml` versionado. Uma dependência nova exige justificação no PR (`MASTER_PLAN.md`, ponto 4.11).
 
 #### 4.6 Qualidade
 
-ESLint e Prettier, Vitest nos testes unitários, `fastify.inject` com Testcontainers nos testes da API, Playwright nos testes E2E e GitHub Actions na integração contínua (`MASTER_PLAN.md`, ponto 4.10). As regras de trabalho estão em `CONTRIBUTING.md`.
+ESLint e Prettier, Vitest nos testes unitários, `fastify.inject` com Testcontainers nos testes da API, Playwright nos testes de ponta a ponta (E2E, de *end-to-end*) e GitHub Actions na CI (`MASTER_PLAN.md`, ponto 4.10). As regras de trabalho estão em `CONTRIBUTING.md`.
 
 #### 4.7 Design e tema
 
@@ -115,5 +124,6 @@ Os ADR seguem o modelo `0000-template.md`. Esta lista é atualizada sempre que s
 ## Decisões complementares e dúvidas em aberto
 
 1. Ativar `erasableSyntaxOnly` em `tsconfig.base.json`: proposta para aprovação (ver ponto 4.3).
-2. A revisão da versão do Node.js para a LTS ativa depende da data de lançamento e deve ser feita numa tarefa própria.
+2. Versão do Node.js a usar (22, 24 ou 26): decisão pendente do utilizador, a levar como pergunta a `USER_DECISIONS.md` (ponto 4.2).
 3. Os valores concretos de `infra/` e `.github/workflows/` dependem das tarefas ARQ-03 e ARQ-04.
+4. Quem aceita um ADR e quando (passagem de «proposto» a «aceite»): por definir; não se decide em tarefas.

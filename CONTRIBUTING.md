@@ -11,14 +11,14 @@ Ler, por esta ordem:
 1. [`docs/planning/MASTER_PLAN.md`](docs/planning/MASTER_PLAN.md), em especial o ponto 4 (arquitetura e convenções).
 2. [`docs/planning/USER_DECISIONS.md`](docs/planning/USER_DECISIONS.md) (decisões aprovadas e pendentes).
 3. A entrada da tarefa em [`docs/planning/TASK_BREAKDOWN.md`](docs/planning/TASK_BREAKDOWN.md), incluindo a Definição de Concluído.
-4. Os registos de decisão em [`docs/adr/`](docs/adr/0001-architecture.md), em particular o [ADR-0001](docs/adr/0001-architecture.md) (arquitetura) e o [ADR-0002](docs/adr/0002-convencoes-dos-contratos.md) (contratos partilhados).
+4. Os registos de decisão de arquitetura (ADR, de *architecture decision records*) em [`docs/adr/`](docs/adr/0001-architecture.md), em particular o [ADR-0001](docs/adr/0001-architecture.md) (arquitetura) e o [ADR-0002](docs/adr/0002-convencoes-dos-contratos.md) (contratos partilhados).
 
 ## 2. Ambiente
 
-- Node.js 22 (ficheiro `.nvmrc`; `engines.node` em `package.json`) e pnpm 10 (campo `packageManager`). O `engine-strict` está ativo.
+- Node.js 22 (ficheiro `.nvmrc`; `engines.node` em `package.json`) e pnpm 10 (campo `packageManager`). O `engine-strict` está ativo. Segundo o calendário de lançamentos do Node.js (https://raw.githubusercontent.com/nodejs/Release/main/schedule.json, consultado em 2026-12-16), a versão 22 está em manutenção desde 2025-10-21 e o suporte termina em 2027-04-30; a versão 24 está em manutenção desde 2026-10-20 até 2028-04-30; a versão 26 é LTS (suporte de longo prazo) ativa desde 2026-10-28 até 2029-04-30. A escolha da versão de Node é uma decisão pendente do utilizador (ADR-0001, ponto 4.2); o `.nvmrc` atual (22) continua válido como LTS suportada.
 - Instalar com `pnpm install`. O `pnpm-lock.yaml` é versionado e alterado só por quem acrescenta ou atualiza dependências.
-- As versões das ferramentas e das dependências ficam fixas em `package.json`, sem intervalos (`^`, `~`, `>=`); o `.npmrc` tem `save-exact=true`. A exceção são os campos `engines`, que declaram mínimos de execução.
-- O TypeScript fica na série 6.0.x até o `typescript-eslint` suportar a versão 7 (ADR-0001, ponto 4.1).
+- As versões das ferramentas e das dependências ficam fixas em `package.json`, sem intervalos (`^`, `~`, `>=`); o `.npmrc` tem `save-exact=true`. As exceções são os campos `engines`, que declaram mínimos de execução, e as dependências entre pacotes do monorepo, que usam `workspace:*`.
+- O TypeScript fica na última versão da série 6.0.x (6.0.3, publicada em 2026-04-16); a versão mais recente do TypeScript é a 7.0.2 (https://registry.npmjs.org/typescript, consultado em 2026-12-16). Mantém-se a 6.0.x até uma versão estável do `typescript-eslint` declarar o TypeScript 7 nas `peerDependencies`: o `typescript-eslint` 8.76.0 exige `typescript` `>=4.8.4 <6.1.0` (https://registry.npmjs.org/typescript-eslint/8.76.0, consultado em 2026-12-16). Ver ADR-0001, ponto 4.1.
 
 ## 3. Comandos
 
@@ -30,9 +30,9 @@ Executar na raiz e confirmar que passam antes de integrar:
 | `pnpm typecheck` | Verificação de tipos (`tsc --noEmit`), incluindo os testes |
 | `pnpm test` | Testes (Vitest) |
 | `pnpm build` | Compilação ou verificação de cada pacote |
-| `pnpm format` | Verificação do Prettier (`pnpm format:write` aplica as correções) |
+| `pnpm format` | Verificação do Prettier em código e configuração, não em Markdown (`pnpm format:write` aplica as correções) |
 
-Um erro de lint ou de tipos não se resolve com `eslint-disable`, `@ts-ignore` ou `@ts-expect-error` sem justificação escrita no PR.
+Um erro de lint ou de tipos não se resolve com `eslint-disable`, `@ts-ignore` ou `@ts-expect-error` sem justificação escrita no pedido de integração (PR, de *pull request*).
 
 ## 4. Convenções de programação
 
@@ -71,11 +71,11 @@ Os pormenores dos contratos (esquemas `*Schema`, identificadores tipados, unidad
 
 ### 4.5 Design
 
-O design pertence exclusivamente ao utilizador. Não se escolhem cores, tipos de letra, layouts definitivos, animações, iconografia nem marca. Usam-se apenas os tokens de `packages/theme` (variáveis `--og-*`) e componentes headless (`MASTER_PLAN.md`, ponto 4.9).
+O design pertence exclusivamente ao utilizador. Não se escolhem cores, tipos de letra, layouts definitivos, animações, iconografia nem marca. Usam-se apenas os tokens de `packages/theme` (variáveis `--og-*`) e componentes headless (`MASTER_PLAN.md`, ponto 4.9). Depois do marco MD (P30), os valores visuais vêm exclusivamente de [`docs/design/DESIGN_SPEC.md`](docs/design/DESIGN_SPEC.md), e só nas tarefas marcadas `[VISUAL]` (UI-11 e seguintes).
 
 ### 4.6 Dependências
 
-É proibido acrescentar dependências sem as registar no PR e justificar (o que resolvem, porque não se usa o que já existe, licença compatível com MIT, versão fixa). Ferramentas e padrões que não estejam no ponto 4 do `MASTER_PLAN.md` registam-se como dúvida e aguardam aprovação.
+É proibido acrescentar dependências sem as registar no PR e justificar (o que resolvem, porque não se usa o que já existe, licença compatível com MIT, versão fixa). Ferramentas e padrões que não estejam no `MASTER_PLAN.md` nem na entrada da tarefa registam-se como dúvida e aguardam aprovação.
 
 ### 4.7 Código de terceiros
 
@@ -83,7 +83,7 @@ Não se copia, traduz nem parafraseia código do Openguess (GPL-3.0). O projeto 
 
 ## 5. Testes
 
-- Todo o comportamento novo tem testes (Vitest nos testes unitários; `fastify.inject` com Testcontainers nos testes da API; Playwright nos testes E2E).
+- Todo o comportamento novo tem testes (Vitest nos testes unitários; `fastify.inject` com Testcontainers nos testes da API; Playwright nos testes de ponta a ponta, E2E, de *end-to-end*).
 - Os testes novos têm de falhar sem a alteração que cobrem.
 - Nunca se desativam, saltam nem enfraquecem testes existentes. Se um teste está errado, corrige-se e explica-se no PR.
 - Nunca se declara um passo como feito sem o ter executado: um teste que falha ou um passo em falta dizem-se no relatório.
@@ -117,18 +117,18 @@ Exemplos: `feat(aut-01): add password login`, `fix(arq-02): keep exported schema
 | `perf` | Melhoria de desempenho |
 | `style` | Formatação sem efeito no código |
 
-Uma alteração incompatível indica-se com `!` depois do âmbito (`feat(arq-02)!: ...`) e com o rodapé `BREAKING CHANGE:`. Os commits feitos por agentes terminam com as linhas de co-autoria e de sessão indicadas no prompt da tarefa.
+Uma alteração incompatível indica-se com `!` depois do âmbito (`feat(arq-02)!: ...`) e com o rodapé `BREAKING CHANGE:`. Os commits do orquestrador que não pertencem a uma tarefa (por exemplo, `docs(planning): update status`) ficam isentos do identificador da tarefa no âmbito. Os commits feitos por agentes terminam com as linhas de co-autoria e de sessão indicadas pelo ambiente ou pelo orquestrador.
 
 ### 6.3 Ficheiros reservados
 
-Cada tarefa lista os ficheiros que pode alterar. Os ficheiros partilhados (raiz do monorepo, `apps/api/src/app.ts`, `packages/shared/src/index.ts`, `infra/db/migrations/`) só os altera quem a tarefa indicar ou o orquestrador. Se for necessário tocar noutro ficheiro, pára-se e explica-se no relatório.
+Cada tarefa lista os ficheiros que pode alterar. Os ficheiros partilhados (raiz do monorepo, `apps/api/src/app.ts`, o registo de rotas da web, `packages/shared/src/index.ts`, `infra/db/migrations/`) só os altera quem a tarefa indicar ou o orquestrador. Se for necessário tocar noutro ficheiro, para-se e explica-se no relatório.
 
 ## 7. Pedidos de integração (PR)
 
 Cada PR inclui:
 
 1. Resumo do que foi feito e ficheiros alterados.
-2. Comandos executados (`pnpm lint`, `pnpm typecheck`, `pnpm test`) e resultado real.
+2. Comandos executados (`pnpm lint`, `pnpm typecheck`, `pnpm test`) e resultado real, com a saída relevante. Um relatório que afirme sucesso sem essa evidência é tratado como não validado.
 3. Cada critério de aceitação da tarefa, com a evidência.
 4. Decisões técnicas e a sua justificação.
 5. Dúvidas e decisões que devem ir ao utilizador.
@@ -139,13 +139,13 @@ A revisão é feita por um modelo diferente do autor. Cumprem-se os critérios c
 ## 8. Decisões de arquitetura (ADR)
 
 - Cada decisão com impacto na arquitetura, no custo, na privacidade ou na experiência regista-se num ADR em `docs/adr/`, a partir do modelo [`0000-template.md`](docs/adr/0000-template.md). Os ficheiros chamam-se `NNNN-descricao-curta.md`, com o número seguinte ao último.
-- Os ADR atualizam-se sempre que a decisão muda. Uma decisão aceite que deixe de valer é substituída por um ADR novo; o antigo fica marcado como substituído.
-- Os agentes não tomam decisões reservadas ao utilizador: perante uma decisão nova, pára-se e regista-se como dúvida no relatório. O orquestrador acrescenta-a a `USER_DECISIONS.md` como pendente.
+- Enquanto o ADR está «proposto», atualiza-se sempre que a decisão muda. Um ADR «aceite» não se reescreve: substitui-se por um ADR novo e o antigo só muda de estado, para «substituído por ADR-NNNN».
+- Os agentes não tomam decisões reservadas ao utilizador: perante uma decisão nova, para-se e regista-se como dúvida no relatório. O orquestrador acrescenta-a a `USER_DECISIONS.md` como pendente.
 
 ## 9. Documentação
 
 - Escrita em português europeu, com título, sumário e subtítulos; siglas expandidas na primeira ocorrência; unidades SI; dados com fonte e ano de referência.
-- As ligações internas (entre documentos, ficheiros e âncoras) têm de abrir. Nesta fase a verificação faz-se à mão; a verificação automática (*link check*) está prevista para a integração contínua (ARQ-04).
+- As ligações internas (entre documentos, ficheiros e âncoras) têm de abrir. Nesta fase a verificação faz-se à mão; a verificação automática (*link check*) fica a automatizar em tarefa a designar pelo orquestrador. O `pnpm format` não verifica ficheiros Markdown.
 - Não se citam URL de memória: só ligações consultadas e confirmadas.
 
 ## 10. Segurança e privacidade

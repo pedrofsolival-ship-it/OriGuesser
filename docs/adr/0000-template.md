@@ -37,6 +37,6 @@ Decisões menores tomadas na revisão e questões que ficam para outra tarefa. U
 ## Notas de utilização do modelo
 
 1. Copiar este ficheiro para `docs/adr/NNNN-descricao-curta.md`, com o número seguinte ao último existente (quatro algarismos).
-2. Os ADR escritos em tarefas ficam com o estado «proposto» até à aprovação da revisão; só o utilizador, ou o revisor por sua delegação, os passa a «aceite».
-3. Um ADR aceite não se reescreve: se a decisão mudar, cria-se um ADR novo que o substitui, e o estado do antigo passa a «substituído por ADR-NNNN». Correções de erros de escrita ou de factos são permitidas.
-4. Atualizar o ADR sempre que uma decisão muda (`MASTER_PLAN.md`, ponto 4.10) e acrescentá-lo à lista em `docs/adr/0001-architecture.md`, ponto «Registos de decisão».
+2. Os ADR escritos em tarefas ficam com o estado «proposto». Quem os aceita, e quando, está por definir (ver as dúvidas em aberto do ADR-0001).
+3. Proposto: atualiza-se quando a decisão muda. Aceite: substitui-se por um ADR novo e o antigo só muda de estado, para «substituído por ADR-NNNN». Correções de erros de escrita ou de factos são permitidas.
+4. O orquestrador atualiza a lista em `docs/adr/0001-architecture.md` (ponto 5, «Registos de decisão») ao integrar a tarefa.
