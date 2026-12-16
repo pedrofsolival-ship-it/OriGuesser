@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
-    "build": "tsc --noEmit",
+    "build": "tsc --noEmit -p tsconfig.src.json",
     "format": "prettier --check --ignore-path ../../.gitignore .",
     "format:write": "prettier --write --ignore-path ../../.gitignore ."
   },

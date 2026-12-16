@@ -1,9 +1,14 @@
-import { TOKEN_PATHS, getTokenValue, tokenPathToCssVar, type ThemeTokens } from './tokens';
+import {
+  TOKEN_PATHS,
+  getTokenValue,
+  tokenPathToCssVar,
+  type ThemeDefinition,
+  type ThemeTokens,
+} from './tokens';
+import type { ThemeName } from './themes/index';
 
 /** Attribute that selects the active theme on a root element. */
 export const THEME_ATTRIBUTE = 'data-theme';
-
-const DURATION_PREFIX = 'motion.duration.';
 
 /** Flat map of CSS custom property name to value for one theme, in schema order. */
 export function themeToCssVars(tokens: ThemeTokens): Record<string, string> {
@@ -18,34 +23,40 @@ export function themeToCssVars(tokens: ThemeTokens): Record<string, string> {
   return vars;
 }
 
-function declarations(vars: Record<string, string>): string {
-  return Object.entries(vars)
-    .map(([name, value]) => `  ${name}: ${value};`)
-    .join('\n');
+function block(selector: string, theme: ThemeDefinition): string {
+  const lines = [
+    `  color-scheme: ${theme.colorScheme};`,
+    ...Object.entries(themeToCssVars(theme.tokens)).map(([n, v]) => `  ${n}: ${v};`),
+  ];
+  return `${selector} {\n${lines.join('\n')}\n}`;
 }
 
 /**
- * Generates the stylesheet: the default theme under `:root` (and its own `data-theme` selector),
- * every other theme under `[data-theme="name"]`, and a reduced-motion block zeroing all durations.
+ * Generates the stylesheet. The default theme is always written first, under
+ * `:root:not([data-theme])` (no attribute) and its own `[data-theme]` selector; every other theme
+ * follows under `[data-theme="name"]`, so the key order of `themes` never changes the result.
+ * A reduced-motion block zeroes every duration.
+ *
+ * Prepared for UI-14: an `@media (prefers-color-scheme: dark)` block can target
+ * `:root:not([data-theme])` without touching the explicit `data-theme` selectors.
  */
 export function generateCss<N extends string>(
-  themes: Record<N, ThemeTokens>,
+  themes: Record<N, ThemeDefinition>,
   defaultTheme: N,
 ): string {
-  const names = Object.keys(themes) as N[];
-  const blocks: string[] = [];
-  for (const name of names) {
-    const selector =
-      name === defaultTheme
-        ? `:root,\n[${THEME_ATTRIBUTE}="${name}"]`
-        : `[${THEME_ATTRIBUTE}="${name}"]`;
-    blocks.push(`${selector} {\n${declarations(themeToCssVars(themes[name]))}\n}`);
-  }
-  const zeroed = TOKEN_PATHS.filter((p) => p.startsWith(DURATION_PREFIX))
+  const others = (Object.keys(themes) as N[]).filter((n) => n !== defaultTheme).sort();
+  const blocks = [
+    block(
+      `:root:not([${THEME_ATTRIBUTE}]),\n[${THEME_ATTRIBUTE}="${defaultTheme}"]`,
+      themes[defaultTheme],
+    ),
+    ...others.map((n) => block(`[${THEME_ATTRIBUTE}="${n}"]`, themes[n])),
+  ];
+  const zeroed = TOKEN_PATHS.filter((p) => p.startsWith('motion.duration.'))
     .map((p) => `    ${tokenPathToCssVar(p)}: 0ms;`)
     .join('\n');
   blocks.push(
-    `@media (prefers-reduced-motion: reduce) {\n  :root,\n  [${THEME_ATTRIBUTE}] {\n${zeroed}\n  }\n}`,
+    `@media (prefers-reduced-motion: reduce) {\n  :root:not([${THEME_ATTRIBUTE}]),\n  [${THEME_ATTRIBUTE}] {\n${zeroed}\n  }\n}`,
   );
   return `${blocks.join('\n\n')}\n`;
 }
@@ -56,6 +67,6 @@ export interface ThemeRoot {
 }
 
 /** Theme switch mechanism: sets `data-theme` on the root element (normally `<html>`). */
-export function applyTheme(root: ThemeRoot, name: string): void {
+export function applyTheme(root: ThemeRoot, name: ThemeName): void {
   root.setAttribute(THEME_ATTRIBUTE, name);
 }

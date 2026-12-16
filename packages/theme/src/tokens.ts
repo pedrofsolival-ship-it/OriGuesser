@@ -66,10 +66,7 @@ export type MotionEasingToken = (typeof MOTION_EASING_TOKENS)[number];
 /** Complete set of values a theme must provide (every token of the schema, as a CSS string). */
 export interface ThemeTokens {
   color: Record<ColorToken, string>;
-  font: {
-    heading: string;
-    body: string;
-    numeric: string;
+  font: Record<FontFamilyToken, string> & {
     size: Record<FontSizeToken, string>;
     lineHeight: Record<FontSizeToken, string>;
     weight: Record<FontWeightToken, string>;
@@ -83,25 +80,51 @@ export interface ThemeTokens {
   };
 }
 
+/** A theme: its token values plus the CSS `color-scheme` it declares. */
+export interface ThemeDefinition {
+  colorScheme: 'light' | 'dark';
+  tokens: ThemeTokens;
+}
+
 /** Prefix of every generated CSS custom property. */
 export const CSS_VAR_PREFIX = '--og-';
 
-/** Dotted token paths (for example `color.surface`) of the whole schema, in schema order. */
-export const TOKEN_PATHS: readonly string[] = [
-  ...COLOR_TOKENS.map((k) => `color.${k}`),
-  ...FONT_FAMILY_TOKENS.map((k) => `font.${k}`),
-  ...FONT_SIZE_TOKENS.map((k) => `font.size.${k}`),
-  ...FONT_SIZE_TOKENS.map((k) => `font.lineHeight.${k}`),
-  ...FONT_WEIGHT_TOKENS.map((k) => `font.weight.${k}`),
-  ...SPACE_TOKENS.map((k) => `space.${k}`),
-  ...RADIUS_TOKENS.map((k) => `radius.${k}`),
-  ...SHADOW_TOKENS.map((k) => `shadow.${k}`),
-  ...MOTION_DURATION_TOKENS.map((k) => `motion.duration.${k}`),
-  ...MOTION_EASING_TOKENS.map((k) => `motion.easing.${k}`),
+/** Dotted token path of the whole schema, for example `color.surface`. */
+export type TokenPath =
+  | `color.${ColorToken}`
+  | `font.${FontFamilyToken}`
+  | `font.size.${FontSizeToken}`
+  | `font.lineHeight.${FontSizeToken}`
+  | `font.weight.${FontWeightToken}`
+  | `space.${SpaceToken}`
+  | `radius.${RadiusToken}`
+  | `shadow.${ShadowToken}`
+  | `motion.duration.${MotionDurationToken}`
+  | `motion.easing.${MotionEasingToken}`;
+
+function withPrefix<P extends string, T extends string>(
+  prefix: P,
+  keys: readonly T[],
+): `${P}.${T}`[] {
+  return keys.map((k): `${P}.${T}` => `${prefix}.${k}`);
+}
+
+/** All token paths of the schema, in schema order. */
+export const TOKEN_PATHS: readonly TokenPath[] = [
+  ...withPrefix('color', COLOR_TOKENS),
+  ...withPrefix('font', FONT_FAMILY_TOKENS),
+  ...withPrefix('font.size', FONT_SIZE_TOKENS),
+  ...withPrefix('font.lineHeight', FONT_SIZE_TOKENS),
+  ...withPrefix('font.weight', FONT_WEIGHT_TOKENS),
+  ...withPrefix('space', SPACE_TOKENS),
+  ...withPrefix('radius', RADIUS_TOKENS),
+  ...withPrefix('shadow', SHADOW_TOKENS),
+  ...withPrefix('motion.duration', MOTION_DURATION_TOKENS),
+  ...withPrefix('motion.easing', MOTION_EASING_TOKENS),
 ];
 
 /** Reads the value of a dotted token path from a theme; undefined if absent. */
-export function getTokenValue(tokens: ThemeTokens, path: string): string | undefined {
+export function getTokenValue(tokens: ThemeTokens, path: TokenPath): string | undefined {
   let node: unknown = tokens;
   for (const part of path.split('.')) {
     if (typeof node !== 'object' || node === null) return undefined;
@@ -111,7 +134,7 @@ export function getTokenValue(tokens: ThemeTokens, path: string): string | undef
 }
 
 /** `color.surfaceRaised` becomes `--og-color-surface-raised`; `font.size.2xl` becomes `--og-font-size-2xl`. */
-export function tokenPathToCssVar(path: string): string {
+export function tokenPathToCssVar(path: TokenPath): string {
   const kebab = path
     .split('.')
     .map((part) => part.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase())

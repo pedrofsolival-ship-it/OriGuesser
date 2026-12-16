@@ -5,8 +5,13 @@
  * They make no visual identity choice (no hue, no brand font, no signature shapes or motion).
  * Structural values (spacing, radii, durations) are generic placeholders so that components
  * can be built; the approved design replaces these values (task UI-11), never the token names.
+ *
+ * Two themes (light and dark) are provided, rather than a single one, because the approved
+ * dark-theme requirement (DS-04, P30) needs the theme switch to be exercised from the start.
+ * The map colours are the same in both: the map is light paper in either theme (DS-10).
+ * Shadows are plain neutral drop shadows; there is no signature hard shadow (hard equals md).
  */
-import type { ThemeTokens } from '../tokens';
+import type { ThemeDefinition, ThemeTokens } from '../tokens';
 
 const systemSans = 'system-ui, sans-serif';
 const systemMono = 'ui-monospace, monospace';
@@ -83,7 +88,7 @@ const shared = {
   },
 } satisfies Pick<ThemeTokens, 'font' | 'space' | 'radius' | 'motion'>;
 
-export const devNeutralLight: ThemeTokens = {
+const lightTokens: ThemeTokens = {
   ...shared,
   color: {
     surface: '#ffffff',
@@ -110,11 +115,11 @@ export const devNeutralLight: ThemeTokens = {
     none: 'none',
     sm: '0 1px 2px rgba(0, 0, 0, 0.2)',
     md: '0 4px 12px rgba(0, 0, 0, 0.2)',
-    hard: '2px 2px 0 #1a1a1a',
+    hard: '0 4px 12px rgba(0, 0, 0, 0.2)',
   },
 };
 
-export const devNeutralDark: ThemeTokens = {
+const darkTokens: ThemeTokens = {
   ...shared,
   color: {
     surface: '#141414',
@@ -131,25 +136,19 @@ export const devNeutralDark: ThemeTokens = {
     onDanger: '#141414',
     info: '#bfbfbf',
     focusRing: '#f0f0f0',
-    mapGuess: '#a6a6a6',
-    mapTarget: '#f0f0f0',
-    mapLine: '#f0f0f0',
-    mapEdge: '#f0f0f0',
-    mapHalo: '#141414',
+    mapGuess: lightTokens.color.mapGuess,
+    mapTarget: lightTokens.color.mapTarget,
+    mapLine: lightTokens.color.mapLine,
+    mapEdge: lightTokens.color.mapEdge,
+    mapHalo: lightTokens.color.mapHalo,
   },
   shadow: {
     none: 'none',
     sm: '0 1px 2px rgba(0, 0, 0, 0.6)',
     md: '0 4px 12px rgba(0, 0, 0, 0.6)',
-    hard: '2px 2px 0 #f0f0f0',
+    hard: '0 4px 12px rgba(0, 0, 0, 0.6)',
   },
 };
 
-export const THEME_NAMES = ['light', 'dark'] as const;
-export type ThemeName = (typeof THEME_NAMES)[number];
-export const DEFAULT_THEME: ThemeName = 'light';
-
-export const devNeutralThemes: Record<ThemeName, ThemeTokens> = {
-  light: devNeutralLight,
-  dark: devNeutralDark,
-};
+export const devNeutralLight: ThemeDefinition = { colorScheme: 'light', tokens: lightTokens };
+export const devNeutralDark: ThemeDefinition = { colorScheme: 'dark', tokens: darkTokens };
