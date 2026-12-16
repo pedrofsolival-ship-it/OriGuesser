@@ -2241,9 +2241,8 @@ Tarefa UI-14: Temas claro e escuro
 
 Contexto específico
 Área: Interface e experiência de utilização.
-Dependências (já integradas): UI-11 · `[BLOQ: DS-04]`
+Dependências (já integradas): UI-11
 Esta tarefa é `[VISUAL]`: só pode começar depois do marco MD (DESIGN_SPEC.md aprovado pelo utilizador).
-Bloqueio: depende da decisão DS-04. Confirma em USER_DECISIONS.md que está aprovada; se não estiver, implementa só a parte não bloqueada e assinala o resto no relatório.
 
 Objetivo
 Suportar os temas definidos pelo utilizador.
