@@ -1,0 +1,55 @@
+import { vi, type Mock } from 'vitest';
+import type { AppConfig } from './config';
+import type { Database } from './db';
+
+/** Configuração de teste: `test`, sem registos, base de dados fictícia (nunca é usada de verdade). */
+export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig {
+  return {
+    nodeEnv: 'test',
+    host: '127.0.0.1',
+    port: 3000,
+    logLevel: 'silent',
+    databaseUrl: 'postgres://user:secret-password@127.0.0.1:5432/origuesser',
+    ...overrides,
+  };
+}
+
+/** Base de dados simulada, com `ping` e `close` observáveis. */
+export interface StubDatabase extends Database {
+  readonly ping: Mock<Database['ping']>;
+  readonly close: Mock<Database['close']>;
+}
+
+/** Base de dados simulada: responde bem ao `ping` e não tem cliente Drizzle real. */
+export function createStubDatabase(
+  overrides: { ping?: Mock<Database['ping']> } = {},
+): StubDatabase {
+  return {
+    orm: null as never,
+    ping: overrides.ping ?? vi.fn(() => Promise.resolve()),
+    close: vi.fn(() => Promise.resolve()),
+  };
+}
+
+/** Recolhe as linhas de registo (JSON do pino) escritas por uma aplicação. */
+export function createLogCapture(): {
+  readonly stream: { write(message: string): void };
+  readonly lines: () => Record<string, unknown>[];
+  readonly text: () => string;
+} {
+  const chunks: string[] = [];
+  return {
+    stream: {
+      write(message) {
+        chunks.push(message);
+      },
+    },
+    lines: () =>
+      chunks
+        .join('')
+        .split('\n')
+        .filter((line) => line.length > 0)
+        .map((line) => JSON.parse(line) as Record<string, unknown>),
+    text: () => chunks.join(''),
+  };
+}

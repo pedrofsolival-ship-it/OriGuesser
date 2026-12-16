@@ -5,14 +5,27 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "start": "node dist/server.js",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test": "vitest run",
-    "build": "tsc --noEmit",
+    "build": "tsc --noEmit && node scripts/build.js",
     "format": "prettier --check --ignore-path ../../.gitignore .",
     "format:write": "prettier --write --ignore-path ../../.gitignore ."
   },
   "dependencies": {
-    "@origuesser/shared": "workspace:*"
+    "@origuesser/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.10",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fastify/swagger": "9.10.0",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.16"
   }
 }
