@@ -22,7 +22,8 @@ O pacote `@origuesser/shared` é a fonte única de verdade dos contratos entre a
 - Cada contrato é declarado uma vez, como esquema zod (versão 4). O tipo correspondente obtém-se sempre por inferência (`z.infer<typeof XSchema>`); não se escrevem interfaces paralelas para os mesmos dados.
 - Exceção: contratos de comportamento (por exemplo, `GeoTransform` e, na JOG-01, `ScoringStrategy`) são interfaces TypeScript, porque descrevem funções e não dados serializáveis.
 - Listas fechadas de valores declaram-se como `const` (`USER_ROLES`, `API_ERROR_CODES`) e o esquema usa `z.enum(LISTA)`. Assim a lista está disponível em tempo de execução (para menus, testes e verificações) e o tipo é a união dos literais.
-- Objetos de valor e corpos de pedido usam `z.strictObject`, que rejeita propriedades desconhecidas. Erros de escrita no cliente são detetados na fronteira da API em vez de serem ignorados.
+- Objetos de valor, corpos de pedido e corpos de resposta usam `z.strictObject`, que rejeita propriedades desconhecidas. Erros de escrita no cliente são detetados na fronteira da API em vez de serem ignorados, e uma resposta não pode levar campos a mais por engano (por exemplo, um *stack trace* dentro de `error`).
+- Os esquemas exportados têm de ser representáveis em JSON Schema (`z.toJSONSchema`), para a API gerar o OpenAPI a partir deles (ARQ-08). Por isso evita-se `z.custom`; um teste percorre todos os esquemas exportados.
 - Os tipos exportados não usam `any`; os testes verificam-no com `expectTypeOf(...).not.toBeAny()`, e o `pnpm typecheck` inclui os ficheiros de teste.
 
 ### 2. Convenções de nomes
@@ -84,7 +85,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 ### 8. Versionamento dos contratos
 
 - Web e API são publicadas em conjunto a partir do mesmo *commit* do monorepo, por isso o pacote não tem versão semântica própria (fica em `0.0.0`, privado).
-- Alterações compatíveis (acrescentar um campo opcional à resposta, um código de erro, um papel ou uma chave de tradução) fazem-se no `shared`, no mesmo PR que a funcionalidade, com testes.
+- Alterações aditivas (acrescentar um campo opcional, um código de erro, um papel ou uma chave de tradução) fazem-se no `shared`, no mesmo PR que a funcionalidade, com testes. Como os esquemas de resposta são estritos, um cliente com uma versão anterior do `shared` rejeitaria o campo novo; estas alterações só são compatíveis porque a web e a API são publicadas a partir do mesmo *commit*. Se um dia houver clientes publicados separadamente (por exemplo, uma PWA em cache com uma versão antiga), esta regra tem de ser revista.
 - Alterações incompatíveis (mudar o nome ou remover campos, códigos ou valores, ou tornar obrigatório um campo existente) exigem atualizar no mesmo PR todos os consumidores e registar a alteração no PR.
 - Configurações que afetam resultados guardados (por exemplo, a pontuação) são versionadas nos dados (`scoring_configs` com estratégia e versão), não no pacote.
 
@@ -99,3 +100,5 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 1. Geração dos identificadores: UUID v7 gerado na aplicação (função própria ou biblioteca) ou UUID v4 gerado pelo PostgreSQL 16. A decidir na BD-01.
 2. Robustez do cliente perante códigos de erro novos: com a publicação conjunta, um código desconhecido não deve ocorrer. Se vier a ser necessário, o cliente pode tratar um código desconhecido como `internal_error`.
 3. A AUT-05 prevê `packages/shared/src/auth/roles.ts`. O `UserRole` ficou em `contracts/roles.ts`; a AUT-05 pode reexportá-lo ou movê-lo, mantendo a exportação pública na raiz.
+4. A PWA (P20) guarda em cache os recursos estáticos, pelo que um cliente antigo pode comunicar com uma API nova durante algum tempo. Falta decidir se a web valida as respostas com os esquemas estritos ou só os pedidos, ou se a atualização do *service worker* é forçada a cada publicação.
+5. O esquema dos identificadores aceita o UUID nulo (`00000000-0000-0000-0000-000000000000`) e o UUID máximo (`ffffffff-ffff-ffff-ffff-ffffffffffff`). Falta decidir se devem ser rejeitados.

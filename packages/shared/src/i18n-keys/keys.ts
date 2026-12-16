@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { API_ERROR_CODES } from '../errors/api-error';
+import { API_ERROR_CODES, ApiErrorCodeSchema } from '../errors/api-error';
 import type { ApiErrorCode } from '../errors/api-error';
 
 /**
@@ -15,16 +15,30 @@ export const I18N_NAMESPACES = ['errors'] as const;
 /** Espaço de nomes de uma chave de tradução. */
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
 
+/**
+ * Esquema das chaves de tradução das mensagens de erro da API
+ * (`errors.<code>`, com `code` do catálogo `API_ERROR_CODES`).
+ */
+export const ErrorI18nKeySchema = z.templateLiteral(['errors.', ApiErrorCodeSchema]);
+
 /** Chave de tradução da mensagem apresentada para um código de erro da API. */
-export type ErrorI18nKey = `errors.${ApiErrorCode}`;
+export type ErrorI18nKey = z.infer<typeof ErrorI18nKeySchema>;
+
+/**
+ * Esquema de uma chave de tradução; aceita apenas as chaves de {@link I18N_KEYS}.
+ *
+ * É representável em JSON Schema (e, por isso, em OpenAPI).
+ */
+export const I18nKeySchema = ErrorI18nKeySchema;
 
 /**
  * União de todas as chaves de tradução tipadas.
  *
- * Novos espaços de nomes acrescentam aqui o seu tipo (por exemplo,
- * `ErrorI18nKey | GameI18nKey`) e as suas chaves em {@link I18N_KEYS}.
+ * Novos espaços de nomes acrescentam o seu esquema a {@link I18nKeySchema}
+ * (por exemplo, `z.union([ErrorI18nKeySchema, GameI18nKeySchema])`) e as suas
+ * chaves a {@link I18N_KEYS}.
  */
-export type I18nKey = ErrorI18nKey;
+export type I18nKey = z.infer<typeof I18nKeySchema>;
 
 /**
  * Devolve a chave de tradução associada a um código de erro da API.
@@ -38,12 +52,7 @@ export function errorI18nKey<const TCode extends ApiErrorCode>(code: TCode): `er
 /** Lista de todas as chaves de tradução conhecidas, para verificar os ficheiros de tradução. */
 export const I18N_KEYS: readonly I18nKey[] = API_ERROR_CODES.map((code) => errorI18nKey(code));
 
-const knownKeys: ReadonlySet<string> = new Set(I18N_KEYS);
-
 /** Indica se um valor arbitrário é uma {@link I18nKey} conhecida. */
 export function isI18nKey(value: unknown): value is I18nKey {
-  return typeof value === 'string' && knownKeys.has(value);
+  return I18nKeySchema.safeParse(value).success;
 }
-
-/** Esquema de uma chave de tradução; aceita apenas as chaves de {@link I18N_KEYS}. */
-export const I18nKeySchema = z.custom<I18nKey>(isI18nKey, { error: 'Unknown i18n key.' });

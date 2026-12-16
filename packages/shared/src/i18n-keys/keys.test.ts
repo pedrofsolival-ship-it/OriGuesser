@@ -1,6 +1,13 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { API_ERROR_CODES } from '../errors/api-error';
-import { errorI18nKey, I18N_KEYS, I18N_NAMESPACES, I18nKeySchema, isI18nKey } from './keys';
+import {
+  ErrorI18nKeySchema,
+  errorI18nKey,
+  I18N_KEYS,
+  I18N_NAMESPACES,
+  I18nKeySchema,
+  isI18nKey,
+} from './keys';
 import type { I18nKey } from './keys';
 
 describe('i18n keys', () => {
@@ -18,6 +25,7 @@ describe('i18n keys', () => {
 
   it('accepts known keys and rejects unknown ones', () => {
     expect(isI18nKey('errors.forbidden')).toBe(true);
+    expect(ErrorI18nKeySchema.parse('errors.conflict')).toBe('errors.conflict');
     expect(I18nKeySchema.parse('errors.forbidden')).toBe('errors.forbidden');
     for (const value of ['errors.teapot', 'forbidden', 'errors.', '', 42, null]) {
       expect(isI18nKey(value)).toBe(false);
