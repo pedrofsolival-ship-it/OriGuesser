@@ -13,7 +13,11 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['apps/*/*.config.ts', 'packages/*/*.config.ts'],
+          allowDefaultProject: [
+            'apps/*/*.config.ts',
+            'packages/*/*.config.ts',
+            'vitest.workspace.ts',
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },

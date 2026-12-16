@@ -100,6 +100,12 @@ Os módulos, as localizações e as interfaces principais estão na tabela do `M
 
 - As versões das ferramentas estão fixas em `package.json` (sem intervalos; exceções: os campos `engines` e `workspace:*` entre pacotes), com `save-exact=true` em `.npmrc` e `pnpm-lock.yaml` versionado. Uma dependência nova exige justificação no PR (`MASTER_PLAN.md`, ponto 4.11).
 
+#### 4.5.1 Infraestrutura de testes da API (TST-01)
+
+- Dependências diretas novas, todas `devDependencies` de `apps/api` e com versão exata: `testcontainers` 12.2.3, `@testcontainers/postgresql` 12.2.3, `@testcontainers/minio` 12.2.3 e `@vitest/coverage-v8` 5.1.2 (a mesma versão do Vitest). As dependências transitivas (cliente Docker, `ssh2`, `protobufjs`) fazem crescer o `pnpm-lock.yaml`; os scripts de compilação de `cpu-features`, `ssh2`, `protobufjs` e `esbuild` ficam ignorados (`pnpm.ignoredBuiltDependencies`).
+- Isolamento: o `globalSetup` arranca PostgreSQL com PostGIS e MinIO uma vez por execução e cria uma base de dados modelo selada (`IS_TEMPLATE true`, `ALLOW_CONNECTIONS false`) com a extensão PostGIS e as migrações Drizzle de `infra/db/migrations`, quando existirem. Cada ficheiro de teste, ou cada teste, copia o modelo com `CREATE DATABASE ... TEMPLATE`. Uma transação com `ROLLBACK` não serve, porque a aplicação abre o seu próprio pool de ligações e há comportamento que só existe fora de uma transação (DDL, `statement_timeout`, várias ligações).
+- As imagens são configuráveis por variáveis de ambiente (`TEST_POSTGIS_IMAGE`, `TEST_MINIO_IMAGE`, `TEST_MINIO_CLIENT`, `RYUK_CONTAINER_IMAGE`), nunca `latest`, e por omissão não dependem do Docker Hub. O ponto de entrada do Vitest na raiz é `vitest.workspace.ts`, usado com `--config`, porque o Vitest 4 e seguintes já não leem o ficheiro `vitest.workspace.*`.
+
 #### 4.6 Qualidade
 
 ESLint e Prettier, Vitest nos testes unitários, `fastify.inject` com Testcontainers nos testes da API, Playwright nos testes de ponta a ponta (E2E, de *end-to-end*) e GitHub Actions na CI (`MASTER_PLAN.md`, ponto 4.10). As regras de trabalho estão em `CONTRIBUTING.md`.
