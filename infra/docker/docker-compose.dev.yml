@@ -1,0 +1,88 @@
+# Ambiente de desenvolvimento local (ARQ-03).
+# Serviços: PostgreSQL 16 com PostGIS, MinIO (armazenamento compatível S3) e Mailpit (e-mail de teste).
+# Variáveis e instruções: ver infra/docker/README.md. Os valores de exemplo estão em .env.example (raiz do repositório).
+# Todas as portas ficam ligadas apenas a 127.0.0.1.
+# As imagens são fixadas por digest. A etiqueta indicada num comentário serve apenas de referência.
+
+name: origuesser-dev
+
+services:
+  db:
+    # Imagem disponível apenas para linux/amd64 (em Apple Silicon corre por emulação).
+    # Só existe no Docker Hub: a ARQ-04 deve autenticar-se no Docker Hub por segredo do repositório.
+    image: postgis/postgis:16-3.7
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-origuesser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD no ficheiro .env (ver infra/docker/README.md)}
+      POSTGRES_DB: ${POSTGRES_DB:-origuesser}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # Servidor MinIO (Chainguard, etiqueta latest, 2026-12-15). Sem shell nem curl, por isso não tem health check
+  # dentro do contentor: a prontidão é verificada pelo minio-init, que tenta de novo até o servidor responder.
+  # A imagem executa só o binário minio, sem argumentos, pelo que o comando é explícito.
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-origuesser-dev}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Definir MINIO_ROOT_PASSWORD no ficheiro .env (ver infra/docker/README.md)}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+
+  # Cria o bucket de desenvolvimento quando o servidor responde (tenta durante até cerca de dois minutos).
+  # Cliente MinIO da Chainguard, variante latest-dev (com shell). Termina com código 0 e não reinicia.
+  minio-init:
+    image: cgr.dev/chainguard/minio-client@sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        tentativas=0
+        until mc ready local >/dev/null 2>&1; do
+          tentativas=$$((tentativas + 1))
+          if [ "$$tentativas" -ge 60 ]; then
+            echo "O MinIO não ficou pronto a tempo." >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        mc mb --ignore-existing "local/$$MINIO_BUCKET"
+    environment:
+      MC_HOST_local: http://${MINIO_ROOT_USER:-origuesser-dev}:${MINIO_ROOT_PASSWORD:?Definir MINIO_ROOT_PASSWORD no ficheiro .env (ver infra/docker/README.md)}@minio:9000
+      MINIO_BUCKET: ${MINIO_BUCKET:-origuesser-dev}
+    restart: "no"
+
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_HTTP_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  db-data:
+  minio-data:

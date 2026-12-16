@@ -1,0 +1,2 @@
+*.sh text eol=lf
+infra/docker/*.yml text eol=lf
