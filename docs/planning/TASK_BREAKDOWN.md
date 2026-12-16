@@ -548,7 +548,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Descrição:** se aprovado em DS-04, alternância de tema com preferência do sistema e escolha manual guardada.
 - **Objetivo:** suportar os temas definidos pelo utilizador.
 - **Prioridade:** C · **Complexidade:** S · **Modelo:** Sonnet (medium)
-- **Dependências:** UI-11 · `[BLOQ: DS-04]`
+- **Dependências:** UI-11
 - **Ficheiros:** `packages/theme/**`, `apps/web/src/app/theme/**`
 - **Resultado esperado:** alternância funcional.
 - **Critérios de aceitação:** sem cintilação no carregamento; o mapa de orientação continua legível em ambos os temas (ou fica sempre com fundo claro, se o utilizador o decidir).

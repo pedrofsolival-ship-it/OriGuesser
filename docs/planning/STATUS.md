@@ -14,7 +14,7 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 | M1 | Contas e papéis | por atingir | |
 | M2 | Mapas e fotografias | por atingir | |
 | M3 | Partida jogável (sem design) | por atingir | |
-| MD | Design aprovado pelo utilizador | por atingir | |
+| MD | Design aprovado pelo utilizador | atingido | 2026-12-16 (P30) |
 | M4 | Administração e moderação | por atingir | |
 | M5 | Rankings, perfis e estatísticas | por atingir | |
 | M6 | Clubes | por atingir | |
@@ -31,9 +31,9 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Decisão | Bloqueia | Prazo (fase) |
 |---|---|---|
-| DS-01 a DS-11 (G-Design) | Todas as tarefas [VISUAL] (UI-11 a UI-14, TST-04) | A partir de M1 |
+| (nenhuma) | | |
 
-Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já estão aprovadas. A P23 não bloqueia nenhuma tarefa da versão 1.0.
+As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já estão aprovadas. A P23 não bloqueia nenhuma tarefa da versão 1.0.
 
 ## 4. Tarefas
 
@@ -83,11 +83,11 @@ Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já 
 | UI-03 | Navegação e estrutura de páginas | Sonnet (medium) | por iniciar | |  |
 | UI-04 | Infraestrutura de internacionalização | Haiku (medium) | por iniciar | |  |
 | UI-05 | Acessibilidade base | Sonnet (high) | por iniciar | |  |
-| UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | em validação | | `DESIGN_SPEC.md` escrito; espera aprovação do utilizador (P30) |
-| UI-11 | Aplicação dos tokens aprovados | Sonnet (high) | bloqueada | | Espera MD |
-| UI-12 | Layouts e componentes aprovados | Sonnet (high) | bloqueada | | Espera MD |
-| UI-13 | Animações e transições aprovadas | Sonnet (medium) | bloqueada | | Espera MD |
-| UI-14 | Temas claro e escuro | Sonnet (medium) | bloqueada | | Espera MD; Espera DS-04 |
+| UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | concluída | | `DESIGN_SPEC.md` aprovado (P30) |
+| UI-11 | Aplicação dos tokens aprovados | Sonnet (high) | por iniciar | |  |
+| UI-12 | Layouts e componentes aprovados | Sonnet (high) | por iniciar | |  |
+| UI-13 | Animações e transições aprovadas | Sonnet (medium) | por iniciar | |  |
+| UI-14 | Temas claro e escuro | Sonnet (medium) | por iniciar | |  |
 | ADM-01 | Gestão de mapas | Sonnet (high) | por iniciar | |  |
 | ADM-02 | Gestão de fotografias | Sonnet (high) | por iniciar | |  |
 | ADM-03 | Fila de moderação | Sonnet (high) | por iniciar | |  |
@@ -106,7 +106,7 @@ Todas as outras decisões que bloqueavam tarefas (P2, P14 a P22, P24 a P26) já 
 | TST-01 | Infraestrutura de testes | Sonnet (high) | por iniciar | |  |
 | TST-02 | Testes ponta a ponta | Sonnet (high) | por iniciar | |  |
 | TST-03 | Matriz de autorização | Sonnet (high) | por iniciar | |  |
-| TST-04 | Regressão visual | Sonnet (medium) | bloqueada | | Espera MD |
+| TST-04 | Regressão visual | Sonnet (medium) | por iniciar | |  |
 | TST-05 | Testes de carga leves | Haiku (medium) | por iniciar | |  |
 | SEG-01 | Cabeçalhos, CSP, CORS e CSRF | Sonnet (high) | por iniciar | |  |
 | SEG-02 | Limites de pedidos e uploads seguros | Opus (high) | por iniciar | |  |
@@ -134,5 +134,5 @@ Atualizar no fim de cada sessão.
 
 - **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
 - **Por validar:** nada.
-- **Perguntas abertas ao utilizador:** P30 (aprovação do `docs/design/DESIGN_SPEC.md`, marco MD). Não bloqueia o arranque da F0.
+- **Perguntas abertas ao utilizador:** nenhuma.
 - **Próximas tarefas prontas:** ARQ-01.

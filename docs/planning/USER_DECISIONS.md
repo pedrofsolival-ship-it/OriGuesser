@@ -62,29 +62,29 @@ A próxima pergunta ao utilizador usa o número **P31**.
 - **Contexto:** o README prevê uma eventual articulação.
 - **Bloqueia:** nenhuma tarefa da versão 1.0. Pode influenciar, no futuro, a importação de mapas e uma autenticação partilhada.
 
-### P30. Aprovação da especificação de design (marco MD)
+### P30. Aprovação da especificação de design (marco MD) [APROVADA em 2026-12-16, incluindo N1 e N2]
 - **Contexto:** a sessão de design entregou a direção B, «Baliza» (`design/`). O `docs/design/DESIGN_SPEC.md` consolida-a, com origem de cada valor e duas adaptações técnicas propostas (N1: prefixo `--og-*`; N2: tipos de letra alojados localmente).
-- **Bloqueia:** UI-11 a UI-14 e TST-04. Não bloqueia a F0 a F6.
+- **Resultado:** aprovada. Desbloqueia UI-11 a UI-14 e TST-04.
 
-## 3. Decisões de design (propostas; aguardam aprovação do DESIGN_SPEC.md)
+## 3. Decisões de design (aprovadas na P30)
 
 **Nenhum agente pode decidir nem implementar nenhum destes elementos.** A porta **G-Design** (ver `DEVELOPMENT_ROADMAP.md`) é uma sessão com o utilizador para recolher estas decisões. O utilizador pode fornecer referências, imagens, templates ou temas de plataformas externas.
 
 | ID | Elemento | Estado |
 |---|---|---|
-| DS-01 | Nome visual, logótipo e identidade gráfica | Direção B «Baliza» (sessão de design, D1 e D2); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-02 | Paleta de cores | Paleta da direção B (P-4); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-03 | Tipografia | Archivo, Atkinson Hyperlegible, JetBrains Mono; [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-04 | Temas claro e escuro (existência, alternância, preferência do sistema) | Claro e escuro, automático e escolha manual (D6); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-05 | Estilo visual geral (por exemplo, inspirado na cartografia de orientação ou outro) | Estilo «baliza» (P-6); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-06 | Layout das páginas e composição do ecrã de jogo (fotografia e mapa) | Ecrãs do quadro de design; administração compacta no telemóvel (D5); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-07 | Componentes visuais (botões, cartões, formulários, tabelas, navegação) | Componentes do quadro de design; anel de foco (P-2); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-08 | Animações e transições | Tokens `motion.*`; [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-09 | Iconografia | Ícones da aplicação (P-3, P-5); ícones de interface por definir; [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-10 | Estilo do marcador do palpite, da linha até ao local correto e do resultado da ronda | Mini-baliza, anel, pontilhado, contorno duplo (P-1); [PENDENTE] aprovação do `DESIGN_SPEC.md` |
-| DS-11 | Referências externas a adotar (temas, templates, plataformas) | Nenhum tema externo adotado; [PENDENTE] aprovação do `DESIGN_SPEC.md` |
+| DS-01 | Nome visual, logótipo e identidade gráfica | Direção B «Baliza» (sessão de design, D1 e D2); [APROVADA: P30] |
+| DS-02 | Paleta de cores | Paleta da direção B (P-4); [APROVADA: P30] |
+| DS-03 | Tipografia | Archivo, Atkinson Hyperlegible, JetBrains Mono; [APROVADA: P30] |
+| DS-04 | Temas claro e escuro (existência, alternância, preferência do sistema) | Claro e escuro, automático e escolha manual (D6); [APROVADA: P30] |
+| DS-05 | Estilo visual geral (por exemplo, inspirado na cartografia de orientação ou outro) | Estilo «baliza» (P-6); [APROVADA: P30] |
+| DS-06 | Layout das páginas e composição do ecrã de jogo (fotografia e mapa) | Ecrãs do quadro de design; administração compacta no telemóvel (D5); [APROVADA: P30] |
+| DS-07 | Componentes visuais (botões, cartões, formulários, tabelas, navegação) | Componentes do quadro de design; anel de foco (P-2); [APROVADA: P30] |
+| DS-08 | Animações e transições | Tokens `motion.*`; [APROVADA: P30] |
+| DS-09 | Iconografia | Ícones da aplicação (P-3, P-5); ícones de interface por definir; [APROVADA: P30] |
+| DS-10 | Estilo do marcador do palpite, da linha até ao local correto e do resultado da ronda | Mini-baliza, anel, pontilhado, contorno duplo (P-1); [APROVADA: P30] |
+| DS-11 | Referências externas a adotar (temas, templates, plataformas) | Nenhum tema externo adotado; [APROVADA: P30] |
 
-Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à aprovação, a interface usa apenas o tema neutro de desenvolvimento, explicitamente provisório (ver `MASTER_PLAN.md`, ponto 4.9).
+Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a interface usa apenas o tema neutro de desenvolvimento, explicitamente provisório (ver `MASTER_PLAN.md`, ponto 4.9).
 
 ## 4. Sugestões do arquiteto
 
@@ -103,3 +103,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à aprovaçã
 | 2026-12-16 | Registo das decisões P2, P2a, P14 a P22 e P24 a P26; restam pendentes a P23 e as DS-01 a DS-11 | Utilizador |
 | 2026-12-16 | Registo das decisões P27 a P29 (fontes da identidade visual e marca própria) | Utilizador |
 | 2026-12-16 | Integração da sessão de design (PR #2, direção B) e redação do `DESIGN_SPEC.md`; DS-01 a DS-11 com proposta, à espera de aprovação (P30) | Utilizador (decisões da sessão de design) |
+| 2026-12-16 | Aprovação do `DESIGN_SPEC.md` (P30): DS-01 a DS-11 aprovadas, com N1 e N2; marco MD atingido | Utilizador |
