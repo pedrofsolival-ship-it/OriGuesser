@@ -1,0 +1,437 @@
+{
+  "$description": "OriGuesser · Direção B (Baliza) · tokens v0.1 · formato W3C Design Tokens (rascunho)",
+  "color": {
+    "light": {
+      "surface": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "surfaceRaised": {
+        "$type": "color",
+        "$value": "#F3F2EF"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#111111"
+      },
+      "textMuted": {
+        "$type": "color",
+        "$value": "#575550"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#C2410C"
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#FF6A13",
+        "$description": "Só gráfico (marcas, símbolo, barras). Nunca texto sobre fundo claro (2,9:1)."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#8A8780"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#1A7F37"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#8A5A00"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#B91C1C"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#1D4ED8"
+      },
+      "mapGuess": {
+        "$type": "color",
+        "$value": "#FF6A13",
+        "$description": "Núcleo do marcador do palpite; usar sempre com mapEdge e mapHalo."
+      },
+      "mapTarget": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Anel do local correto; sempre com mapHalo."
+      },
+      "mapLine": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Linha palpite–local; pontilhado 2 6 sobre mapHalo 6 px e mapEdge 8 px."
+      },
+      "mapEdge": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "mapHalo": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "onDanger": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "focusRing": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Extensão proposta, por aprovar."
+      }
+    },
+    "dark": {
+      "surface": {
+        "$type": "color",
+        "$value": "#0F0F0E"
+      },
+      "surfaceRaised": {
+        "$type": "color",
+        "$value": "#1C1B19"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#F5F4F0"
+      },
+      "textMuted": {
+        "$type": "color",
+        "$value": "#ABA89F"
+      },
+      "primary": {
+        "$type": "color",
+        "$value": "#FF7A3D"
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": "#111111"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#FF6A13",
+        "$description": "Só gráfico (marcas, símbolo, barras). Nunca texto sobre fundo claro (2,9:1)."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#6B6862"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#4ADE80"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#FBBF24"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#F87171"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#7AA7FF"
+      },
+      "mapGuess": {
+        "$type": "color",
+        "$value": "#FF6A13",
+        "$description": "Núcleo do marcador do palpite; usar sempre com mapEdge e mapHalo."
+      },
+      "mapTarget": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Anel do local correto; sempre com mapHalo."
+      },
+      "mapLine": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Linha palpite–local; pontilhado 2 6 sobre mapHalo 6 px e mapEdge 8 px."
+      },
+      "mapEdge": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "mapHalo": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "onDanger": {
+        "$type": "color",
+        "$value": "#111111",
+        "$description": "Extensão proposta, por aprovar."
+      },
+      "focusRing": {
+        "$type": "color",
+        "$value": "#F5F4F0",
+        "$description": "Extensão proposta, por aprovar."
+      }
+    }
+  },
+  "font": {
+    "heading": {
+      "$type": "fontFamily",
+      "$value": "'Archivo', system-ui, sans-serif"
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": "'Atkinson Hyperlegible', system-ui, sans-serif"
+    },
+    "numeric": {
+      "$type": "fontFamily",
+      "$value": "'JetBrains Mono', ui-monospace, monospace"
+    },
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "numSm": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "numMd": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "numLg": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "numXl": {
+        "$type": "dimension",
+        "$value": "52px"
+      }
+    },
+    "lineHeight": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "numSm": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "numMd": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "numLg": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "numXl": {
+        "$type": "dimension",
+        "$value": "56px"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "extrabold": {
+        "$type": "fontWeight",
+        "$value": 800
+      }
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "1": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "10": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "64px"
+    }
+  },
+  "radius": {
+    "none": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "9999px"
+    }
+  },
+  "shadow": {
+    "light": {
+      "none": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "sm": {
+        "$type": "shadow",
+        "$value": "0 1px 2px rgba(17,17,17,0.12)"
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": "0 8px 24px rgba(17,17,17,0.16)"
+      },
+      "hard": {
+        "$type": "shadow",
+        "$value": "4px 4px 0 #111111"
+      }
+    },
+    "dark": {
+      "none": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "sm": {
+        "$type": "shadow",
+        "$value": "0 1px 2px rgba(0,0,0,0.5)"
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": "0 8px 24px rgba(0,0,0,0.6)"
+      },
+      "hard": {
+        "$type": "shadow",
+        "$value": "4px 4px 0 #FF6A13"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": {
+        "$type": "duration",
+        "$value": "0ms"
+      },
+      "fast": {
+        "$type": "duration",
+        "$value": "120ms"
+      },
+      "base": {
+        "$type": "duration",
+        "$value": "200ms"
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": "320ms"
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.2, 0, 0, 1)"
+      },
+      "enter": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0, 0, 0, 1)"
+      },
+      "exit": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.3, 0, 1, 1)"
+      }
+    }
+  }
+}
