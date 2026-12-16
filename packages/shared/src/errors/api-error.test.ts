@@ -21,7 +21,10 @@ describe('API error catalogue', () => {
       'not_found',
       'conflict',
       'rate_limited',
+      'payload_too_large',
+      'unsupported_media_type',
       'internal_error',
+      'service_unavailable',
     ]);
   });
 
@@ -34,7 +37,10 @@ describe('API error catalogue', () => {
       not_found: 404,
       conflict: 409,
       rate_limited: 429,
+      payload_too_large: 413,
+      unsupported_media_type: 415,
       internal_error: 500,
+      service_unavailable: 503,
     });
   });
 
@@ -62,15 +68,15 @@ describe('ApiErrorBodySchema', () => {
     ['unknown code', { error: { code: 'teapot', message: 'x' } }],
     ['empty message', { error: { code: 'not_found', message: '' } }],
     ['missing message', { error: { code: 'not_found' } }],
-    [
-      'extra property inside error',
-      { error: { code: 'not_found', message: 'x', stack: 'at ...' } },
-    ],
-    ['extra top-level property', { error: { code: 'not_found', message: 'x' }, data: null }],
     ['string body', 'not_found'],
   ])('rejects %s', (_label, value) => {
     expect(ApiErrorBodySchema.safeParse(value).success).toBe(false);
     expect(isApiErrorBody(value)).toBe(false);
+  });
+
+  it('tolerates unknown properties, so older clients can read newer API errors', () => {
+    const body = { error: { code: 'not_found', message: 'x', requestId: 'r1' }, extra: true };
+    expect(isApiErrorBody(body)).toBe(true);
   });
 
   it('infers the documented shape without any', () => {

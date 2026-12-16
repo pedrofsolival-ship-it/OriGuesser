@@ -15,7 +15,10 @@ export const API_ERROR_CODES = [
   'not_found',
   'conflict',
   'rate_limited',
+  'payload_too_large',
+  'unsupported_media_type',
   'internal_error',
+  'service_unavailable',
 ] as const;
 
 /** Esquema de um código de erro da API; aceita apenas os valores de {@link API_ERROR_CODES}. */
@@ -37,7 +40,10 @@ export const API_ERROR_HTTP_STATUS = {
   not_found: 404,
   conflict: 409,
   rate_limited: 429,
+  payload_too_large: 413,
+  unsupported_media_type: 415,
   internal_error: 500,
+  service_unavailable: 503,
 } as const satisfies Record<ApiErrorCode, number>;
 
 /**
@@ -49,9 +55,13 @@ export const API_ERROR_HTTP_STATUS = {
  *   registos; a interface não a mostra diretamente (usa o código e o i18n);
  * - `details`: informação estruturada opcional (por exemplo, os problemas de
  *   validação); nunca contém *stack traces* nem dados pessoais.
+ *
+ * É deliberadamente tolerante (`z.object`, ignora campos desconhecidos): é um
+ * esquema de resposta e um cliente com `shared` antigo tem de continuar a ler
+ * erros de uma API mais nova (ver ADR-0002, regra de esquemas de resposta).
  */
-export const ApiErrorBodySchema = z.strictObject({
-  error: z.strictObject({
+export const ApiErrorBodySchema = z.object({
+  error: z.object({
     code: ApiErrorCodeSchema,
     message: z.string().min(1),
     details: z.unknown().optional(),

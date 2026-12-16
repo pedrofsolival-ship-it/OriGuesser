@@ -22,7 +22,8 @@ O pacote `@origuesser/shared` é a fonte única de verdade dos contratos entre a
 - Cada contrato é declarado uma vez, como esquema zod (versão 4). O tipo correspondente obtém-se sempre por inferência (`z.infer<typeof XSchema>`); não se escrevem interfaces paralelas para os mesmos dados.
 - Exceção: contratos de comportamento (por exemplo, `GeoTransform` e, na JOG-01, `ScoringStrategy`) são interfaces TypeScript, porque descrevem funções e não dados serializáveis.
 - Listas fechadas de valores declaram-se como `const` (`USER_ROLES`, `API_ERROR_CODES`) e o esquema usa `z.enum(LISTA)`. Assim a lista está disponível em tempo de execução (para menus, testes e verificações) e o tipo é a união dos literais.
-- Objetos de valor, corpos de pedido e corpos de resposta usam `z.strictObject`, que rejeita propriedades desconhecidas. Erros de escrita no cliente são detetados na fronteira da API em vez de serem ignorados, e uma resposta não pode levar campos a mais por engano (por exemplo, um *stack trace* dentro de `error`).
+- Tudo o que o servidor recebe (corpos de pedido, parâmetros de caminho e de *query*) usa `z.strictObject`, que rejeita propriedades desconhecidas, para que erros de escrita no cliente sejam detetados na fronteira da API em vez de ignorados.
+- Esquemas de resposta (incluindo `ApiErrorBodySchema`) usam `z.object`, tolerante a campos desconhecidos. O servidor constrói as respostas com funções como `createApiError` e não as passa por um serializador estrito (um campo a mais não pode converter-se em erro 500, nem perder o erro original). O cliente tem de continuar a ler respostas de uma API mais nova (PWA com recursos em cache, P20). Os esquemas de resposta servem de documentação e de teste de contrato.
 - Os esquemas exportados têm de ser representáveis em JSON Schema (`z.toJSONSchema`), para a API gerar o OpenAPI a partir deles (ARQ-08). Por isso evita-se `z.custom`; um teste percorre todos os esquemas exportados.
 - Os tipos exportados não usam `any`; os testes verificam-no com `expectTypeOf(...).not.toBeAny()`, e o `pnpm typecheck` inclui os ficheiros de teste.
 
@@ -67,7 +68,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 - Cada entidade tem um identificador opaco e tipado (*branded*): `UserId`, `OrganizationId`, `MapId`, `ControlPointId`, `PhotoId`, `ScoringConfigId`, `ChallengeId`, `GameId`, `GameRoundId`, `GuessId`. Novas entidades usam `createIdSchema('NomeId')`.
 - Representação: UUID em texto, no formato canónico de 36 caracteres (RFC 9562). O esquema normaliza para minúsculas.
 - A marca existe só no sistema de tipos. Impede trocar, por exemplo, um `MapId` por um `PhotoId` e obriga a validar o valor com o esquema antes de o usar como identificador. Não tem custo em tempo de execução nem exige bibliotecas.
-- Geração: recomenda-se a versão 7 (ordenada no tempo, com melhor localidade nos índices). O esquema aceita qualquer versão, para não rejeitar UUID da versão 4 gerados pela base de dados ou pelo Node.js. A forma concreta de gerar os identificadores fica para a BD-01 (ver dúvidas em aberto).
+- Geração: o esquema aceita qualquer versão, para não rejeitar UUID da versão 4 gerados pela base de dados ou pelo Node.js. Por omissão, a BD-01 usa UUID v4 gerado pelo PostgreSQL (`gen_random_uuid()`), sem dependência nova; a versão 7 só se justifica com ganho medido de localidade nos índices, e mudar depois é compatível. A forma concreta de gerar os identificadores fica para a BD-01 (ver dúvidas em aberto).
 - Os clientes tratam os identificadores como opacos: não extraem deles datas nem ordem.
 
 ### 6. Importações e sintaxe (P32)
@@ -95,10 +96,11 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 - Negativas: a web e a API dependem do zod em tempo de execução (dependência `zod` 4.6.7 no `shared`). A marca dos identificadores obriga a passar pelo esquema (ou por funções de acesso a dados) para obter valores tipados, também nos testes.
 - Limitação conhecida: `haversineMeters` usa um modelo esférico (raio médio 6 371 008,8 m). Face à distância geodésica no elipsoide WGS84, o desvio fica, na maioria dos casos, abaixo de 0,3 % e chega a cerca de 0,56 % em trajetos curtos norte-sul junto ao equador. À escala urbana em Portugal e na Madeira não excede cerca de 0,3 %, o que é aceitável para a pontuação.
 
-## Dúvidas em aberto
+## Decisões complementares (revisão da ARQ-02)
 
-1. Geração dos identificadores: UUID v7 gerado na aplicação (função própria ou biblioteca) ou UUID v4 gerado pelo PostgreSQL 16. A decidir na BD-01.
-2. Robustez do cliente perante códigos de erro novos: com a publicação conjunta, um código desconhecido não deve ocorrer. Se vier a ser necessário, o cliente pode tratar um código desconhecido como `internal_error`.
-3. A AUT-05 prevê `packages/shared/src/auth/roles.ts`. O `UserRole` ficou em `contracts/roles.ts`; a AUT-05 pode reexportá-lo ou movê-lo, mantendo a exportação pública na raiz.
-4. A PWA (P20) guarda em cache os recursos estáticos, pelo que um cliente antigo pode comunicar com uma API nova durante algum tempo. Falta decidir se a web valida as respostas com os esquemas estritos ou só os pedidos, ou se a atualização do *service worker* é forçada a cada publicação.
-5. O esquema dos identificadores aceita o UUID nulo (`00000000-0000-0000-0000-000000000000`) e o UUID máximo (`ffffffff-ffff-ffff-ffff-ffffffffffff`). Falta decidir se devem ser rejeitados.
+1. Geração dos identificadores: UUID v4 gerado pela base de dados por omissão; confirmar na BD-01.
+2. Código de erro desconhecido ou corpo que não cumpre `ApiErrorBodySchema` (erro do Fastify, falha de rede): o cliente (ARQ-07) sintetiza um erro a partir do estado HTTP e usa `internal_error` como último recurso.
+3. A AUT-05 usa `packages/shared/src/auth/**` para ações, recursos e permissões, e importa `UserRole` de `contracts/roles.ts`.
+4. PWA: o *service worker* guarda só recursos estáticos, nunca respostas da API (P20); a atualização é forçada a cada publicação (ARQ-06); as respostas são lidas de forma tolerante (ver regra acima).
+5. O UUID nulo e o UUID máximo são aceites, sem `refine`: o PostgreSQL aceita-os e uma `refine` seria ignorada por `z.toJSONSchema`, tornando o OpenAPI mais permissivo do que a validação real.
+6. Os esquemas validam e normalizam (minúsculas, *brand*) em tempo de execução; essas propriedades não existem em JSON Schema, por isso a validação faz-se sempre com o zod e não com outro validador.
