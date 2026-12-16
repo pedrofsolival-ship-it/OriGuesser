@@ -1,0 +1,18 @@
+{
+  "name": "@origuesser/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit",
+    "format": "prettier --check --ignore-path ../../.gitignore .",
+    "format:write": "prettier --write --ignore-path ../../.gitignore ."
+  },
+  "dependencies": {
+    "@origuesser/shared": "workspace:*"
+  }
+}
