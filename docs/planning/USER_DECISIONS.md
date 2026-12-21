@@ -24,6 +24,7 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P5 | Servidor | **API própria em Node.js/TypeScript (Fastify) + PostgreSQL com PostGIS + armazenamento compatível S3, em Docker** | 2026-12-16 | P5 |
 | P6 | Pontuação | **Configurável por desafio** (fórmula e parâmetros escolhidos pelo organizador) | 2026-12-16 | P6 |
 | P7 | Modelos de IA | Só a família Claude, **sem o Fable 5.2**: Opus 5.5, Sonnet 5.5 e Haiku 5.5 | 2026-12-16 | P7 e P8 |
+| P38 | Versões dos modelos | Utilizar o Opus 5.6 e o Sonnet 5.6 (substituem as versões 5.5 da P7); o Haiku mantém-se no 5.5; continuam excluídos o Fable e os esforços acima de `high` | 2026-12-21 | Pedido do utilizador |
 | P8 | Esforço dos modelos | Esforço de raciocínio **no máximo `high`** em todos os modelos; nunca `xhigh` nem `max` | 2026-12-16 | P10 |
 | P10 | Pilha técnica | **React + Vite**, **MapLibre GL JS**, **Drizzle ORM**, **monorepo pnpm** | 2026-12-16 | P10 |
 | P11 | Âmbito da versão 1.0 | **Todo o âmbito pedido**: jogo, administração, moderação, clubes, rankings, perfis, estatísticas e histórico | 2026-12-16 | P11 |
@@ -53,7 +54,7 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P34 | Versão de Node alvo | **Node 26** (LTS ativa desde 2026-10-28, suporte até 2029-04-30, segundo o calendário oficial do Node.js) | 2026-12-16 | P34 |
 | P35 | `engines.node` | Alvo **Node 26** (`.nvmrc` e CI); mínimo suportado `>=22.22.2` (exigido por `react-router` e `jsdom`) enquanto o `engine-strict` estiver ativo | 2026-12-16 | P35 (recomendação do arquiteto aceite ao integrar o PR #13) |
 | D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
-| D-PAPEIS | Papéis dos modelos | Opus 5.5 como arquiteto e planeador; Sonnet 5.5 como orquestrador; restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
+| D-PAPEIS | Papéis dos modelos | Opus como arquiteto e planeador; Sonnet como orquestrador (versões em P38); restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
 | D-LINGUA | Língua | Documentação e comunicação em português europeu; identificadores de código em inglês | 2026-12-16 | Pedido inicial |
 
 
@@ -111,3 +112,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a i
 | 2026-12-16 | Aprovação do `DESIGN_SPEC.md` (P30): DS-01 a DS-11 aprovadas, com N1 e N2; marco MD atingido | Utilizador |
 | 2026-12-16 | P31 (ARQ-01 num ramo próprio, um PR por tarefa) e P32 (execução do `shared` pela API: ferramenta de execução e empacotador, tsx em desenvolvimento e esbuild na produção, mantendo as exportações do `shared` na fonte; registo em ADR na ARQ-05) | Utilizador |
 | 2026-12-16 | P33 (chainguard/minio) e P34 (Node 26) | Utilizador |
+| 2026-12-21 | Aprovação da demonstração da F0 (P36), arranque da BD-01 e passagem para o Opus 5.6 e o Sonnet 5.6 (P38) | Utilizador |

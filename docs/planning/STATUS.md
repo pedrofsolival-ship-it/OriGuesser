@@ -1,10 +1,10 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 16 de dezembro de 2026 · **Fase atual:** F0 (a fechar com a TST-01) · **Último marco:** M0 (fundações), 2026-12-16
+**Atualizado em:** 21 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação) · **Último marco:** M0 (fundações), 2026-12-16
 
 ## Sumário
 
-Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em `ORCHESTRATOR_GUIDE.md`, ponto 3.
+Quadro de trabalho do orquestrador (Sonnet 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em `ORCHESTRATOR_GUIDE.md`, ponto 3.
 
 ## 1. Marcos
 
@@ -25,7 +25,7 @@ Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa
 
 | Tarefa | Agente (modelo) | Ramo | Ficheiros e diretórios reservados | Desde |
 |---|---|---|---|---|
-| TST-01 | Sonnet | task/tst-01-test-infra | `vitest.workspace.ts`, `apps/api/test/**`, `apps/api/package.json` | 2026-12-16 |
+| (nenhuma) | | | | |
 
 ## 3. Decisões pendentes que bloqueiam trabalho
 
@@ -103,7 +103,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | EST-02 | Estatísticas pessoais | Sonnet (high) | por iniciar | |  |
 | EST-03 | Estatísticas por desafio | Sonnet (medium) | por iniciar | |  |
 | EST-04 | Interface de histórico e estatísticas | Sonnet (medium) | por iniciar | |  |
-| TST-01 | Infraestrutura de testes | Sonnet (high) | em curso | | |
+| TST-01 | Infraestrutura de testes | Sonnet (high) | concluída |  | PR #17; falta a TST-01a (teste antigo) |
 | TST-02 | Testes ponta a ponta | Sonnet (high) | por iniciar | |  |
 | TST-03 | Matriz de autorização | Sonnet (high) | por iniciar | |  |
 | TST-04 | Regressão visual | Sonnet (medium) | por iniciar | |  |

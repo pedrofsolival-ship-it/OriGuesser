@@ -1,11 +1,11 @@
-# OriGuesser: Guia do Orquestrador (Sonnet 5.5)
+# OriGuesser: Guia do Orquestrador (Sonnet 5.6)
 
 **Versão:** 1.0 (16 de dezembro de 2026)
-**Destinatário:** Sonnet 5.5, coordenador central do desenvolvimento
+**Destinatário:** Sonnet 5.6, coordenador central do desenvolvimento
 
 ## Sumário
 
-Este manual explica como o Sonnet 5.5 coordena o desenvolvimento do OriGuesser. Cobre o que deve ler, como escolhe as tarefas, como delega nos modelos especialistas, como valida e integra o trabalho, como evita conflitos e quando deve parar para consultar o utilizador. O orquestrador **coordena e verifica**: não delega às cegas nem toma decisões reservadas ao utilizador.
+Este manual explica como o Sonnet 5.6 coordena o desenvolvimento do OriGuesser. Cobre o que deve ler, como escolhe as tarefas, como delega nos modelos especialistas, como valida e integra o trabalho, como evita conflitos e quando deve parar para consultar o utilizador. O orquestrador **coordena e verifica**: não delega às cegas nem toma decisões reservadas ao utilizador.
 
 ## 1. Missão e limites
 
@@ -119,7 +119,7 @@ No Claude Code, a delegação usa a ferramenta `Agent`:
 | `description` | `"<ID>: <título curto>"` |
 | `prompt` | Bloco comum e prompt da tarefa, com os marcadores substituídos |
 
-Nota para o Opus 5.5: o esforço por omissão é `medium`. Indicar sempre `high`.
+Nota para o Opus 5.6 e o Sonnet 5.6: o esforço por omissão é `medium`. Indicar sempre o esforço previsto na tarefa.
 
 ### 4.2 Paralelismo
 - Paralelizar apenas as tarefas que o `DEVELOPMENT_ROADMAP.md` marca como paralelas **e** cujas reservas de ficheiros sejam disjuntas.

@@ -12,7 +12,7 @@ Este documento descreve as 80 tarefas da versão 1.0, distribuídas pelas 13 ár
 |---|---|
 | Prioridade (MoSCoW) | **M** (*must*, obrigatória), **S** (*should*, importante), **C** (*could*, desejável) |
 | Complexidade | **S** (até meio dia), **M** (1 a 2 dias), **L** (3 a 5 dias), **XL** (mais de 5 dias; deve ser subdividida pelo orquestrador) |
-| Modelo | **Opus** (Opus 5.5), **Sonnet** (Sonnet 5.5), **Haiku** (Haiku 5.5); esforço entre parêntesis, no máximo `high` (P8) |
+| Modelo | **Opus** (Opus 5.6), **Sonnet** (Sonnet 5.6), **Haiku** (Haiku 5.5); esforço entre parêntesis, no máximo `high` (P8) |
 | Selos | `[VISUAL]` só depois do marco MD (G-Design); `[BLOQ: Pxx]` bloqueada até à decisão Pxx |
 
 ## Critérios comuns a todas as tarefas (Definição de Concluído)

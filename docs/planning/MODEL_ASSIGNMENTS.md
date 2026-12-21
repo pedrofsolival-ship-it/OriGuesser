@@ -4,7 +4,7 @@
 
 ## Sumário
 
-Este documento indica que modelo de IA executa cada tarefa e porquê. Só se usam três modelos da família Claude: **Opus 5.5**, **Sonnet 5.5** e **Haiku 5.5**. O Fable 5.2 está excluído por decisão do utilizador (P7). O esforço de raciocínio nunca passa de `high` (P8). As escolhas assentam no risco da tarefa, na necessidade de raciocínio, no volume de código e no custo, e não na reputação dos modelos.
+Este documento indica que modelo de IA executa cada tarefa e porquê. Só se usam três modelos da família Claude: **Opus 5.6**, **Sonnet 5.6** e **Haiku 5.5**. O Fable 5.2 está excluído por decisão do utilizador (P7). O esforço de raciocínio nunca passa de `high` (P8). As escolhas assentam no risco da tarefa, na necessidade de raciocínio, no volume de código e no custo, e não na reputação dos modelos.
 
 ## 1. Perfil dos modelos
 
@@ -12,15 +12,15 @@ Fonte dos dados: referência da API Claude incluída nas ferramentas do Claude C
 
 | Modelo | Contexto | Preço por milhão de tokens (entrada/saída, USD) | Esforço por omissão | Perfil de utilização no projeto |
 |---|---|---|---|---|
-| Opus 5.5 | 1 000 000 tokens | 4 / 20 | `medium` (deve ser definido explicitamente) | Raciocínio mais profundo dos três; para tarefas em que um erro é caro ou difícil de detetar (segurança, matemática, modelo de dados, autorização) |
-| Sonnet 5.5 | 1 000 000 tokens | 2 / 10 | `high` | Rápido e capaz em programação do dia a dia e trabalho de agente; bom equilíbrio para a maior parte da implementação; é também o orquestrador |
+| Opus 5.6 | 1 000 000 tokens | 4 / 20 | `medium` (deve ser definido explicitamente) | Raciocínio mais profundo dos três; para tarefas em que um erro é caro ou difícil de detetar (segurança, matemática, modelo de dados, autorização) |
+| Sonnet 5.6 | 1 000 000 tokens | 2 / 10 | `medium` (deve ser definido explicitamente) | Rápido e capaz em programação do dia a dia e trabalho de agente; bom equilíbrio para a maior parte da implementação; é também o orquestrador |
 | Haiku 5.5 | 1 000 000 tokens | 0,10 / 0,50 (até 100 000 tokens de entrada) | `medium` | Muito barato e rápido; para tarefas bem especificadas, repetitivas ou de baixo risco |
 
 **Nota:** os três modelos têm o mesmo contexto máximo. A capacidade de trabalhar com grandes contextos não é, por isso, um critério de diferenciação. O que distingue os modelos é a profundidade de raciocínio, a velocidade e o custo.
 
 ## 2. Critérios de escolha
 
-| Critério | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| Critério | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
 |---|---|---|---|
 | Uma falha compromete a segurança ou os dados pessoais | Sim | Com revisão do Opus | Não |
 | Exige matemática ou algoritmia não trivial | Sim | Não | Não |
@@ -35,9 +35,9 @@ Fonte dos dados: referência da API Claude incluída nas ferramentas do Claude C
 
 | Modelo | Valor | Quando |
 |---|---|---|
-| Opus 5.5 | `high` | Sempre. O valor por omissão do Opus 5.5 é `medium`, por isso o orquestrador tem de o definir explicitamente |
-| Sonnet 5.5 | `high` | Tarefas com lógica de domínio, segurança ou integração |
-| Sonnet 5.5 | `medium` | Tarefas de rotina (CRUD simples, páginas funcionais, configuração) |
+| Opus 5.6 | `high` | Sempre. O valor por omissão do Opus 5.6 é `medium`, por isso o orquestrador tem de o definir explicitamente |
+| Sonnet 5.6 | `high` | Tarefas com lógica de domínio, segurança ou integração |
+| Sonnet 5.6 | `medium` | Tarefas de rotina (CRUD simples, páginas funcionais, configuração) |
 | Haiku 5.5 | `medium` | Por omissão |
 | Haiku 5.5 | `high` | Documentação extensa (DEP-05) |
 
@@ -48,17 +48,17 @@ Proibido usar `xhigh` ou `max`.
 | Função | Modelo | Justificação |
 |---|---|---|
 | Arquitetura e planeamento inicial | Opus 5.5 | Decisões estruturais com impacto em todas as tarefas; foi o modelo que produziu este plano |
-| Orquestração e coordenação | Sonnet 5.5 | Decisão do utilizador; executa muitos ciclos curtos (delegar, verificar, integrar) em que a velocidade e o custo pesam |
-| Backend crítico (autenticação, autorização, jogo, esquemas) | Opus 5.5 | Falhas de segurança ou de integridade de dados são caras e difíceis de detetar em revisão |
-| Backend de rotina (CRUD, rotas, serviços) | Sonnet 5.5 | Bem especificado; o Sonnet é mais rápido e custa metade |
-| Base de dados | Opus 5.5 | O modelo de dados é difícil de alterar depois; PostGIS exige rigor |
-| Frontend funcional | Sonnet 5.5 | Volume elevado de componentes React padrão |
-| Frontend com lógica geográfica (MAP-04) | Opus 5.5 | A conversão do clique em coordenadas tem de coincidir com o servidor ao meio metro |
-| Interface com design aprovado | Sonnet 5.5 | Aplicação fiel de uma especificação já decidida pelo utilizador; não há decisões de criatividade |
-| Testes | Sonnet 5.5 | Escrita de testes extensa e bem delimitada |
-| Revisão de código | Opus 5.5 (crítico) e Sonnet 5.5 (restante) | Revisor diferente do autor, com profundidade proporcional ao risco |
-| Debugging | Sonnet 5.5, com escalamento para o Opus 5.5 | Primeiro nível rápido; o Opus entra depois de 2 tentativas falhadas |
-| Documentação | Haiku 5.5, com revisão do Sonnet 5.5 | Redação estruturada a partir de material existente; custo muito baixo |
+| Orquestração e coordenação | Sonnet 5.6 | Decisão do utilizador; executa muitos ciclos curtos (delegar, verificar, integrar) em que a velocidade e o custo pesam |
+| Backend crítico (autenticação, autorização, jogo, esquemas) | Opus 5.6 | Falhas de segurança ou de integridade de dados são caras e difíceis de detetar em revisão |
+| Backend de rotina (CRUD, rotas, serviços) | Sonnet 5.6 | Bem especificado; o Sonnet é mais rápido e custa metade |
+| Base de dados | Opus 5.6 | O modelo de dados é difícil de alterar depois; PostGIS exige rigor |
+| Frontend funcional | Sonnet 5.6 | Volume elevado de componentes React padrão |
+| Frontend com lógica geográfica (MAP-04) | Opus 5.6 | A conversão do clique em coordenadas tem de coincidir com o servidor ao meio metro |
+| Interface com design aprovado | Sonnet 5.6 | Aplicação fiel de uma especificação já decidida pelo utilizador; não há decisões de criatividade |
+| Testes | Sonnet 5.6 | Escrita de testes extensa e bem delimitada |
+| Revisão de código | Opus 5.6 (crítico) e Sonnet 5.6 (restante) | Revisor diferente do autor, com profundidade proporcional ao risco |
+| Debugging | Sonnet 5.6, com escalamento para o Opus 5.6 | Primeiro nível rápido; o Opus entra depois de 2 tentativas falhadas |
+| Documentação | Haiku 5.5, com revisão do Sonnet 5.6 | Redação estruturada a partir de material existente; custo muito baixo |
 
 ## 5. Atribuição por tarefa
 
@@ -200,8 +200,8 @@ Revisor: modelo que revê o resultado antes da integração. Nunca é o mesmo mo
 
 | Modelo | Autor | Revisor |
 |---|---|---|
-| Opus 5.5 | 21 tarefas | 50 tarefas |
-| Sonnet 5.5 | 51 tarefas | 29 tarefas |
+| Opus 5.6 | 21 tarefas | 50 tarefas |
+| Sonnet 5.6 | 51 tarefas | 29 tarefas |
 | Haiku 5.5 | 8 tarefas | 0 tarefas |
 
 A UI-10 tem como revisor apenas o utilizador. As tarefas `[VISUAL]` e a DEP-05 são também validadas pelo utilizador.

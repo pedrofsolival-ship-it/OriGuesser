@@ -126,7 +126,7 @@ const areaGuidance = {
   ],
 };
 
-const modelName = { Opus: 'Opus 5.5', Sonnet: 'Sonnet 5.5', Haiku: 'Haiku 5.5' };
+const modelName = { Opus: 'Opus 5.6', Sonnet: 'Sonnet 5.6', Haiku: 'Haiku 5.5' };
 const out = [];
 out.push(`# OriGuesser: Prompts dos Agentes
 
@@ -265,7 +265,7 @@ if (process.argv.includes('--status')) {
 
 ## Sumário
 
-Quadro de trabalho do orquestrador (Sonnet 5.5). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em \`ORCHESTRATOR_GUIDE.md\`, ponto 3.
+Quadro de trabalho do orquestrador (Sonnet 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em \`ORCHESTRATOR_GUIDE.md\`, ponto 3.
 
 ## 1. Marcos
 

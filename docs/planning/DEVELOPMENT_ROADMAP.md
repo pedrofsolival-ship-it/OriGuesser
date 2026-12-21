@@ -169,7 +169,7 @@ As decisões P2, P14 a P22 e P24 a P26 já estão aprovadas (ver `USER_DECISIONS
 | ID | Integração | Fase | Responsável pela verificação |
 |---|---|---|---|
 | I1 | Contratos de `packages/shared` usados pela web e pela API | F1 | Orquestrador (verificação de tipos em CI) |
-| I2 | GPS da fotografia validado contra a área do mapa | F2 | Revisão por Opus 5.5 |
+| I2 | GPS da fotografia validado contra a área do mapa | F2 | Revisão por Opus 5.6 |
 | I3 | Vista do mapa, fotografia e motor de jogo | F3 | Teste E2E `TST-02` |
 | I4 | Moderação, desfocagem e publicação | F4 | Testes de integração e E2E |
 | I5 | Partidas, rankings e estatísticas | F5 | Testes de integração com dados de `BD-05` |
