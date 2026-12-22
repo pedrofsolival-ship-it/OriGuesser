@@ -1,10 +1,13 @@
-import { fitAffine, imageCorners, type ControlPoint, type GeoTransform } from '@origuesser/shared';
+import {
+  fitAffine,
+  imageCorners,
+  MAX_RESIDUAL_METERS,
+  type ControlPoint,
+  type GeoTransform,
+} from '@origuesser/shared';
 import { eq } from 'drizzle-orm';
 import type { OrmClient } from '../../db';
 import { mapControlPoints, orienteeringMaps } from '../../db/schema';
-
-/** Erro residual máximo de um alinhamento aceitável, em metros (MAP-02, valor provisório). */
-export const MAX_RESIDUAL_METERS = 5;
 
 /** Os pontos de controlo não coincidem entre si: pelo menos um deve estar mal marcado. */
 export class WeakAlignmentError extends Error {

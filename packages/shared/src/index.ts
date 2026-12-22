@@ -109,6 +109,26 @@ export type {
 export { BlurRegionSchema, BlurRegionsSchema, MAX_BLUR_REGIONS } from './contracts';
 export type { BlurRegion } from './contracts';
 
+// Preparação e carregamento de conteúdo.
+export {
+  ContentDraftSchema,
+  ContentFileSchema,
+  ContentFolderSchema,
+  ContentSchema,
+  MAP_STANDARDS,
+  MAX_RESIDUAL_METERS,
+  ReadMapRequestSchema,
+  ReadMapResponseSchema,
+} from './contracts';
+export type {
+  Content,
+  ContentDraft,
+  ContentFile,
+  ContentFolder,
+  ReadMapRequest,
+  ReadMapResponse,
+} from './contracts';
+
 // Formato de erro da API.
 export {
   API_ERROR_CODES,

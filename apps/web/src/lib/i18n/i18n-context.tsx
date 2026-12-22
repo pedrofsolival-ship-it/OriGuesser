@@ -9,7 +9,8 @@ export type MessageParams = Readonly<Record<string, string | number>>;
 /** Função de tradução. */
 export type Translate = (key: MessageKey, params?: MessageParams) => string;
 
-function interpolate(message: string, params: MessageParams = {}): string {
+/** Coloca os valores nos marcadores de uma mensagem. */
+export function interpolate(message: string, params: MessageParams = {}): string {
   return message.replace(/\{(\w+)\}/g, (marker, name: string) => String(params[name] ?? marker));
 }
 

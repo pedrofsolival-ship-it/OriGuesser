@@ -9,6 +9,7 @@ export default defineConfig(
     ignores: [
       '**/dist/**',
       '**/dist-preview/**',
+      '**/dist-tool/**',
       '**/build/**',
       '**/coverage/**',
       '**/node_modules/**',
