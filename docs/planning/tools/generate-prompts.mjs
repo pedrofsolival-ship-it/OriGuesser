@@ -126,16 +126,24 @@ const areaGuidance = {
   ],
 };
 
-const modelName = { Opus: 'Opus 5.6', Sonnet: 'Sonnet 5.6', Haiku: 'Haiku 5.5' };
+const currentModels = { Opus: 'Opus 5.6', Haiku: 'Haiku 5.5' };
+// F0 was finished before decision P39: keep the versions that actually did the work.
+const f0Models = { Opus: 'Opus 5.5', Sonnet: 'Sonnet 5.5', Haiku: 'Haiku 5.5' };
+const isF0 = (t) => t.area === 'ARQ' || t.id === 'UI-10' || t.id === 'TST-01';
+const modelName = (t) => {
+  const name = (isF0(t) ? f0Models : currentModels)[t.model];
+  if (!name) throw new Error(`${t.id}: missing or unsupported model in MODEL_ASSIGNMENTS.md`);
+  return name;
+};
 const out = [];
 out.push(`# OriGuesser: Prompts dos Agentes
 
-**Versão:** 1.0 (16 de dezembro de 2026)
+**Versão:** 2.0 (22 de dezembro de 2026)
 **Gerado por:** \`docs/planning/tools/generate-prompts.mjs\`, a partir de \`TASK_BREAKDOWN.md\` e \`MODEL_ASSIGNMENTS.md\`. Depois de alterar esses documentos, volta a gerar este ficheiro em vez de o editar à mão.
 
 ## Sumário
 
-Este documento contém um prompt pronto a usar por cada uma das ${tasks.length} tarefas. Cada prompt é composto por duas partes: o **bloco comum** (ponto 1), igual para todas as tarefas, e o **prompt da tarefa** (ponto 3). O orquestrador envia ao agente as duas partes, por esta ordem, substituindo os marcadores.
+Este documento contém um prompt pronto a usar por cada uma das ${tasks.length} tarefas. Cada prompt é composto por duas partes: o **bloco comum** (ponto 1), igual para todas as tarefas, e o **prompt da tarefa** (ponto 3). As duas partes usam-se por esta ordem, com os marcadores substituídos, quer a tarefa seja executada na sessão principal (Opus 5.6), quer numa sessão ou num subagente do Haiku 5.5. Os prompts das tarefas concluídas em F0 mantêm-se como registo.
 
 | Marcador | Substituir por |
 |---|---|
@@ -215,7 +223,7 @@ for (const t of tasks) {
   out.push(`<a id="${t.id.toLowerCase()}"></a>
 #### ${t.id}. ${t.title.replace(' `[VISUAL]`', '')}
 
-**Modelo:** ${modelName[t.model]}, esforço \`${t.effort}\` · **Revisor:** ${t.reviewer} · **Prioridade:** ${t.priority} · **Complexidade:** ${t.complexity}
+**Modelo:** ${modelName(t)}, esforço \`${t.effort}\` · **Revisor:** ${t.reviewer} · **Prioridade:** ${t.priority} · **Complexidade:** ${t.complexity}
 
 \`\`\`text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -265,7 +273,7 @@ if (process.argv.includes('--status')) {
 
 ## Sumário
 
-Quadro de trabalho do orquestrador (Sonnet 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em \`ORCHESTRATOR_GUIDE.md\`, ponto 3.
+Quadro de trabalho da sessão principal (Opus 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em \`ORCHESTRATOR_GUIDE.md\`, ponto 3.
 
 ## 1. Marcos
 

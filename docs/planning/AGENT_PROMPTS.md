@@ -1,11 +1,11 @@
 # OriGuesser: Prompts dos Agentes
 
-**Versão:** 1.0 (16 de dezembro de 2026)
+**Versão:** 2.0 (22 de dezembro de 2026)
 **Gerado por:** `docs/planning/tools/generate-prompts.mjs`, a partir de `TASK_BREAKDOWN.md` e `MODEL_ASSIGNMENTS.md`. Depois de alterar esses documentos, volta a gerar este ficheiro em vez de o editar à mão.
 
 ## Sumário
 
-Este documento contém um prompt pronto a usar por cada uma das 80 tarefas. Cada prompt é composto por duas partes: o **bloco comum** (ponto 1), igual para todas as tarefas, e o **prompt da tarefa** (ponto 3). O orquestrador envia ao agente as duas partes, por esta ordem, substituindo os marcadores.
+Este documento contém um prompt pronto a usar por cada uma das 80 tarefas. Cada prompt é composto por duas partes: o **bloco comum** (ponto 1), igual para todas as tarefas, e o **prompt da tarefa** (ponto 3). As duas partes usam-se por esta ordem, com os marcadores substituídos, quer a tarefa seja executada na sessão principal (Opus 5.6), quer numa sessão ou num subagente do Haiku 5.5. Os prompts das tarefas concluídas em F0 mantêm-se como registo.
 
 | Marcador | Substituir por |
 |---|---|
@@ -74,78 +74,78 @@ Relatório final obrigatório
 | [ARQ-06](#arq-06) | Estrutura do tema (sem design) | Sonnet (medium) | Opus |
 | [ARQ-07](#arq-07) | Esqueleto da aplicação web | Sonnet (medium) | Opus |
 | [ARQ-08](#arq-08) | Esqueleto da API | Sonnet (high) | Opus |
-| [BD-01](#bd-01) | Esquema do núcleo | Opus (high) | Sonnet |
-| [BD-02](#bd-02) | Esquema de mapas | Opus (high) | Sonnet |
-| [BD-03](#bd-03) | Esquema de fotografias e moderação | Opus (high) | Sonnet |
-| [BD-04](#bd-04) | Esquema de jogo | Opus (high) | Sonnet |
-| [BD-05](#bd-05) | Dados de demonstração e fábricas | Haiku (medium) | Sonnet |
-| [BD-06](#bd-06) | Índices e vistas para rankings e estatísticas | Opus (high) | Sonnet |
-| [AUT-01](#aut-01) | Registo e login com e-mail e palavra-passe | Opus (high) | Sonnet |
-| [AUT-02](#aut-02) | Confirmação de e-mail e recuperação de palavra-passe | Sonnet (high) | Opus |
-| [AUT-03](#aut-03) | Ligação mágica por e-mail | Opus (high) | Sonnet |
-| [AUT-04](#aut-04) | Modo convidado | Sonnet (medium) | Opus |
-| [AUT-05](#aut-05) | Autorização por papéis | Opus (high) | Sonnet |
-| [AUT-06](#aut-06) | Gestão de conta e direitos RGPD | Sonnet (high) | Opus |
-| [AUT-07](#aut-07) | Convites e adesão a clubes | Sonnet (high) | Opus |
-| [MAP-01](#map-01) | Módulo de georreferenciação | Opus (high) | Sonnet |
-| [MAP-02](#map-02) | Importação de mapas e alinhamento por pontos de controlo (API) | Sonnet (high) | Opus |
-| [MAP-03](#map-03) | Derivados da imagem do mapa | Sonnet (medium) | Opus |
-| [MAP-04](#map-04) | Componente de vista do mapa de orientação | Opus (high) | Sonnet |
-| [MAP-05](#map-05) | Ferramenta de alinhamento manual (interface funcional) | Sonnet (high) | Opus |
-| [MAP-06](#map-06) | Adaptadores de formatos de georreferenciação | Opus (high) | Sonnet |
-| [FOT-01](#fot-01) | Upload de fotografias e abstração de armazenamento | Sonnet (high) | Opus |
-| [FOT-02](#fot-02) | Extração de metadados EXIF | Sonnet (high) | Opus |
-| [FOT-03](#fot-03) | Derivados sem EXIF | Sonnet (medium) | Opus |
-| [FOT-04](#fot-04) | Desfocagem de regiões (API) | Opus (high) | Sonnet |
-| [FOT-05](#fot-05) | Editor de desfocagem (interface funcional) | Sonnet (high) | Opus |
-| [FOT-06](#fot-06) | Posicionamento manual da fotografia | Sonnet (medium) | Opus |
-| [FOT-07](#fot-07) | Submissão de fotografias por jogadores | Sonnet (high) | Opus |
-| [JOG-01](#jog-01) | Estratégias de pontuação | Opus (high) | Sonnet |
-| [JOG-02](#jog-02) | Gestão de desafios (API) | Sonnet (high) | Opus |
-| [JOG-03](#jog-03) | Motor de partida | Opus (high) | Sonnet |
-| [JOG-04](#jog-04) | Proteções contra batota | Opus (high) | Sonnet |
-| [JOG-05](#jog-05) | Jogo como convidado | Sonnet (medium) | Opus |
-| [UI-01](#ui-01) | Fluxo de jogo funcional (sem design) | Sonnet (high) | Opus |
-| [UI-02](#ui-02) | Páginas de autenticação (funcionais) | Sonnet (medium) | Opus |
-| [UI-03](#ui-03) | Navegação e estrutura de páginas | Sonnet (medium) | Opus |
-| [UI-04](#ui-04) | Infraestrutura de internacionalização | Haiku (medium) | Sonnet |
-| [UI-05](#ui-05) | Acessibilidade base | Sonnet (high) | Opus |
+| [BD-01](#bd-01) | Esquema do núcleo | Opus (high) | Opus (sessão nova) |
+| [BD-02](#bd-02) | Esquema de mapas | Opus (high) | Opus (sessão nova) |
+| [BD-03](#bd-03) | Esquema de fotografias e moderação | Opus (high) | Opus (sessão nova) |
+| [BD-04](#bd-04) | Esquema de jogo | Opus (high) | Opus (sessão nova) |
+| [BD-05](#bd-05) | Dados de demonstração e fábricas | Haiku (medium) | Opus |
+| [BD-06](#bd-06) | Índices e vistas para rankings e estatísticas | Opus (high) | Opus (sessão nova) |
+| [AUT-01](#aut-01) | Registo e login com e-mail e palavra-passe | Opus (high) | Opus (sessão nova) |
+| [AUT-02](#aut-02) | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | Opus (sessão nova) |
+| [AUT-03](#aut-03) | Ligação mágica por e-mail | Opus (high) | Opus (sessão nova) |
+| [AUT-04](#aut-04) | Modo convidado | Opus (medium) | Opus (sessão nova) |
+| [AUT-05](#aut-05) | Autorização por papéis | Opus (high) | Opus (sessão nova) |
+| [AUT-06](#aut-06) | Gestão de conta e direitos RGPD | Opus (high) | Opus (sessão nova) |
+| [AUT-07](#aut-07) | Convites e adesão a clubes | Opus (high) | Opus (sessão nova) |
+| [MAP-01](#map-01) | Módulo de georreferenciação | Opus (high) | Opus (sessão nova) |
+| [MAP-02](#map-02) | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | Opus (sessão nova) |
+| [MAP-03](#map-03) | Derivados da imagem do mapa | Opus (medium) | Opus (sessão nova) |
+| [MAP-04](#map-04) | Componente de vista do mapa de orientação | Opus (high) | Opus (sessão nova) |
+| [MAP-05](#map-05) | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | Opus (sessão nova) |
+| [MAP-06](#map-06) | Adaptadores de formatos de georreferenciação | Opus (high) | Opus (sessão nova) |
+| [FOT-01](#fot-01) | Upload de fotografias e abstração de armazenamento | Opus (high) | Opus (sessão nova) |
+| [FOT-02](#fot-02) | Extração de metadados EXIF | Opus (medium) | Opus (sessão nova) |
+| [FOT-03](#fot-03) | Derivados sem EXIF | Opus (high) | Opus (sessão nova) |
+| [FOT-04](#fot-04) | Desfocagem de regiões (API) | Opus (high) | Opus (sessão nova) |
+| [FOT-05](#fot-05) | Editor de desfocagem (interface funcional) | Opus (medium) | Opus (sessão nova) |
+| [FOT-06](#fot-06) | Posicionamento manual da fotografia | Opus (medium) | Opus (sessão nova) |
+| [FOT-07](#fot-07) | Submissão de fotografias por jogadores | Opus (medium) | Opus (sessão nova) |
+| [JOG-01](#jog-01) | Estratégias de pontuação | Opus (high) | Opus (sessão nova) |
+| [JOG-02](#jog-02) | Gestão de desafios (API) | Opus (medium) | Opus (sessão nova) |
+| [JOG-03](#jog-03) | Motor de partida | Opus (high) | Opus (sessão nova) |
+| [JOG-04](#jog-04) | Proteções contra batota | Opus (high) | Opus (sessão nova) |
+| [JOG-05](#jog-05) | Jogo como convidado | Opus (medium) | Opus (sessão nova) |
+| [UI-01](#ui-01) | Fluxo de jogo funcional (sem design) | Opus (medium) | Opus (sessão nova) |
+| [UI-02](#ui-02) | Páginas de autenticação (funcionais) | Opus (medium) | Opus (sessão nova) |
+| [UI-03](#ui-03) | Navegação e estrutura de páginas | Opus (medium) | Opus (sessão nova) |
+| [UI-04](#ui-04) | Infraestrutura de internacionalização | Haiku (medium) | Opus |
+| [UI-05](#ui-05) | Acessibilidade base | Opus (medium) | Opus (sessão nova) |
 | [UI-10](#ui-10) | Recolha das decisões de design (porta G-Design) | Sonnet (high) | Utilizador |
-| [UI-11](#ui-11) | Aplicação dos tokens aprovados | Sonnet (high) | Opus e utilizador |
-| [UI-12](#ui-12) | Layouts e componentes aprovados | Sonnet (high) | Opus e utilizador |
-| [UI-13](#ui-13) | Animações e transições aprovadas | Sonnet (medium) | Opus e utilizador |
-| [UI-14](#ui-14) | Temas claro e escuro | Sonnet (medium) | Opus e utilizador |
-| [ADM-01](#adm-01) | Gestão de mapas | Sonnet (high) | Opus |
-| [ADM-02](#adm-02) | Gestão de fotografias | Sonnet (high) | Opus |
-| [ADM-03](#adm-03) | Fila de moderação | Sonnet (high) | Opus |
-| [ADM-04](#adm-04) | Gestão de desafios e pontuação | Sonnet (high) | Opus |
-| [ADM-05](#adm-05) | Gestão de utilizadores e papéis | Sonnet (high) | Opus |
-| [ADM-06](#adm-06) | Registo de auditoria | Sonnet (medium) | Opus |
-| [ADM-07](#adm-07) | Gestão de clubes e membros | Opus (high) | Sonnet |
-| [RNK-01](#rnk-01) | Cálculo de rankings | Opus (high) | Sonnet |
-| [RNK-02](#rnk-02) | API de rankings | Sonnet (medium) | Opus |
-| [RNK-03](#rnk-03) | Perfis públicos | Sonnet (medium) | Opus |
-| [RNK-04](#rnk-04) | Interface de rankings e perfis | Sonnet (medium) | Opus |
-| [EST-01](#est-01) | Histórico de partidas | Sonnet (medium) | Opus |
-| [EST-02](#est-02) | Estatísticas pessoais | Sonnet (high) | Opus |
-| [EST-03](#est-03) | Estatísticas por desafio | Sonnet (medium) | Opus |
-| [EST-04](#est-04) | Interface de histórico e estatísticas | Sonnet (medium) | Opus |
+| [UI-11](#ui-11) | Aplicação dos tokens aprovados | Opus (medium) | Opus (sessão nova) e utilizador |
+| [UI-12](#ui-12) | Layouts e componentes aprovados | Opus (medium) | Opus (sessão nova) e utilizador |
+| [UI-13](#ui-13) | Animações e transições aprovadas | Opus (medium) | Opus (sessão nova) e utilizador |
+| [UI-14](#ui-14) | Temas claro e escuro | Haiku (medium) | Opus e utilizador |
+| [ADM-01](#adm-01) | Gestão de mapas | Opus (medium) | Opus (sessão nova) |
+| [ADM-02](#adm-02) | Gestão de fotografias | Opus (medium) | Opus (sessão nova) |
+| [ADM-03](#adm-03) | Fila de moderação | Opus (medium) | Opus (sessão nova) |
+| [ADM-04](#adm-04) | Gestão de desafios e pontuação | Opus (medium) | Opus (sessão nova) |
+| [ADM-05](#adm-05) | Gestão de utilizadores e papéis | Opus (high) | Opus (sessão nova) |
+| [ADM-06](#adm-06) | Registo de auditoria | Opus (medium) | Opus (sessão nova) |
+| [ADM-07](#adm-07) | Gestão de clubes e membros | Opus (high) | Opus (sessão nova) |
+| [RNK-01](#rnk-01) | Cálculo de rankings | Opus (high) | Opus (sessão nova) |
+| [RNK-02](#rnk-02) | API de rankings | Opus (medium) | Opus (sessão nova) |
+| [RNK-03](#rnk-03) | Perfis públicos | Opus (medium) | Opus (sessão nova) |
+| [RNK-04](#rnk-04) | Interface de rankings e perfis | Opus (medium) | Opus (sessão nova) |
+| [EST-01](#est-01) | Histórico de partidas | Opus (medium) | Opus (sessão nova) |
+| [EST-02](#est-02) | Estatísticas pessoais | Opus (medium) | Opus (sessão nova) |
+| [EST-03](#est-03) | Estatísticas por desafio | Opus (medium) | Opus (sessão nova) |
+| [EST-04](#est-04) | Interface de histórico e estatísticas | Opus (medium) | Opus (sessão nova) |
 | [TST-01](#tst-01) | Infraestrutura de testes | Sonnet (high) | Opus |
-| [TST-02](#tst-02) | Testes ponta a ponta | Sonnet (high) | Opus |
-| [TST-03](#tst-03) | Matriz de autorização | Sonnet (high) | Opus |
-| [TST-04](#tst-04) | Regressão visual | Sonnet (medium) | Opus |
-| [TST-05](#tst-05) | Testes de carga leves | Haiku (medium) | Sonnet |
-| [SEG-01](#seg-01) | Cabeçalhos, CSP, CORS e CSRF | Sonnet (high) | Opus |
-| [SEG-02](#seg-02) | Limites de pedidos e uploads seguros | Opus (high) | Sonnet |
-| [SEG-03](#seg-03) | Auditoria de segurança | Opus (high) | Sonnet |
-| [SEG-04](#seg-04) | Proteção de dados (RGPD) | Sonnet (high) | Opus |
-| [SEG-05](#seg-05) | Otimização de desempenho | Opus (high) | Sonnet |
-| [DEP-01](#dep-01) | Imagens Docker de produção | Sonnet (medium) | Opus |
-| [DEP-02](#dep-02) | Pipeline de deploy | Sonnet (high) | Opus |
-| [DEP-03](#dep-03) | Backups e restauro | Sonnet (medium) | Opus |
-| [DEP-04](#dep-04) | Observabilidade | Haiku (medium) | Sonnet |
-| [DEP-05](#dep-05) | Manuais de utilizador e de administração | Haiku (high) | Sonnet e utilizador |
-| [DEP-06](#dep-06) | Documentação técnica | Haiku (medium) | Sonnet |
+| [TST-02](#tst-02) | Testes ponta a ponta | Opus (medium) | Opus (sessão nova) |
+| [TST-03](#tst-03) | Matriz de autorização | Opus (high) | Opus (sessão nova) |
+| [TST-04](#tst-04) | Regressão visual | Haiku (medium) | Opus |
+| [TST-05](#tst-05) | Testes de carga leves | Haiku (medium) | Opus |
+| [SEG-01](#seg-01) | Cabeçalhos, CSP, CORS e CSRF | Opus (high) | Opus (sessão nova) |
+| [SEG-02](#seg-02) | Limites de pedidos e uploads seguros | Opus (high) | Opus (sessão nova) |
+| [SEG-03](#seg-03) | Auditoria de segurança | Opus (high) | Opus (sessão nova) |
+| [SEG-04](#seg-04) | Proteção de dados (RGPD) | Opus (high) | Opus (sessão nova) |
+| [SEG-05](#seg-05) | Otimização de desempenho | Opus (high) | Opus (sessão nova) |
+| [DEP-01](#dep-01) | Imagens Docker de produção | Opus (medium) | Opus (sessão nova) |
+| [DEP-02](#dep-02) | Pipeline de deploy | Opus (high) | Opus (sessão nova) |
+| [DEP-03](#dep-03) | Backups e restauro | Opus (medium) | Opus (sessão nova) |
+| [DEP-04](#dep-04) | Observabilidade | Haiku (medium) | Opus |
+| [DEP-05](#dep-05) | Manuais de utilizador e de administração | Opus (medium) | Opus (sessão nova) e utilizador |
+| [DEP-06](#dep-06) | Documentação técnica | Haiku (medium) | Opus |
 
 ## 3. Prompts por tarefa
 
@@ -155,7 +155,7 @@ Relatório final obrigatório
 <a id="arq-01"></a>
 #### ARQ-01. Monorepo e configuração base
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Sonnet 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -197,7 +197,7 @@ Um teste mínimo (*smoke test*) por pacote em Vitest; `pnpm lint` falha num fich
 <a id="arq-02"></a>
 #### ARQ-02. Pacote partilhado (contratos e utilitários)
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.5, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -323,7 +323,7 @@ Execução real do fluxo no PR.
 <a id="arq-05"></a>
 #### ARQ-05. Convenções e registos de decisão
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Sonnet 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -365,7 +365,7 @@ Verificação de ligações internas (script de *link check* em CI).
 <a id="arq-06"></a>
 #### ARQ-06. Estrutura do tema (sem design)
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Sonnet 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -407,7 +407,7 @@ Unitário: todos os tokens do esquema têm valor no tema; a troca de tema altera
 <a id="arq-07"></a>
 #### ARQ-07. Esqueleto da aplicação web
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Sonnet 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -449,7 +449,7 @@ Vitest e Testing Library: renderização da raiz; teste do cliente de API com re
 <a id="arq-08"></a>
 #### ARQ-08. Esqueleto da API
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Sonnet 5.5, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -494,7 +494,7 @@ Testes obrigatórios
 <a id="bd-01"></a>
 #### BD-01. Esquema do núcleo
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -537,7 +537,7 @@ Integração com Testcontainers: aplicar e reverter a migração; restrições d
 <a id="bd-02"></a>
 #### BD-02. Esquema de mapas
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -580,7 +580,7 @@ Integração: inserir um mapa e consultar se um ponto está dentro (`ST_Contains
 <a id="bd-03"></a>
 #### BD-03. Esquema de fotografias e moderação
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -623,7 +623,7 @@ Integração: restrições de estado; consulta por mapa e estado.
 <a id="bd-04"></a>
 #### BD-04. Esquema de jogo
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -666,7 +666,7 @@ Integração: tentar alterar uma configuração usada falha; integridade referen
 <a id="bd-05"></a>
 #### BD-05. Dados de demonstração e fábricas
 
-**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Sonnet · **Prioridade:** S · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -709,7 +709,7 @@ O *seed* corre em CI contra uma base vazia.
 <a id="bd-06"></a>
 #### BD-06. Índices e vistas para rankings e estatísticas
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -755,7 +755,7 @@ Teste de desempenho com dados gerados (tempo medido e registado).
 <a id="aut-01"></a>
 #### AUT-01. Registo e login com e-mail e palavra-passe
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -798,7 +798,7 @@ Integração: fluxo completo; palavra-passe errada; limite de pedidos; CSRF reje
 <a id="aut-02"></a>
 #### AUT-02. Confirmação de e-mail e recuperação de palavra-passe
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -841,7 +841,7 @@ Integração com `Mailer` simulado; token expirado; token reutilizado.
 <a id="aut-03"></a>
 #### AUT-03. Ligação mágica por e-mail
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -884,7 +884,7 @@ Integração: sucesso, expiração, reutilização, limite de pedidos.
 <a id="aut-04"></a>
 #### AUT-04. Modo convidado
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -927,7 +927,7 @@ Integração: convidado não acede a desafios privados; limpeza remove os dados.
 <a id="aut-05"></a>
 #### AUT-05. Autorização por papéis
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -970,7 +970,7 @@ Unitários da política (tabela papel por ação); base para a TST-03.
 <a id="aut-06"></a>
 #### AUT-06. Gestão de conta e direitos RGPD
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1013,7 +1013,7 @@ Integração: exportação completa; apagamento e verificação na base de dados
 <a id="aut-07"></a>
 #### AUT-07. Convites e adesão a clubes
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1059,7 +1059,7 @@ Integração: convite aceite, expirado, papel indevido.
 <a id="map-01"></a>
 #### MAP-01. Módulo de georreferenciação
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1102,7 +1102,7 @@ Unitários com mapas sintéticos (rotação, escala, translação), pontos colin
 <a id="map-02"></a>
 #### MAP-02. Importação de mapas e alinhamento por pontos de controlo (API)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1145,7 +1145,7 @@ Integração: criar, alinhar, rejeitar alinhamento fraco; autorização.
 <a id="map-03"></a>
 #### MAP-03. Derivados da imagem do mapa
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1188,7 +1188,7 @@ Integração com uma imagem de teste; verificação das dimensões.
 <a id="map-04"></a>
 #### MAP-04. Componente de vista do mapa de orientação
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1231,7 +1231,7 @@ Unitários da conversão; Playwright: clicar num ponto conhecido de um mapa de t
 <a id="map-05"></a>
 #### MAP-05. Ferramenta de alinhamento manual (interface funcional)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1274,7 +1274,7 @@ Playwright: alinhar o mapa de teste com 4 pontos e gravar.
 <a id="map-06"></a>
 #### MAP-06. Adaptadores de formatos de georreferenciação
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** S · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1320,7 +1320,7 @@ Unitários com ficheiros de exemplo por formato, incluindo exportações reais d
 <a id="fot-01"></a>
 #### FOT-01. Upload de fotografias e abstração de armazenamento
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1363,7 +1363,7 @@ Integração com MinIO: upload válido, tipo inválido, excesso de tamanho.
 <a id="fot-02"></a>
 #### FOT-02. Extração de metadados EXIF
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1406,7 +1406,7 @@ Unitários com imagens de teste (com GPS, sem GPS, hemisfério sul e oeste); int
 <a id="fot-03"></a>
 #### FOT-03. Derivados sem EXIF
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1449,7 +1449,7 @@ Unitários: ler os derivados e confirmar a ausência de metadados.
 <a id="fot-04"></a>
 #### FOT-04. Desfocagem de regiões (API)
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1492,7 +1492,7 @@ Unitários: comparar píxeis antes e depois; integração: regenerar ao alterar 
 <a id="fot-05"></a>
 #### FOT-05. Editor de desfocagem (interface funcional)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1535,7 +1535,7 @@ Testing Library e Playwright: desenhar uma região e gravar.
 <a id="fot-06"></a>
 #### FOT-06. Posicionamento manual da fotografia
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1578,7 +1578,7 @@ Integração e Playwright.
 <a id="fot-07"></a>
 #### FOT-07. Submissão de fotografias por jogadores
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1624,7 +1624,7 @@ Integração: estado `pending`; autorização; limite.
 <a id="jog-01"></a>
 #### JOG-01. Estratégias de pontuação
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1667,7 +1667,7 @@ Unitários e de propriedades (monotonia, limites, determinismo); valores de refe
 <a id="jog-02"></a>
 #### JOG-02. Gestão de desafios (API)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1710,7 +1710,7 @@ Integração: CRUD, autorização, versionamento.
 <a id="jog-03"></a>
 #### JOG-03. Motor de partida
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1753,7 +1753,7 @@ Integração: partida completa, palpite duplicado, tempo esgotado, pedidos conco
 <a id="jog-04"></a>
 #### JOG-04. Proteções contra batota
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1796,7 +1796,7 @@ Integração que inspeciona todas as respostas da ronda à procura de coordenada
 <a id="jog-05"></a>
 #### JOG-05. Jogo como convidado
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1842,7 +1842,7 @@ Integração.
 <a id="ui-01"></a>
 #### UI-01. Fluxo de jogo funcional (sem design)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1885,7 +1885,7 @@ Testing Library por ecrã; E2E na TST-02.
 <a id="ui-02"></a>
 #### UI-02. Páginas de autenticação (funcionais)
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1928,7 +1928,7 @@ Testing Library; Playwright: registo e login.
 <a id="ui-03"></a>
 #### UI-03. Navegação e estrutura de páginas
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -1971,7 +1971,7 @@ Testing Library: proteção de rotas.
 <a id="ui-04"></a>
 #### UI-04. Infraestrutura de internacionalização
 
-**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2014,7 +2014,7 @@ Script de verificação de chaves.
 <a id="ui-05"></a>
 #### UI-05. Acessibilidade base
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2057,7 +2057,7 @@ Testes obrigatórios
 <a id="ui-10"></a>
 #### UI-10. Recolha das decisões de design (porta G-Design)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Utilizador · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Sonnet 5.5, esforço `high` · **Revisor:** Utilizador · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2100,7 +2100,7 @@ Não aplicável (verificação: aprovação registada em `USER_DECISIONS.md`).
 <a id="ui-11"></a>
 #### UI-11. Aplicação dos tokens aprovados
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus e utilizador · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) e utilizador · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2144,7 +2144,7 @@ Unitário de cobertura de tokens; verificação automática de contraste.
 <a id="ui-12"></a>
 #### UI-12. Layouts e componentes aprovados
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus e utilizador · **Prioridade:** M · **Complexidade:** XL
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) e utilizador · **Prioridade:** M · **Complexidade:** XL
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2188,7 +2188,7 @@ Os testes E2E existentes continuam a verde; regressão visual (TST-04).
 <a id="ui-13"></a>
 #### UI-13. Animações e transições aprovadas
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus e utilizador · **Prioridade:** C · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) e utilizador · **Prioridade:** C · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2232,7 +2232,7 @@ Playwright com e sem movimento reduzido.
 <a id="ui-14"></a>
 #### UI-14. Temas claro e escuro
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus e utilizador · **Prioridade:** C · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus e utilizador · **Prioridade:** C · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2279,7 +2279,7 @@ Playwright: alternância e persistência.
 <a id="adm-01"></a>
 #### ADM-01. Gestão de mapas
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2322,7 +2322,7 @@ Playwright: criar e arquivar.
 <a id="adm-02"></a>
 #### ADM-02. Gestão de fotografias
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2365,7 +2365,7 @@ Playwright: carregar 3 fotografias, uma sem GPS.
 <a id="adm-03"></a>
 #### ADM-03. Fila de moderação
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2408,7 +2408,7 @@ Integração e Playwright.
 <a id="adm-04"></a>
 #### ADM-04. Gestão de desafios e pontuação
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2451,7 +2451,7 @@ Playwright: criar desafio e jogá-lo.
 <a id="adm-05"></a>
 #### ADM-05. Gestão de utilizadores e papéis
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2494,7 +2494,7 @@ Integração e autorização.
 <a id="adm-06"></a>
 #### ADM-06. Registo de auditoria
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2537,7 +2537,7 @@ Integração: cada ação administrativa gera um registo.
 <a id="adm-07"></a>
 #### ADM-07. Gestão de clubes e membros
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2583,7 +2583,7 @@ Matriz de isolamento entre dois clubes (alargamento da TST-03).
 <a id="rnk-01"></a>
 #### RNK-01. Cálculo de rankings
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2626,7 +2626,7 @@ Unitários e integração com cenários de desempate, várias tentativas no mesm
 <a id="rnk-02"></a>
 #### RNK-02. API de rankings
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2669,7 +2669,7 @@ Integração.
 <a id="rnk-03"></a>
 #### RNK-03. Perfis públicos
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2712,7 +2712,7 @@ Integração.
 <a id="rnk-04"></a>
 #### RNK-04. Interface de rankings e perfis
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2758,7 +2758,7 @@ Testing Library e Playwright.
 <a id="est-01"></a>
 #### EST-01. Histórico de partidas
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2801,7 +2801,7 @@ Integração.
 <a id="est-02"></a>
 #### EST-02. Estatísticas pessoais
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2844,7 +2844,7 @@ Unitários com conjuntos conhecidos.
 <a id="est-03"></a>
 #### EST-03. Estatísticas por desafio
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2887,7 +2887,7 @@ Integração.
 <a id="est-04"></a>
 #### EST-04. Interface de histórico e estatísticas
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2933,7 +2933,7 @@ Testing Library.
 <a id="tst-01"></a>
 #### TST-01. Infraestrutura de testes
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Sonnet 5.5, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -2976,7 +2976,7 @@ Os próprios testes de exemplo.
 <a id="tst-02"></a>
 #### TST-02. Testes ponta a ponta
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3019,7 +3019,7 @@ Os próprios cenários.
 <a id="tst-03"></a>
 #### TST-03. Matriz de autorização
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3062,7 +3062,7 @@ A própria matriz.
 <a id="tst-04"></a>
 #### TST-04. Regressão visual
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3106,7 +3106,7 @@ A própria comparação.
 <a id="tst-05"></a>
 #### TST-05. Testes de carga leves
 
-**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Sonnet · **Prioridade:** C · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** C · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3152,7 +3152,7 @@ O próprio cenário.
 <a id="seg-01"></a>
 #### SEG-01. Cabeçalhos, CSP, CORS e CSRF
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3195,7 +3195,7 @@ Integração dos cabeçalhos; E2E com a CSP ativa.
 <a id="seg-02"></a>
 #### SEG-02. Limites de pedidos e uploads seguros
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3238,7 +3238,7 @@ Integração com ficheiros maliciosos de teste.
 <a id="seg-03"></a>
 #### SEG-03. Auditoria de segurança
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** L
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** L
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3281,7 +3281,7 @@ Testes de regressão para cada falha corrigida.
 <a id="seg-04"></a>
 #### SEG-04. Proteção de dados (RGPD)
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3324,7 +3324,7 @@ Integração das tarefas de limpeza com relógio simulado.
 <a id="seg-05"></a>
 #### SEG-05. Otimização de desempenho
 
-**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Sonnet · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3370,7 +3370,7 @@ Lighthouse em CI nas páginas principais.
 <a id="dep-01"></a>
 #### DEP-01. Imagens Docker de produção
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3413,7 +3413,7 @@ Construção e arranque em CI com *smoke test*.
 <a id="dep-02"></a>
 #### DEP-02. Pipeline de deploy
 
-**Modelo:** Sonnet 5.6, esforço `high` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `high` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3456,7 +3456,7 @@ Deploy de ensaio em pré-produção.
 <a id="dep-03"></a>
 #### DEP-03. Backups e restauro
 
-**Modelo:** Sonnet 5.6, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3499,7 +3499,7 @@ Ensaio de restauro documentado.
 <a id="dep-04"></a>
 #### DEP-04. Observabilidade
 
-**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Sonnet · **Prioridade:** S · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** S · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3542,7 +3542,7 @@ Integração do endpoint de métricas.
 <a id="dep-05"></a>
 #### DEP-05. Manuais de utilizador e de administração
 
-**Modelo:** Haiku 5.5, esforço `high` · **Revisor:** Sonnet e utilizador · **Prioridade:** S · **Complexidade:** M
+**Modelo:** Opus 5.6, esforço `medium` · **Revisor:** Opus (sessão nova) e utilizador · **Prioridade:** S · **Complexidade:** M
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]
@@ -3575,7 +3575,7 @@ Resultado esperado
 Guias com capturas de ecrã da interface aprovada.
 
 Critérios de aceitação
-Revistos pelo Sonnet e validados pelo utilizador; terminologia coerente com o glossário.
+Revistos pelo Opus numa sessão nova e validados pelo utilizador; terminologia coerente com o glossário.
 Aplicam-se também os critérios comuns de TASK_BREAKDOWN.md (Definição de Concluído).
 
 Testes obrigatórios
@@ -3585,7 +3585,7 @@ Verificação de ligações.
 <a id="dep-06"></a>
 #### DEP-06. Documentação técnica
 
-**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Sonnet · **Prioridade:** M · **Complexidade:** S
+**Modelo:** Haiku 5.5, esforço `medium` · **Revisor:** Opus · **Prioridade:** M · **Complexidade:** S
 
 ```text
 [Bloco comum do ponto 1, com os marcadores substituídos]

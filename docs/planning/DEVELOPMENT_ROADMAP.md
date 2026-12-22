@@ -1,6 +1,6 @@
 # OriGuesser: Roteiro de Desenvolvimento
 
-**Versão:** 1.1 (16 de dezembro de 2026)
+**Versão:** 1.2 (22 de dezembro de 2026)
 
 ## Sumário
 
@@ -26,6 +26,8 @@ F0 Fundações
 **Regra da porta G-Design:** nenhuma tarefa com o selo `[VISUAL]` pode começar antes do marco MD. A sessão de design pode decorrer em qualquer momento a partir de M1, em paralelo com o desenvolvimento técnico.
 
 ## 2. Fases
+
+**Nota (P39):** por omissão, as tarefas executam-se uma de cada vez, numa única sessão. A coluna «Paralelismo» indica apenas que tarefas não dependem umas das outras e podem, por isso, ser feitas por qualquer ordem.
 
 ### F0. Fundações
 **Objetivo:** repositório pronto para vários agentes trabalharem sem conflitos.
@@ -169,7 +171,7 @@ As decisões P2, P14 a P22 e P24 a P26 já estão aprovadas (ver `USER_DECISIONS
 | ID | Integração | Fase | Responsável pela verificação |
 |---|---|---|---|
 | I1 | Contratos de `packages/shared` usados pela web e pela API | F1 | Orquestrador (verificação de tipos em CI) |
-| I2 | GPS da fotografia validado contra a área do mapa | F2 | Revisão por Opus 5.6 |
+| I2 | GPS da fotografia validado contra a área do mapa | F2 | Revisão pelo Opus 5.6 em sessão nova |
 | I3 | Vista do mapa, fotografia e motor de jogo | F3 | Teste E2E `TST-02` |
 | I4 | Moderação, desfocagem e publicação | F4 | Testes de integração e E2E |
 | I5 | Partidas, rankings e estatísticas | F5 | Testes de integração com dados de `BD-05` |

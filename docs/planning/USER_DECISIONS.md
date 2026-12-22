@@ -1,6 +1,6 @@
 # OriGuesser: Registo de Decisões do Utilizador
 
-**Atualizado em:** 16 de dezembro de 2026 (segunda ronda de decisões)
+**Atualizado em:** 22 de dezembro de 2026
 
 ## Sumário
 
@@ -25,6 +25,7 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P6 | Pontuação | **Configurável por desafio** (fórmula e parâmetros escolhidos pelo organizador) | 2026-12-16 | P6 |
 | P7 | Modelos de IA | Só a família Claude, **sem o Fable 5.2**: Opus 5.5, Sonnet 5.5 e Haiku 5.5 | 2026-12-16 | P7 e P8 |
 | P38 | Versões dos modelos | Utilizar o Opus 5.6 e o Sonnet 5.6 (substituem as versões 5.5 da P7); o Haiku mantém-se no 5.5; continuam excluídos o Fable e os esforços acima de `high` | 2026-12-21 | Pedido do utilizador |
+| P39 | Distribuição dos modelos | O **Opus 5.6** faz o desenvolvimento e a revisão, sem multiagentes por omissão; o **Haiku 5.5** faz as tarefas pequenas; o Sonnet deixa de ser usado (altera a P38 e a D-PAPEIS). Esforço `high` nas tarefas críticas e `medium` nas restantes; ultracode só nos cinco momentos do ponto 4 de `MODEL_ASSIGNMENTS.md` | 2026-12-22 | P39 |
 | P8 | Esforço dos modelos | Esforço de raciocínio **no máximo `high`** em todos os modelos; nunca `xhigh` nem `max` | 2026-12-16 | P10 |
 | P10 | Pilha técnica | **React + Vite**, **MapLibre GL JS**, **Drizzle ORM**, **monorepo pnpm** | 2026-12-16 | P10 |
 | P11 | Âmbito da versão 1.0 | **Todo o âmbito pedido**: jogo, administração, moderação, clubes, rankings, perfis, estatísticas e histórico | 2026-12-16 | P11 |
@@ -54,7 +55,7 @@ Este documento regista todas as decisões que pertencem ao utilizador. Nenhum mo
 | P34 | Versão de Node alvo | **Node 26** (LTS ativa desde 2026-10-28, suporte até 2029-04-30, segundo o calendário oficial do Node.js) | 2026-12-16 | P34 |
 | P35 | `engines.node` | Alvo **Node 26** (`.nvmrc` e CI); mínimo suportado `>=22.22.2` (exigido por `react-router` e `jsdom`) enquanto o `engine-strict` estiver ativo | 2026-12-16 | P35 (recomendação do arquiteto aceite ao integrar o PR #13) |
 | D-DESIGN | Controlo do design | **Todo o design e toda a identidade visual são decididos exclusivamente pelo utilizador** | 2026-12-16 | Pedido inicial |
-| D-PAPEIS | Papéis dos modelos | Opus como arquiteto e planeador; Sonnet como orquestrador (versões em P38); restantes modelos como especialistas | 2026-12-16 | Pedido inicial |
+| D-PAPEIS | Papéis dos modelos | Opus como arquiteto, orquestrador, programador e revisor; Haiku para tarefas pequenas (revista pela P39; até 2026-12-21 o orquestrador era o Sonnet) | 2026-12-22 | Pedido inicial, revisto na P39 |
 | D-LINGUA | Língua | Documentação e comunicação em português europeu; identificadores de código em inglês | 2026-12-16 | Pedido inicial |
 
 
@@ -62,7 +63,7 @@ Nota: o GeoTIFF e o world file são convertidos no servidor (biblioteca `proj4`)
 
 ## 2. Decisões pendentes
 
-A próxima pergunta ao utilizador usa o número **P36**.
+A próxima pergunta ao utilizador usa o número **P40**.
 
 ### P23. Articulação com o LidOri e o MapCompouser
 - **Contexto:** o README prevê uma eventual articulação.
@@ -113,3 +114,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a i
 | 2026-12-16 | P31 (ARQ-01 num ramo próprio, um PR por tarefa) e P32 (execução do `shared` pela API: ferramenta de execução e empacotador, tsx em desenvolvimento e esbuild na produção, mantendo as exportações do `shared` na fonte; registo em ADR na ARQ-05) | Utilizador |
 | 2026-12-16 | P33 (chainguard/minio) e P34 (Node 26) | Utilizador |
 | 2026-12-21 | Aprovação da demonstração da F0 (P36), arranque da BD-01 e passagem para o Opus 5.6 e o Sonnet 5.6 (P38) | Utilizador |
+| 2026-12-22 | P39: Opus 5.6 em todo o desenvolvimento e Haiku 5.5 nas tarefas pequenas, sem multiagentes por omissão; revisão da P38 e da D-PAPEIS | Utilizador |

@@ -1,10 +1,10 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 21 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação) · **Último marco:** M0 (fundações), 2026-12-16
+**Atualizado em:** 22 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação) · **Último marco:** M0 (fundações), 2026-12-16
 
 ## Sumário
 
-Quadro de trabalho do orquestrador (Sonnet 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em `ORCHESTRATOR_GUIDE.md`, ponto 3.
+Quadro de trabalho da sessão principal (Opus 5.6). Regista o estado de cada tarefa, as reservas de ficheiros, os bloqueios e a passagem de testemunho entre sessões. Os estados estão definidos em `ORCHESTRATOR_GUIDE.md`, ponto 3.
 
 ## 1. Marcos
 
@@ -54,70 +54,70 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | BD-05 | Dados de demonstração e fábricas | Haiku (medium) | por iniciar | |  |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
 | AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | por iniciar | |  |
-| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Sonnet (high) | por iniciar | |  |
+| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | por iniciar | |  |
 | AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar | |  |
-| AUT-04 | Modo convidado | Sonnet (medium) | por iniciar | |  |
+| AUT-04 | Modo convidado | Opus (medium) | por iniciar | |  |
 | AUT-05 | Autorização por papéis | Opus (high) | por iniciar | |  |
-| AUT-06 | Gestão de conta e direitos RGPD | Sonnet (high) | por iniciar | |  |
-| AUT-07 | Convites e adesão a clubes | Sonnet (high) | por iniciar | |  |
+| AUT-06 | Gestão de conta e direitos RGPD | Opus (high) | por iniciar | |  |
+| AUT-07 | Convites e adesão a clubes | Opus (high) | por iniciar | |  |
 | MAP-01 | Módulo de georreferenciação | Opus (high) | por iniciar | |  |
-| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Sonnet (high) | por iniciar | |  |
-| MAP-03 | Derivados da imagem do mapa | Sonnet (medium) | por iniciar | |  |
+| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | por iniciar | |  |
+| MAP-03 | Derivados da imagem do mapa | Opus (medium) | por iniciar | |  |
 | MAP-04 | Componente de vista do mapa de orientação | Opus (high) | por iniciar | |  |
-| MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Sonnet (high) | por iniciar | |  |
+| MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | por iniciar | |  |
 | MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | por iniciar | |  |
-| FOT-01 | Upload de fotografias e abstração de armazenamento | Sonnet (high) | por iniciar | |  |
-| FOT-02 | Extração de metadados EXIF | Sonnet (high) | por iniciar | |  |
-| FOT-03 | Derivados sem EXIF | Sonnet (medium) | por iniciar | |  |
+| FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | por iniciar | |  |
+| FOT-02 | Extração de metadados EXIF | Opus (medium) | por iniciar | |  |
+| FOT-03 | Derivados sem EXIF | Opus (high) | por iniciar | |  |
 | FOT-04 | Desfocagem de regiões (API) | Opus (high) | por iniciar | |  |
-| FOT-05 | Editor de desfocagem (interface funcional) | Sonnet (high) | por iniciar | |  |
-| FOT-06 | Posicionamento manual da fotografia | Sonnet (medium) | por iniciar | |  |
-| FOT-07 | Submissão de fotografias por jogadores | Sonnet (high) | por iniciar | |  |
+| FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | por iniciar | |  |
+| FOT-06 | Posicionamento manual da fotografia | Opus (medium) | por iniciar | |  |
+| FOT-07 | Submissão de fotografias por jogadores | Opus (medium) | por iniciar | |  |
 | JOG-01 | Estratégias de pontuação | Opus (high) | por iniciar | |  |
-| JOG-02 | Gestão de desafios (API) | Sonnet (high) | por iniciar | |  |
+| JOG-02 | Gestão de desafios (API) | Opus (medium) | por iniciar | |  |
 | JOG-03 | Motor de partida | Opus (high) | por iniciar | |  |
 | JOG-04 | Proteções contra batota | Opus (high) | por iniciar | |  |
-| JOG-05 | Jogo como convidado | Sonnet (medium) | por iniciar | |  |
-| UI-01 | Fluxo de jogo funcional (sem design) | Sonnet (high) | por iniciar | |  |
-| UI-02 | Páginas de autenticação (funcionais) | Sonnet (medium) | por iniciar | |  |
-| UI-03 | Navegação e estrutura de páginas | Sonnet (medium) | por iniciar | |  |
+| JOG-05 | Jogo como convidado | Opus (medium) | por iniciar | |  |
+| UI-01 | Fluxo de jogo funcional (sem design) | Opus (medium) | por iniciar | |  |
+| UI-02 | Páginas de autenticação (funcionais) | Opus (medium) | por iniciar | |  |
+| UI-03 | Navegação e estrutura de páginas | Opus (medium) | por iniciar | |  |
 | UI-04 | Infraestrutura de internacionalização | Haiku (medium) | por iniciar | |  |
-| UI-05 | Acessibilidade base | Sonnet (high) | por iniciar | |  |
+| UI-05 | Acessibilidade base | Opus (medium) | por iniciar | |  |
 | UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | concluída | | `DESIGN_SPEC.md` aprovado (P30) |
-| UI-11 | Aplicação dos tokens aprovados | Sonnet (high) | por iniciar | |  |
-| UI-12 | Layouts e componentes aprovados | Sonnet (high) | por iniciar | |  |
-| UI-13 | Animações e transições aprovadas | Sonnet (medium) | por iniciar | |  |
-| UI-14 | Temas claro e escuro | Sonnet (medium) | por iniciar | |  |
-| ADM-01 | Gestão de mapas | Sonnet (high) | por iniciar | |  |
-| ADM-02 | Gestão de fotografias | Sonnet (high) | por iniciar | |  |
-| ADM-03 | Fila de moderação | Sonnet (high) | por iniciar | |  |
-| ADM-04 | Gestão de desafios e pontuação | Sonnet (high) | por iniciar | |  |
-| ADM-05 | Gestão de utilizadores e papéis | Sonnet (high) | por iniciar | |  |
-| ADM-06 | Registo de auditoria | Sonnet (medium) | por iniciar | |  |
+| UI-11 | Aplicação dos tokens aprovados | Opus (medium) | por iniciar | |  |
+| UI-12 | Layouts e componentes aprovados | Opus (medium) | por iniciar | |  |
+| UI-13 | Animações e transições aprovadas | Opus (medium) | por iniciar | |  |
+| UI-14 | Temas claro e escuro | Haiku (medium) | por iniciar | |  |
+| ADM-01 | Gestão de mapas | Opus (medium) | por iniciar | |  |
+| ADM-02 | Gestão de fotografias | Opus (medium) | por iniciar | |  |
+| ADM-03 | Fila de moderação | Opus (medium) | por iniciar | |  |
+| ADM-04 | Gestão de desafios e pontuação | Opus (medium) | por iniciar | |  |
+| ADM-05 | Gestão de utilizadores e papéis | Opus (high) | por iniciar | |  |
+| ADM-06 | Registo de auditoria | Opus (medium) | por iniciar | |  |
 | ADM-07 | Gestão de clubes e membros | Opus (high) | por iniciar | |  |
 | RNK-01 | Cálculo de rankings | Opus (high) | por iniciar | |  |
-| RNK-02 | API de rankings | Sonnet (medium) | por iniciar | |  |
-| RNK-03 | Perfis públicos | Sonnet (medium) | por iniciar | |  |
-| RNK-04 | Interface de rankings e perfis | Sonnet (medium) | por iniciar | |  |
-| EST-01 | Histórico de partidas | Sonnet (medium) | por iniciar | |  |
-| EST-02 | Estatísticas pessoais | Sonnet (high) | por iniciar | |  |
-| EST-03 | Estatísticas por desafio | Sonnet (medium) | por iniciar | |  |
-| EST-04 | Interface de histórico e estatísticas | Sonnet (medium) | por iniciar | |  |
+| RNK-02 | API de rankings | Opus (medium) | por iniciar | |  |
+| RNK-03 | Perfis públicos | Opus (medium) | por iniciar | |  |
+| RNK-04 | Interface de rankings e perfis | Opus (medium) | por iniciar | |  |
+| EST-01 | Histórico de partidas | Opus (medium) | por iniciar | |  |
+| EST-02 | Estatísticas pessoais | Opus (medium) | por iniciar | |  |
+| EST-03 | Estatísticas por desafio | Opus (medium) | por iniciar | |  |
+| EST-04 | Interface de histórico e estatísticas | Opus (medium) | por iniciar | |  |
 | TST-01 | Infraestrutura de testes | Sonnet (high) | concluída |  | PR #17; falta a TST-01a (teste antigo) |
-| TST-02 | Testes ponta a ponta | Sonnet (high) | por iniciar | |  |
-| TST-03 | Matriz de autorização | Sonnet (high) | por iniciar | |  |
-| TST-04 | Regressão visual | Sonnet (medium) | por iniciar | |  |
+| TST-02 | Testes ponta a ponta | Opus (medium) | por iniciar | |  |
+| TST-03 | Matriz de autorização | Opus (high) | por iniciar | |  |
+| TST-04 | Regressão visual | Haiku (medium) | por iniciar | |  |
 | TST-05 | Testes de carga leves | Haiku (medium) | por iniciar | |  |
-| SEG-01 | Cabeçalhos, CSP, CORS e CSRF | Sonnet (high) | por iniciar | |  |
+| SEG-01 | Cabeçalhos, CSP, CORS e CSRF | Opus (high) | por iniciar | |  |
 | SEG-02 | Limites de pedidos e uploads seguros | Opus (high) | por iniciar | |  |
 | SEG-03 | Auditoria de segurança | Opus (high) | por iniciar | |  |
-| SEG-04 | Proteção de dados (RGPD) | Sonnet (high) | por iniciar | |  |
+| SEG-04 | Proteção de dados (RGPD) | Opus (high) | por iniciar | |  |
 | SEG-05 | Otimização de desempenho | Opus (high) | por iniciar | |  |
-| DEP-01 | Imagens Docker de produção | Sonnet (medium) | por iniciar | |  |
-| DEP-02 | Pipeline de deploy | Sonnet (high) | por iniciar | |  |
-| DEP-03 | Backups e restauro | Sonnet (medium) | por iniciar | |  |
+| DEP-01 | Imagens Docker de produção | Opus (medium) | por iniciar | |  |
+| DEP-02 | Pipeline de deploy | Opus (high) | por iniciar | |  |
+| DEP-03 | Backups e restauro | Opus (medium) | por iniciar | |  |
 | DEP-04 | Observabilidade | Haiku (medium) | por iniciar | |  |
-| DEP-05 | Manuais de utilizador e de administração | Haiku (high) | por iniciar | |  |
+| DEP-05 | Manuais de utilizador e de administração | Opus (medium) | por iniciar | |  |
 | DEP-06 | Documentação técnica | Haiku (medium) | por iniciar | |  |
 
 Nota: o orquestrador muda o estado para `pronta` quando as dependências técnicas estiverem cumpridas.
@@ -132,7 +132,7 @@ Nota: o orquestrador muda o estado para `pronta` quando as dependências técnic
 
 Atualizar no fim de cada sessão.
 
-- **Onde parou:** planeamento concluído; desenvolvimento por iniciar.
-- **Por validar:** nada.
+- **Onde parou:** F0 concluída e demonstração aprovada (P36); plano atualizado para o Opus 5.6 e o Haiku 5.5 (P39). A F1 ainda não começou.
+- **Por resolver antes da BD-01:** a integração contínua (CI) falha ao obter a imagem `postgis:16-3.7`. No `main` (2026-12-16), o Docker Hub recusou o pedido por excesso de tentativas de autenticação falhadas (`toomanyrequests`); no PR #18 (2026-12-21), os testes de integração não encontraram a imagem obtida de `mirror.gcr.io`.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas prontas:** TST-01 (em curso); BD-01 e subtarefa ARQ-05a (verificação de ligações internas) a seguir.
+- **Próximas tarefas:** correção da CI; BD-01 (Opus, `high`); ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).

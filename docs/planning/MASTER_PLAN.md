@@ -2,7 +2,7 @@
 
 **Versão:** 1.1 (16 de dezembro de 2026)
 **Autor do planeamento:** Opus 5.5 (arquiteto)
-**Orquestrador:** Sonnet 5.6
+**Orquestrador e executor:** Opus 5.6 (P39)
 **Estado:** aprovado para a fase de planeamento detalhado
 
 ## Sumário
@@ -83,7 +83,7 @@ Registo completo em `USER_DECISIONS.md`. Resumo:
 | Origem das fotografias | Administradores, utilizadores com moderação, organizadores de clube | [APROVADA: P4] |
 | Servidor | API própria Node.js/TypeScript (Fastify), PostgreSQL/PostGIS, armazenamento S3, Docker | [APROVADA: P5] |
 | Pontuação | Configurável por desafio | [APROVADA: P6] |
-| Modelos de IA | Opus 5.6, Sonnet 5.6, Haiku 5.5; sem Fable | [APROVADA: P7 e P38] |
+| Modelos de IA | Opus 5.6 no desenvolvimento e na revisão; Haiku 5.5 nas tarefas pequenas; sem Fable | [APROVADA: P7, P38 e P39] |
 | Esforço dos modelos | No máximo `high` | [APROVADA: P8] |
 | Frontend, mapa, ORM, repositório | React + Vite, MapLibre GL JS, Drizzle, monorepo pnpm | [APROVADA: P10] |
 | Autenticação | E-mail e palavra-passe, ligação mágica, modo convidado | [APROVADA: P12] |
@@ -294,7 +294,7 @@ O detalhe está em `DEVELOPMENT_ROADMAP.md`.
 
 - `TASK_BREAKDOWN.md`: tarefas e critérios de aceitação
 - `MODEL_ASSIGNMENTS.md`: modelos por tarefa e justificação
-- `ORCHESTRATOR_GUIDE.md`: manual do Sonnet 5.6
+- `ORCHESTRATOR_GUIDE.md`: manual da sessão principal (Opus 5.6)
 - `AGENT_PROMPTS.md`: prompts por tarefa
 - `DEVELOPMENT_ROADMAP.md`: sequência, paralelismo e marcos
 - `USER_DECISIONS.md`: decisões do utilizador
