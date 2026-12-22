@@ -68,13 +68,19 @@ function renderGame(client: GameClient) {
   );
 }
 
+/** O foco é dado logo depois de o ecrã novo aparecer, e não no mesmo instante. */
+const expectFocusedHeading = (name: string) =>
+  waitFor(() => {
+    expect(screen.getByRole('heading', { name })).toHaveFocus();
+  });
+
 const button = (name: string) => screen.getByRole('button', { name });
 
 describe('<GamePage />', () => {
   it('plays a whole game, from the first guess to the summary and a new game', async () => {
     const client = fakeClient([38, 160]);
     renderGame(client);
-    expect(await screen.findByRole('heading', { name: 'Ronda 1 de 2' })).toHaveFocus();
+    await expectFocusedHeading('Ronda 1 de 2');
     expect(button('Confirmar palpite')).toBeDisabled();
     expect(screen.queryByText('alvo visível')).not.toBeInTheDocument();
 
@@ -85,14 +91,14 @@ describe('<GamePage />', () => {
     expect(screen.getByText('alvo visível')).toBeInTheDocument();
 
     fireEvent.click(button('Ronda seguinte'));
-    expect(await screen.findByRole('heading', { name: 'Ronda 2 de 2' })).toHaveFocus();
+    await expectFocusedHeading('Ronda 2 de 2');
     expect(button('Confirmar palpite')).toBeDisabled();
     fireEvent.click(button('mapa'));
     fireEvent.click(button('enter'));
     expect(await screen.findByRole('status')).toHaveTextContent('Longe desta vez: 160 m.');
 
     fireEvent.click(button('Ver resumo'));
-    expect(await screen.findByRole('heading', { name: 'Resumo final' })).toHaveFocus();
+    await expectFocusedHeading('Resumo final');
     expect(screen.getByText('3 000', { selector: 'strong' })).toBeInTheDocument();
     expect(screen.getByText('Clube X')).toBeInTheDocument();
     expect(screen.getByText('01:24')).toBeInTheDocument();
@@ -152,7 +158,10 @@ describe('<GamePage />', () => {
     const client = fakeClient([10, 20]);
     renderGame(client);
     await screen.findByRole('heading', { name: 'Ronda 1 de 2' });
-    expect(document.title).toBe('Centro histórico · OriGuesser');
+    // Tal como o foco, o título é dado logo depois de o ecrã aparecer.
+    await waitFor(() => {
+      expect(document.title).toBe('Centro histórico · OriGuesser');
+    });
     fireEvent.click(button('mapa'));
     fireEvent.click(button('Confirmar palpite'));
     await screen.findByRole('status');
