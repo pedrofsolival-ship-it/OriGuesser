@@ -29,6 +29,8 @@ const MINUTE_MS = 60_000;
  * Contam todas as tentativas, ou só os sucessos:
  * - `loginTotalPerIp`: limita o trabalho do argon2id que um endereço pode pedir.
  * - `loginSuccessPerEmail`: limita as sessões criadas. Só quem sabe a palavra-passe o consegue gastar.
+ * - `mailPer*`: evita que se encha de mensagens a caixa de correio de alguém.
+ * - `tokenPer*`: pedidos de confirmação e de recuperação.
  */
 export const AUTH_RATE_LIMITS = {
   registerPerIp: { max: 40, timeWindow: 60 * MINUTE_MS },
@@ -38,6 +40,10 @@ export const AUTH_RATE_LIMITS = {
   loginPerNetwork: { max: 600, timeWindow: 15 * MINUTE_MS },
   loginPerEmail: { max: 100, timeWindow: 60 * MINUTE_MS },
   loginTotalPerIp: { max: 300, timeWindow: 15 * MINUTE_MS },
+  mailPerNetworkAndEmail: { max: 5, timeWindow: 60 * MINUTE_MS },
+  mailPerEmail: { max: 20, timeWindow: 60 * MINUTE_MS },
+  tokenPerIp: { max: 60, timeWindow: 15 * MINUTE_MS },
+  tokenPerNetwork: { max: 600, timeWindow: 15 * MINUTE_MS },
   loginSuccessPerEmail: { max: 30, timeWindow: 60 * MINUTE_MS },
 } as const satisfies Record<string, RateLimit>;
 

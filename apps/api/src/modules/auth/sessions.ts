@@ -1,10 +1,10 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { and, desc, eq, gt, isNull, lt, notInArray, sql } from 'drizzle-orm';
 import type { AppConfig } from '../../config';
 import type { OrmClient } from '../../db';
 import { sessions, users } from '../../db/schema';
+import { generateToken, hashToken } from './tokens';
 
 /** Duração de uma sessão de conta, contada do login e sem renovação: 30 dias, em segundos. */
 export const SESSION_TTL_SECONDS = 30 * 24 * 3_600;
@@ -16,11 +16,6 @@ const DAY_MS = 24 * 3_600_000;
 
 /** Linha da conta. */
 export type UserRow = typeof users.$inferSelect;
-
-/** Hash guardado na base de dados. O token tem 256 bits aleatórios, por isso um SHA-256 simples basta. */
-function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
-}
 
 /**
  * Nome e atributos do cookie de sessão. Com HTTPS usa o prefixo `__Host-`: o navegador só o aceita
@@ -80,7 +75,7 @@ export function createSessionManager(
 
   return {
     async start(request, reply, user) {
-      const token = randomBytes(32).toString('base64url');
+      const token = generateToken();
       const previous = requestTokenHash(request);
       const started = await orm.transaction(async (tx) => {
         // Bloqueia a conta: uma mudança de palavra-passe ou um apagamento em simultâneo ou já terminou (e

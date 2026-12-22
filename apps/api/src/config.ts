@@ -27,6 +27,10 @@ export interface AppConfig {
    * clientes partilham o endereço do proxy e, portanto, os limites de pedidos.
    */
   readonly trustedProxies: readonly string[];
+  /** Servidor de e-mail (`smtp://` ou `smtps://`); contém credenciais e nunca deve ser registado. */
+  readonly smtpUrl: string;
+  /** Remetente dos e-mails: um endereço, ou `Nome <endereço>`. */
+  readonly mailFrom: string;
   /** URL de ligação ao PostgreSQL; contém credenciais e nunca deve ser registada nem devolvida. */
   readonly databaseUrl: string;
   /** Prazo máximo do encerramento ordenado, em milissegundos; depois disso o processo termina à força. */
@@ -56,6 +60,17 @@ export class ConfigError extends Error {
     );
     this.name = 'ConfigError';
     this.issues = issues;
+  }
+}
+
+function isSmtpUrl(value: string): boolean {
+  try {
+    const { protocol, hostname, username, password } = new URL(value);
+    // Lança se as credenciais estiverem mal codificadas.
+    decodeURIComponent(username + password);
+    return (protocol === 'smtp:' || protocol === 'smtps:') && hostname !== '';
+  } catch {
+    return false;
   }
 }
 
@@ -138,6 +153,14 @@ const EnvSchema = z
       });
       return z.NEVER;
     }),
+    SMTP_URL: z.string({ error: 'is required' }).refine(isSmtpUrl, {
+      error: 'must be an SMTP URL (smtps://user:password@host:port)',
+    }),
+    MAIL_FROM: z
+      .string({ error: 'is required' })
+      .regex(/^(?:[^<>@"\r\n]+ <[^\s<>@,]+@[^\s<>@,]+>|[^\s<>@,]+@[^\s<>@,]+)$/, {
+        error: 'must be an address or "Name <address>"',
+      }),
     TRUSTED_PROXIES: z
       .string()
       .transform((value) => value.split(',').map((item) => item.trim()))
@@ -185,6 +208,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     logLevel: data.LOG_LEVEL,
     appOrigin: data.APP_ORIGIN,
     trustedProxies: data.TRUSTED_PROXIES,
+    smtpUrl: data.SMTP_URL,
+    mailFrom: data.MAIL_FROM,
     databaseUrl: data.DATABASE_URL,
     shutdownTimeoutMs: data.SHUTDOWN_TIMEOUT_MS,
     requestTimeoutMs: data.REQUEST_TIMEOUT_MS,

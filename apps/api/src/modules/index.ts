@@ -2,6 +2,8 @@ import type { Server } from 'node:http';
 import type { FastifyPluginAsync } from 'fastify';
 import type { AppConfig } from '../config';
 import type { Database } from '../db';
+import type { BackgroundTasks } from '../infra/background';
+import type { Mailer } from '../infra/mail';
 import type { ZodTypeProvider } from '../plugins/zod';
 import { authModule } from './auth';
 
@@ -9,6 +11,8 @@ import { authModule } from './auth';
 export interface ApiModuleOptions {
   readonly db: Database;
   readonly config: AppConfig;
+  readonly mailer: Mailer;
+  readonly background: BackgroundTasks;
 }
 
 /**

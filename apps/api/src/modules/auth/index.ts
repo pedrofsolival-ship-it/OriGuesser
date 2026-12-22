@@ -6,8 +6,6 @@ import {
   LoginRequestSchema,
   RegisterRequestSchema,
   RegisterResponseSchema,
-  UserIdSchema,
-  type CurrentUserResponse,
   type LoginRequest,
   type RegisterResponse,
 } from '@origuesser/shared';
@@ -17,20 +15,11 @@ import { users } from '../../db/schema';
 import { ApiHttpError } from '../../errors';
 import type { ZodTypeProvider } from '../../plugins/zod';
 import type { ApiModule } from '..';
+import { toCurrentUser } from './current-user';
 import { hashPassword, verifyPassword } from './password';
 import { clientKey, createLimiter, networkKey } from './rate-limits';
-import { createSessionManager, type UserRow } from './sessions';
-
-function toCurrentUser(user: UserRow): CurrentUserResponse {
-  return {
-    user: {
-      id: UserIdSchema.parse(user.id),
-      // Só uma conta anonimizada não tem e-mail, e essa nunca tem sessão.
-      email: user.email ?? '',
-      displayName: user.displayName,
-    },
-  };
-}
+import { createAccountMails, createMailLimiters, registerRecoveryRoutes } from './recovery';
+import { createSessionManager } from './sessions';
 
 /** Erro único de login: não distingue os motivos (ver {@link authModule}). */
 function invalidCredentials(): ApiHttpError {
@@ -39,22 +28,34 @@ function invalidCredentials(): ApiHttpError {
 
 /**
  * Autenticação com e-mail e palavra-passe (AUT-01): `/api/auth/register`, `/login`, `/logout` e `/me`.
+ * A confirmação de e-mail e a recuperação (AUT-02) estão em `recovery.ts`.
  *
  * Nenhuma resposta revela se um e-mail tem conta:
  *
- * - o registo responde sempre o mesmo e não inicia sessão;
+ * - o registo responde sempre o mesmo, não inicia sessão e o e-mail enviado é que distingue os casos. Repetir o
+ *   registo de uma conta por confirmar reenvia a confirmação, sem alterar a conta;
  * - o login recusa com o mesmo erro a conta inexistente, a palavra-passe errada e a conta por
  *   confirmar. Este último caso é necessário: se uma conta por confirmar pudesse entrar, bastava
  *   registar um e-mail alheio e tentar o login para saber se já existia.
  */
-export const authModule: ApiModule = async (app, { db, config }) => {
+export const authModule: ApiModule = async (app, { db, config, mailer, background }) => {
   await app.register(rateLimit, { global: false });
+  app.addHook('onRequest', (_request, reply, done) => {
+    void reply.header('cache-control', 'no-store');
+    done();
+  });
+
   const sessions = createSessionManager(db.orm, config);
 
   // O corpo já foi validado quando estas chaves são calculadas (dentro do handler).
   const emailKey = (request: FastifyRequest): string =>
     (request.body as LoginRequest).email.toLowerCase();
+  const mails = createAccountMails({ orm: db.orm, mailer, background, config });
+  const mailLimiters = createMailLimiters(app, emailKey);
+  registerRecoveryRoutes(app, { orm: db.orm, sessions, mails, mailLimiters });
+
   const registerLimiters = [
+    ...mailLimiters,
     createLimiter(app, 'registerPerIp', clientKey),
     createLimiter(app, 'registerPerNetwork', networkKey),
   ];
@@ -71,11 +72,6 @@ export const authModule: ApiModule = async (app, { db, config }) => {
     createLimiter(app, 'loginPerNetwork', networkKey),
     createLimiter(app, 'loginPerEmail', emailKey),
   ];
-
-  app.addHook('onRequest', (_request, reply, done) => {
-    void reply.header('cache-control', 'no-store');
-    done();
-  });
 
   app.post(
     '/auth/register',
@@ -101,6 +97,7 @@ export const authModule: ApiModule = async (app, { db, config }) => {
         .insert(users)
         .values({ email, displayName, passwordHash })
         .onConflictDoNothing({ target: users.email });
+      mails.registration(email);
       void reply.status(202);
       return { status: 'verification_pending' } satisfies RegisterResponse;
     },

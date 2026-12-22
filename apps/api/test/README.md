@@ -2,7 +2,7 @@
 
 ## Sumário
 
-Dois conjuntos de testes: os unitários (`pnpm test`, sem Docker) e os de integração (`pnpm test:integration`, com Docker e Testcontainers: PostgreSQL com PostGIS e MinIO). Cada ficheiro de teste de integração tem a sua própria base de dados, copiada de um modelo já migrado.
+Dois conjuntos de testes: os unitários (`pnpm test`, sem Docker) e os de integração (`pnpm test:integration`, com Docker e Testcontainers: PostgreSQL com PostGIS, MinIO e Mailpit). Cada ficheiro de teste de integração tem a sua própria base de dados, copiada de um modelo já migrado.
 
 ## Comandos
 
@@ -31,6 +31,7 @@ Ordem: `useTestApp` chama-se sempre depois de `useTestDatabase`, porque os _hook
 
 - `createTestDatabase()` e `useTestDatabase()`: base de dados própria (`CREATE DATABASE ... TEMPLATE`), apagada no fim.
 - `createTestApp()` e `useTestApp()`: `buildApp` ligada a uma base de dados de teste.
+- `createRecordingMailer()` (`src/testing.ts`): correio simulado, que guarda as mensagens; é o que as aplicações de teste usam por omissão.
 - `defineFactory()` e `definePersistedFactory()`: fábricas com valores únicos por número de ordem.
 - `createTestBucket()` e `useTestBucket()`: _bucket_ com nome único no MinIO.
 - Esperas: nunca com pausas fixas; usar `vi.waitFor` ou `expect.poll` e prazos de segurança.
@@ -46,6 +47,7 @@ A aplicação abre o seu próprio pool de ligações, por isso uma transação d
 | `TEST_POSTGIS_IMAGE`           | PostgreSQL com PostGIS                                     | `mirror.gcr.io/postgis/postgis:16-3.7`                |
 | `TEST_MINIO_IMAGE`             | MinIO                                                      | Chainguard, fixada por digest                         |
 | `TEST_MINIO_CLIENT`            | cliente `mc`                                               | Chainguard, fixada por digest                         |
+| `TEST_MAILPIT_IMAGE`           | Mailpit (SMTP)                                             | GitHub, fixada por digest                             |
 | `RYUK_CONTAINER_IMAGE`         | Ryuk (limpeza do Testcontainers)                           | `mirror.gcr.io/testcontainers/ryuk:0.14.0` com digest |
 | `TEST_MIGRATIONS_DIR`          | pasta de migrações do Drizzle                              | `infra/db/migrations`, se existir                     |
 | `TESTCONTAINERS_RYUK_DISABLED` | `true` desliga o Ryuk (fica só a limpeza do `globalSetup`) | Ryuk ligado                                           |

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from './config';
 
 const VALID_ENV = {
+  SMTP_URL: 'smtps://mail-user:mail%2Dsecret@smtp.test:465',
+  MAIL_FROM: 'OriGuesser <nao-responder@origuesser.test>',
   APP_ORIGIN: 'https://origuesser.test',
   DATABASE_URL: 'postgres://origuesser:very-secret-password@127.0.0.1:5432/origuesser',
 };
@@ -25,6 +27,8 @@ describe('loadConfig', () => {
       logLevel: 'info',
       appOrigin: 'https://origuesser.test',
       trustedProxies: [],
+      smtpUrl: VALID_ENV.SMTP_URL,
+      mailFrom: VALID_ENV.MAIL_FROM,
       databaseUrl: VALID_ENV.DATABASE_URL,
       shutdownTimeoutMs: 8000,
       requestTimeoutMs: 60000,
@@ -89,11 +93,14 @@ describe('loadConfig', () => {
     ).toBe('postgresql://u:p@db:5432/x');
   });
 
-  it.each(['DATABASE_URL', 'APP_ORIGIN'])('fails when %s is missing', (variable) => {
-    const error = issuesOf({ ...VALID_ENV, [variable]: undefined });
-    expect(error.issues).toEqual([{ variable, message: 'is required' }]);
-    expect(error.message).toContain(`${variable}: is required`);
-  });
+  it.each(['DATABASE_URL', 'APP_ORIGIN', 'SMTP_URL', 'MAIL_FROM'])(
+    'fails when %s is missing',
+    (variable) => {
+      const error = issuesOf({ ...VALID_ENV, [variable]: undefined });
+      expect(error.issues).toEqual([{ variable, message: 'is required' }]);
+      expect(error.message).toContain(`${variable}: is required`);
+    },
+  );
 
   it.each(['abc', '0', '65536', '-1', '80.5', '99999999'])('rejects PORT=%s', (port) => {
     const error = issuesOf({ ...VALID_ENV, PORT: port });
@@ -154,6 +161,19 @@ describe('loadConfig', () => {
     expect(issuesOf(env).issues).toEqual([
       { variable: 'APP_ORIGIN', message: 'must use https in production' },
     ]);
+  });
+
+  it.each([
+    ['SMTP_URL', 'http://smtp.test'],
+    ['SMTP_URL', 'smtp.test:25'],
+    ['SMTP_URL', 'smtp://user:100%@smtp.test'],
+    ['MAIL_FROM', 'OriGuesser'],
+    ['MAIL_FROM', 'a@origuesser.test, b@origuesser.test'],
+    ['MAIL_FROM', 'OriGuesser <a@origuesser.test>\nBcc: x@evil.test'],
+  ])('rejects %s=%s without echoing it', (variable, value) => {
+    const error = issuesOf({ ...VALID_ENV, [variable]: value });
+    expect(error.issues.map((issue) => issue.variable)).toEqual([variable]);
+    expect(error.message).not.toContain(value);
   });
 
   it('reads the trusted proxies', () => {

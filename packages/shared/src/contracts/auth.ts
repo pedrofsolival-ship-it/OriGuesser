@@ -80,3 +80,32 @@ export type CurrentUser = z.infer<typeof CurrentUserSchema>;
 export const CurrentUserResponseSchema = z.object({ user: CurrentUserSchema });
 /** Resposta de `POST /api/auth/login` e de `GET /api/auth/me`. */
 export type CurrentUserResponse = z.infer<typeof CurrentUserResponseSchema>;
+
+/** Token recebido por e-mail: 256 bits em base64url. */
+export const EmailTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+/** Corpo de `POST /api/auth/verify-email`: o token e a palavra-passe escolhida no registo. */
+export const VerifyEmailRequestSchema = z.strictObject({
+  token: EmailTokenSchema,
+  password: LoginRequestSchema.shape.password,
+});
+/** Corpo de `POST /api/auth/verify-email`. */
+export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequestSchema>;
+
+/** Corpo de `POST /api/auth/password-reset/request`. */
+export const PasswordResetRequestSchema = z.strictObject({ email: EmailSchema });
+/** Corpo de `POST /api/auth/password-reset/request`. */
+export type PasswordResetRequest = z.infer<typeof PasswordResetRequestSchema>;
+
+/** Resposta `202` de `POST /api/auth/password-reset/request`, igual exista ou não a conta. */
+export const PasswordResetResponseSchema = z.object({ status: z.literal('email_requested') });
+/** Resposta de `POST /api/auth/password-reset/request`. */
+export type PasswordResetResponse = z.infer<typeof PasswordResetResponseSchema>;
+
+/** Corpo de `POST /api/auth/password-reset/confirm`. */
+export const PasswordResetConfirmSchema = z.strictObject({
+  token: EmailTokenSchema,
+  password: NewPasswordSchema,
+});
+/** Corpo de `POST /api/auth/password-reset/confirm`. */
+export type PasswordResetConfirm = z.infer<typeof PasswordResetConfirmSchema>;

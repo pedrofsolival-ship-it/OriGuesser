@@ -11,6 +11,8 @@ import { API_ERROR_HTTP_STATUS } from '@origuesser/shared';
 import type { AppConfig } from './config';
 import { createDatabase, type Database } from './db';
 import { ApiHttpError } from './errors';
+import { createBackgroundTasks } from './infra/background';
+import { createSmtpMailer, type Mailer } from './infra/mail';
 import { apiModules, type ApiModule } from './modules';
 import { registerCsrfProtection } from './plugins/csrf';
 import {
@@ -52,6 +54,8 @@ export interface BuildAppOptions {
    * A aplicação fica com a posse da ligação e fecha-a quando termina (`app.close()`).
    */
   readonly db?: Database;
+  /** Envio de e-mails; por omissão, SMTP com a configuração. A aplicação fecha-o quando termina. */
+  readonly mailer?: Mailer;
   /** Módulos de domínio a registar em `/api`; por omissão {@link apiModules}. */
   readonly modules?: readonly ApiModule[];
   /** Destino dos registos (pino); por omissão o `stdout`. Serve para os testes capturarem os registos. */
@@ -161,7 +165,12 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
         app.log.error({ err: error }, 'database pool error');
       },
     });
+  const mailer = options.mailer ?? createSmtpMailer(config);
+  const background = createBackgroundTasks(app.log);
   app.addHook('onClose', async () => {
+    // As tarefas em curso ainda precisam da base de dados e do correio.
+    await background.drain();
+    mailer.close();
     await db.close();
   });
 
@@ -171,7 +180,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
       registerCsrfProtection(api, config.appOrigin);
       await api.register(cookie);
       for (const module of options.modules ?? apiModules) {
-        await api.register(module, { db, config });
+        await api.register(module, { db, config, mailer, background });
       }
     },
     { prefix: API_PREFIX },

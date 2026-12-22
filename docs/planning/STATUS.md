@@ -54,7 +54,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | BD-05 | Dados de demonstração e fábricas | Haiku (medium) | por iniciar | |  |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
 | AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19 |
-| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | por iniciar | |  |
+| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19 |
 | AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar | |  |
 | AUT-04 | Modo convidado | Opus (medium) | por iniciar | |  |
 | AUT-05 | Autorização por papéis | Opus (high) | por iniciar | |  |
@@ -132,12 +132,14 @@ Nota: o orquestrador muda o estado para `pronta` quando as dependências técnic
 
 Atualizar no fim de cada sessão.
 
-- **Onde parou:** BD-01 revista e corrigida; AUT-01 implementada e testada. Ambas no PR #19, por integrar. A pedido do utilizador (2026-12-22), o trabalho segue na mesma sessão e no mesmo PR, em vez de um PR por tarefa (P31).
-- **A ter em conta na AUT-02:** uma conta por confirmar não consegue iniciar sessão, por isso a AUT-01 só fica utilizável com a confirmação de e-mail. Registar um e-mail que já tem conta não altera nada nem avisa ninguém: a AUT-02 deve enviar um e-mail nos dois casos. Alguém pode registar o e-mail de outra pessoa com uma palavra-passe sua; confirmar o e-mail não pode dar-lhe acesso (por exemplo, pedir a palavra-passe na confirmação).
+- **Onde parou:** BD-01 e AUT-01 revistas e corrigidas; AUT-02 implementada e testada. Todas no PR #19, por integrar. A pedido do utilizador (2026-12-22), o trabalho segue na mesma sessão e no mesmo PR, em vez de um PR por tarefa (P31).
+- **Decisão da AUT-02:** confirmar o e-mail exige também a palavra-passe do registo, para que ninguém ganhe acesso a uma conta criada com o e-mail de outra pessoa. A recuperação da palavra-passe também confirma o e-mail. Ver `apps/api/src/modules/auth/recovery.ts`.
+- **A ter em conta na UI-02:** os e-mails apontam para `/entrar`, `/confirmar-email`, `/recuperar-palavra-passe` e `/nova-palavra-passe` (`WEB_PATHS`), com o token no fragmento (`#token=`). A página lê-o e envia-o num `POST`.
 - **A ter em conta na AUT-03:** pelo mesmo motivo, entrar por ligação mágica numa conta por confirmar deve apagar a palavra-passe registada.
 - **A ter em conta na AUT-05:** recusar papéis de contas com `deleted_at`; a base de dados não o impede.
 - **A ter em conta na AUT-06:** anonimizar uma conta não apaga em cascata; é preciso apagar as sessões, os papéis e os tokens (estes também pelo e-mail). Ver `apps/api/src/db/schema/core.ts`.
-- **A ter em conta na DEP (produção):** definir `APP_ORIGIN` (https) e `TRUSTED_PROXIES` com o endereço do proxy inverso. Os limites de pedidos contam-se em memória, por processo.
+- **A ter em conta na DEP (produção):** definir `APP_ORIGIN` (https), `SMTP_URL`, `MAIL_FROM` e `TRUSTED_PROXIES` com o endereço do proxy inverso. Os limites de pedidos contam-se em memória, por processo.
+- **A ter em conta na SEG:** a política de palavras-passe não recusa as mais comuns (por exemplo, `password1234`); falta escolher uma lista.
 - **A decidir na ADM-07:** se o nome do clube tem de ser único. A BD-01 não o impõe.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas:** AUT-02 (Opus, `high`); ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).
+- **Próximas tarefas:** AUT-03 (Opus, `high`); ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).
