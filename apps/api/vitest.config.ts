@@ -20,8 +20,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      // `testing.ts` só contém utilitários de teste; o esquema vazio e os tipos não têm instruções.
-      exclude: ['src/**/*.test.ts', 'src/testing.ts', 'src/**/*.d.ts'],
+      // `testing.ts` só contém utilitários de teste. O esquema (`db/schema`) é declarativo: as suas funções só correm no
+      // drizzle-kit ou contra uma base de dados real, e quem o verifica são os testes de integração (`core-schema`, `rollback`).
+      exclude: ['src/**/*.test.ts', 'src/testing.ts', 'src/db/schema/**', 'src/**/*.d.ts'],
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
       thresholds: { statements: 85, branches: 80, functions: 88, lines: 85 },

@@ -138,7 +138,7 @@ Cada PR inclui:
 5. Dúvidas e decisões que devem ir ao utilizador.
 6. Dependências acrescentadas, com justificação.
 
-A revisão é feita por um modelo diferente do autor. Cumprem-se os critérios comuns da Definição de Concluído em `TASK_BREAKDOWN.md`.
+A revisão é feita numa sessão nova, sem o contexto de quem escreveu o código (P39). Cumprem-se os critérios comuns da Definição de Concluído em `TASK_BREAKDOWN.md`.
 
 ## 8. Decisões de arquitetura (ADR)
 

@@ -139,7 +139,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Objetivo:** suportar contas, sessões, papéis e clubes.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** ARQ-08
-- **Ficheiros:** `apps/api/src/db/schema/core.ts`, `infra/db/migrations/0001_*`
+- **Ficheiros:** `apps/api/src/db/schema/core.ts`, `infra/db/migrations/0000_citext.sql` e `0001_core.sql` (com reversão em `down/`), `apps/api/scripts/*rollback*`, `infra/db/README.md`
 - **Resultado esperado:** migração aplicável e reversível.
 - **Critérios de aceitação:** e-mail único sem distinção de maiúsculas (`citext`); os tokens só guardam o hash; chaves estrangeiras com `ON DELETE` coerente com o apagamento de conta (RGPD); índices nas colunas de pesquisa.
 - **Testes:** integração com Testcontainers: aplicar e reverter a migração; restrições de unicidade.

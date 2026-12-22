@@ -521,7 +521,7 @@ Restrições
   sem decisões reservadas ao utilizador.
 
 Ficheiros relevantes
-`apps/api/src/db/schema/core.ts`, `infra/db/migrations/0001_*`
+`apps/api/src/db/schema/core.ts`, `infra/db/migrations/0000_citext.sql` e `0001_core.sql` (com reversão em `down/`), `apps/api/scripts/*rollback*`, `infra/db/README.md`
 
 Resultado esperado
 Migração aplicável e reversível.

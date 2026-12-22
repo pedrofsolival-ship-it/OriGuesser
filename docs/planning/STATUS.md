@@ -47,7 +47,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | concluída | | PR #7 |
 | ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | concluída | | PR #10; subtarefa Node 26 e ESLint: PR #13 |
 | ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
-| BD-01 | Esquema do núcleo | Opus (high) | por iniciar | |  |
+| BD-01 | Esquema do núcleo | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19; falta a revisão numa sessão nova |
 | BD-02 | Esquema de mapas | Opus (high) | por iniciar | |  |
 | BD-03 | Esquema de fotografias e moderação | Opus (high) | por iniciar | |  |
 | BD-04 | Esquema de jogo | Opus (high) | por iniciar | |  |
@@ -132,7 +132,8 @@ Nota: o orquestrador muda o estado para `pronta` quando as dependências técnic
 
 Atualizar no fim de cada sessão.
 
-- **Onde parou:** F0 concluída e demonstração aprovada (P36); plano atualizado para o Opus 5.6 e o Haiku 5.5 (P39). A F1 ainda não começou.
-- **Por resolver antes da BD-01:** a integração contínua (CI) falha ao obter a imagem `postgis:16-3.7`. No `main` (2026-12-16), o Docker Hub recusou o pedido por excesso de tentativas de autenticação falhadas (`toomanyrequests`); no PR #18 (2026-12-21), os testes de integração não encontraram a imagem obtida de `mirror.gcr.io`.
+- **Onde parou:** BD-01 implementada e testada, à espera de revisão numa sessão nova (P39) e de integração. A CI passou a obter a imagem PostGIS pelo digest, com novas tentativas e duas fontes (`infra/docker/pull-postgis.sh`).
+- **A ter em conta na AUT-06:** anonimizar uma conta não apaga em cascata; é preciso apagar as sessões, os papéis e os tokens (estes também pelo e-mail). Ver `apps/api/src/db/schema/core.ts`.
+- **A decidir na ADM-07:** se o nome do clube tem de ser único. A BD-01 não o impõe.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas:** correção da CI; BD-01 (Opus, `high`); ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).
+- **Próximas tarefas:** AUT-01 (Opus, `high`), depois de a BD-01 ser integrada; ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).

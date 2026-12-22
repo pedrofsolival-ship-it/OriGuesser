@@ -230,7 +230,7 @@ A autorização é verificada no servidor através de políticas centralizadas (
 | Testes E2E | Playwright |
 | CI | GitHub Actions: lint, tipos, testes, build |
 | Commits | Conventional Commits, em inglês |
-| Revisão | Cada tarefa é revista por um modelo diferente do autor |
+| Revisão | Cada tarefa é revista pelo Opus 5.6 numa sessão nova, sem o contexto do autor (P39) |
 | Documentação | Estes documentos e os ADR são atualizados sempre que uma decisão muda |
 
 ### 4.11 Convenções de programação
