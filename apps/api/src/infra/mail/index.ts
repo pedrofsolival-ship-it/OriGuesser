@@ -31,9 +31,17 @@ export class MailDeliveryError extends Error {
 /** Prazo de cada fase da comunicação com o servidor SMTP, em milissegundos. */
 const SMTP_TIMEOUT_MS = 5_000;
 
+/** Correio de uma instalação sem servidor de e-mail: qualquer envio falha e fica nos registos. */
+export function createDisabledMailer(): Mailer {
+  return {
+    send: () => Promise.reject(new Error('E-mail is not configured.')),
+    close: () => undefined,
+  };
+}
+
 /** Cria o envio por SMTP. Em produção exige TLS (`smtps:` ou `STARTTLS`). */
 export function createSmtpMailer(
-  config: Pick<AppConfig, 'smtpUrl' | 'mailFrom' | 'nodeEnv'>,
+  config: Pick<AppConfig, 'nodeEnv'> & { readonly smtpUrl: string; readonly mailFrom: string },
 ): Mailer {
   const url = new URL(config.smtpUrl);
   const secure = url.protocol === 'smtps:';

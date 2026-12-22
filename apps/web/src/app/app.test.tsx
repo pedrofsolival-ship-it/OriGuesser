@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '../lib/api';
@@ -32,8 +32,11 @@ describe('<App />', () => {
     if (nav === undefined) throw new Error('Missing navigation.');
     fireEvent.click(within(nav).getByRole('link', { name: 'Desafios' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Desafios' })).toBeInTheDocument();
-    expect(screen.getByRole('main')).toHaveFocus();
-    expect(document.title).toBe('Desafios · OriGuesser');
+    // O foco e o título são dados logo depois de a página aparecer.
+    await waitFor(() => {
+      expect(screen.getByRole('main')).toHaveFocus();
+      expect(document.title).toBe('Desafios · OriGuesser');
+    });
   });
 
   it('renders the not-found page, translated, for unknown routes', () => {

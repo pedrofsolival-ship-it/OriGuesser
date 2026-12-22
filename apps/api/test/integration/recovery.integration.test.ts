@@ -394,7 +394,11 @@ describe('e-mail verification and password recovery (AUT-02)', () => {
 
     it('sends plain text in Portuguese through SMTP, received by Mailpit', async () => {
       const { smtpUrl, apiUrl } = inject('infrastructure').mailpit;
-      const config = createTestConfig({ smtpUrl });
+      const config = {
+        ...createTestConfig(),
+        smtpUrl,
+        mailFrom: 'OriGuesser <nao-responder@origuesser.test>',
+      };
       app = await createTestApp(getDatabase(), {}, createSmtpMailer(config));
       const email = 'correio@example.test';
 

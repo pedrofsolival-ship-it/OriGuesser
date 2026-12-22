@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { loadConfig } from '../src/config';
 import { createDatabase } from '../src/db';
-import { createS3Storage } from '../src/infra/storage';
+import { createStorage } from '../src/infra/storage';
 import { importContent } from './content-import';
 
 const args = process.argv.slice(2);
@@ -25,7 +25,7 @@ try {
   const base = process.env['INIT_CWD'] ?? process.cwd();
   const report = await importContent(
     database.orm,
-    createS3Storage(config.storage),
+    createStorage(config.storage),
     path.resolve(base, folder),
     { dryRun },
   );

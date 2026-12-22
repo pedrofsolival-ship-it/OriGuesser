@@ -17,3 +17,6 @@ coverage/
 
 # Mapas e fotografias por carregar: podem ter direitos de autor e dados pessoais (ver infra/content/README.md).
 /conteudo/
+
+# Configuração, segredos e cópias de segurança de um servidor.
+/infra/deploy/state/

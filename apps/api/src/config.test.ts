@@ -31,10 +31,12 @@ describe('loadConfig', () => {
       logLevel: 'info',
       appOrigin: 'https://origuesser.test',
       trustedProxies: [],
+      accountsEnabled: true,
       smtpUrl: VALID_ENV.SMTP_URL,
       mailFrom: VALID_ENV.MAIL_FROM,
       databaseUrl: VALID_ENV.DATABASE_URL,
       storage: {
+        type: 's3',
         endpoint: VALID_ENV.S3_ENDPOINT,
         region: 'us-east-1',
         bucket: 'origuesser',
@@ -47,6 +49,25 @@ describe('loadConfig', () => {
       requestTimeoutMs: 60000,
       databaseStatementTimeoutMs: 15000,
     });
+  });
+
+  it('needs neither e-mail nor S3 without accounts and with a folder for the images', () => {
+    const { APP_ORIGIN, DATABASE_URL } = VALID_ENV;
+    const env = { APP_ORIGIN, DATABASE_URL, ACCOUNTS_ENABLED: 'false', STORAGE_DIR: '/data' };
+    expect(loadConfig(env)).toMatchObject({
+      accountsEnabled: false,
+      smtpUrl: undefined,
+      storage: { type: 'folder', path: '/data' },
+    });
+    const missing = issuesOf({ APP_ORIGIN, DATABASE_URL }).issues.map(({ variable }) => variable);
+    expect(missing.sort()).toEqual([
+      'MAIL_FROM',
+      'S3_ACCESS_KEY_ID',
+      'S3_BUCKET',
+      'S3_ENDPOINT',
+      'S3_SECRET_ACCESS_KEY',
+      'SMTP_URL',
+    ]);
   });
 
   it('reads and converts every variable', () => {
@@ -180,6 +201,8 @@ describe('loadConfig', () => {
     ['S3_ENDPOINT', 'storage.test'],
     ['S3_ENDPOINT', 'https://user:secret@storage.test'],
     ['S3_BUCKET', '../other'],
+    ['STORAGE_DIR', 'relative/folder'],
+    ['ACCOUNTS_ENABLED', 'maybe'],
     ['GUEST_SESSION_TTL_HOURS', '999'],
     ['SMTP_URL', 'http://smtp.test'],
     ['SMTP_URL', 'smtp.test:25'],

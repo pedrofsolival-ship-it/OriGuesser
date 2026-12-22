@@ -165,3 +165,27 @@ jobs:
 
       - name: Arrancar os serviços e verificar PostGIS, MinIO e Mailpit
         run: bash infra/docker/check.sh
+
+  deploy:
+    name: Instalação de produção (construir, jogar, copiar e repor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o age (cifra das cópias de segurança)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Obter a imagem PostGIS (com novas tentativas e fonte alternativa)
+        run: bash infra/docker/pull-postgis.sh
+
+      # As imagens de base vêm do espelho do Google, com os mesmos digests: o Docker Hub limita pedidos anónimos.
+      - name: Ensaio completo em https://localhost
+        env:
+          NODE_IMAGE: mirror.gcr.io/library/node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
+          CADDY_IMAGE: mirror.gcr.io/library/caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          POSTGIS_IMAGE: postgis/postgis:16-3.7
+        run: infra/deploy/smoke-test.sh

@@ -470,6 +470,26 @@ describe('playing against the server (JOG-03, JOG-04, JOG-05)', () => {
     expectError(await player.get(`/games/${game.id}/map`), 500, 'internal_error');
   });
 
+  it('offers only guest sessions when accounts are disabled', async () => {
+    await app.close();
+    app = await buildApp({
+      config: createTestConfig({
+        databaseUrl: getDatabase().url,
+        accountsEnabled: false,
+        smtpUrl: undefined,
+        mailFrom: undefined,
+      }),
+      storage: fake.storage,
+    });
+    const player = createPlayer();
+    const credentials = { email: 'ana@example.test', password: 'mapa bússola baliza' };
+    for (const path of ['register', 'login', 'password-reset/request']) {
+      expectError(await player.post(`/auth/${path}`, credentials), 404, 'not_found');
+    }
+    expect((await player.post('/auth/guest')).statusCode).toBe(204);
+    expect((await player.post('/auth/logout')).statusCode).toBe(204);
+  });
+
   it('rejects invalid requests and unknown games', async () => {
     const { player, game } = await startedGame();
     await player.start(game.id, 1);

@@ -1,0 +1,13 @@
+# Só entra na construção o que está no repositório e é preciso.
+.git
+.github
+**/node_modules
+**/dist
+**/dist-*
+**/coverage
+**/.env*
+!**/.env.example
+conteudo
+design
+docs
+infra/deploy

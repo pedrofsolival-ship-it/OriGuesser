@@ -14,12 +14,12 @@ import { z } from 'zod';
 import { users } from '../../db/schema';
 import { ApiHttpError } from '../../errors';
 import type { ZodTypeProvider } from '../../plugins/zod';
-import type { ApiModule } from '..';
+import type { ApiModule, ApiModuleOptions } from '..';
 import { toCurrentUser } from './current-user';
 import { hashPassword, verifyPassword } from './password';
 import { clientKey, consumeAll, createLimiter, networkKey } from './rate-limits';
 import { createAccountMails, createMailLimiters, registerRecoveryRoutes } from './recovery';
-import { createSessionManager } from './sessions';
+import { createSessionManager, type SessionManager } from './sessions';
 
 /** Erro único de login: não distingue os motivos (ver {@link authModule}). */
 function invalidCredentials(): ApiHttpError {
@@ -47,6 +47,90 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
 
   const sessions = createSessionManager(db.orm, config);
 
+  if (config.accountsEnabled)
+    registerAccountRoutes(app, { db, config, mailer, background, sessions });
+
+  await app.register((scope, _options, done) => {
+    // Muitos clientes HTTP enviam `Content-Type: application/json` sem corpo; terminar a sessão não pode falhar por isso.
+    const parseJson = scope.getDefaultJsonParser('error', 'error');
+    scope.addContentTypeParser(
+      'application/json',
+      { parseAs: 'string' },
+      (request, body: string, parsed) => {
+        if (body === '') parsed(null, undefined);
+        else void parseJson(request, body, parsed);
+      },
+    );
+    scope.withTypeProvider<ZodTypeProvider>().post(
+      '/auth/logout',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Terminar a sessão (sem efeito se não houver sessão)',
+          response: { 204: z.null(), 403: ApiErrorBodySchema },
+        },
+      },
+      async (request, reply) => {
+        await sessions.end(request, reply);
+        return reply.status(204).send(null);
+      },
+    );
+    done();
+  });
+
+  const guestLimiters = [
+    createLimiter(app, 'guestPerIp', clientKey),
+    createLimiter(app, 'guestPerNetwork', networkKey),
+  ];
+  app.post(
+    '/auth/guest',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Iniciar uma sessão de convidado (sem efeito se já houver sessão)',
+        response: { 204: z.null(), 403: ApiErrorBodySchema, 429: ApiErrorBodySchema },
+      },
+    },
+    async (request, reply) => {
+      if ((await sessions.currentPlayer(request)) === undefined) {
+        await consumeAll(guestLimiters, request);
+        await sessions.startGuest(reply);
+        background.run('delete-expired-sessions', () => sessions.deleteExpired());
+      }
+      return reply.status(204).send(null);
+    },
+  );
+
+  app.get(
+    '/auth/me',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Conta com sessão iniciada',
+        response: { 200: CurrentUserResponseSchema, 401: ApiErrorBodySchema },
+      },
+    },
+    async (request) => {
+      const user = await sessions.currentUser(request);
+      if (user === undefined) throw new ApiHttpError('unauthorized', 'Authentication required.');
+      return toCurrentUser(user);
+    },
+  );
+};
+
+/** Registo, login e recuperação: só existem nas instalações com contas (`ACCOUNTS_ENABLED`). */
+function registerAccountRoutes(
+  app: Parameters<ApiModule>[0],
+  {
+    db,
+    config,
+    mailer,
+    background,
+    sessions,
+  }: Pick<ApiModuleOptions, 'db' | 'config' | 'mailer' | 'background'> & {
+    readonly sessions: SessionManager;
+  },
+): void {
   // O corpo já foi validado quando estas chaves são calculadas (dentro do handler).
   const emailKey = (request: FastifyRequest): string =>
     (request.body as LoginRequest).email.toLowerCase();
@@ -147,71 +231,4 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
       return toCurrentUser(user);
     },
   );
-
-  await app.register((scope, _options, done) => {
-    // Muitos clientes HTTP enviam `Content-Type: application/json` sem corpo; terminar a sessão não pode falhar por isso.
-    const parseJson = scope.getDefaultJsonParser('error', 'error');
-    scope.addContentTypeParser(
-      'application/json',
-      { parseAs: 'string' },
-      (request, body: string, parsed) => {
-        if (body === '') parsed(null, undefined);
-        else void parseJson(request, body, parsed);
-      },
-    );
-    scope.withTypeProvider<ZodTypeProvider>().post(
-      '/auth/logout',
-      {
-        schema: {
-          tags: ['auth'],
-          summary: 'Terminar a sessão (sem efeito se não houver sessão)',
-          response: { 204: z.null(), 403: ApiErrorBodySchema },
-        },
-      },
-      async (request, reply) => {
-        await sessions.end(request, reply);
-        return reply.status(204).send(null);
-      },
-    );
-    done();
-  });
-
-  const guestLimiters = [
-    createLimiter(app, 'guestPerIp', clientKey),
-    createLimiter(app, 'guestPerNetwork', networkKey),
-  ];
-  app.post(
-    '/auth/guest',
-    {
-      schema: {
-        tags: ['auth'],
-        summary: 'Iniciar uma sessão de convidado (sem efeito se já houver sessão)',
-        response: { 204: z.null(), 403: ApiErrorBodySchema, 429: ApiErrorBodySchema },
-      },
-    },
-    async (request, reply) => {
-      if ((await sessions.currentPlayer(request)) === undefined) {
-        await consumeAll(guestLimiters, request);
-        await sessions.startGuest(reply);
-        background.run('delete-expired-sessions', () => sessions.deleteExpired());
-      }
-      return reply.status(204).send(null);
-    },
-  );
-
-  app.get(
-    '/auth/me',
-    {
-      schema: {
-        tags: ['auth'],
-        summary: 'Conta com sessão iniciada',
-        response: { 200: CurrentUserResponseSchema, 401: ApiErrorBodySchema },
-      },
-    },
-    async (request) => {
-      const user = await sessions.currentUser(request);
-      if (user === undefined) throw new ApiHttpError('unauthorized', 'Authentication required.');
-      return toCurrentUser(user);
-    },
-  );
-};
+}
