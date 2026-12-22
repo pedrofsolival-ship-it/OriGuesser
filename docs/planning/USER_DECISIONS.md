@@ -118,3 +118,5 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. A UI-11 aplica est
 | 2026-12-22 | P41: autorizada a integração do PR #19; as contas (AUT-03 a AUT-06) ficam em pausa e o desenvolvimento passa para o site visível (UI-01, UI-03, MAP-04 e JOG-01 com dados de demonstração) | Utilizador |
 | 2026-12-22 | P42: UI-11 antecipada, para que as primeiras páginas usem já o design aprovado (interpretação do pedido da P41) | Utilizador (por interpretação, a confirmar) |
 | 2026-12-22 | P43: ainda não há um mapa de orientação real; avança-se com a parte do servidor (MAP-01, BD-02 a BD-05 e JOG-02 a JOG-05, no que não depende de contas) sobre o mapa fictício | Utilizador |
+| 2026-12-22 | P44: autorizada a integração do PR #21 | Utilizador |
+| 2026-12-22 | P45: avançar com os mapas e fotografias, na parte que não depende de contas (MAP-02, MAP-03, MAP-06 e FOT-01 a FOT-04) | Utilizador |

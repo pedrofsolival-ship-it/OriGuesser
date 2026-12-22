@@ -1,6 +1,6 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 22 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação), com o site (P41) e o motor de jogo (P43) antecipados · **Último marco:** M0 (fundações), 2026-12-16
+**Atualizado em:** 22 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação), com o site (P41) e o motor de jogo (P43) e o tratamento de imagens (P45) antecipados · **Último marco:** M0 (fundações), 2026-12-16
 
 ## Sumário
 
@@ -48,37 +48,37 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | concluída | | PR #10; subtarefa Node 26 e ESLint: PR #13 |
 | ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
 | BD-01 | Esquema do núcleo | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
-| BD-02 | Esquema de mapas | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | extensão PostGIS criada em `0002_postgis`; tabelas em `0003_game` |
-| BD-03 | Esquema de fotografias e moderação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | tabela `photos` feita; as regiões de desfocagem e o histórico de moderação entram com FOT-01 e FOT-05 |
-| BD-04 | Esquema de jogo | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | configurações de pontuação imutáveis por *trigger* |
-| BD-05 | Dados de demonstração e fábricas | Haiku (medium) | em curso | claude/compassionate-galileo-3ddaym | `pnpm db:seed` com o mapa fictício; faltam as contas e os clubes de demonstração |
+| BD-02 | Esquema de mapas | Opus (high) | concluída | | PR #21 |
+| BD-03 | Esquema de fotografias e moderação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | tabelas de fotografias (PR #21) e de regiões de desfocagem; falta o histórico de moderação |
+| BD-04 | Esquema de jogo | Opus (high) | concluída | | PR #21 |
+| BD-05 | Dados de demonstração e fábricas | Haiku (medium) | em curso | | PR #21; faltam as contas e os clubes de demonstração |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
 | AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
 | AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
 | AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
-| AUT-04 | Modo convidado | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | sessão de convidado antecipada (P43), porque jogar exige uma sessão; a conversão em conta continua em pausa (P41) |
+| AUT-04 | Modo convidado | Opus (medium) | em curso | | sessão de convidado no PR #21 (P43); a conversão em conta continua em pausa (P41) |
 | AUT-05 | Autorização por papéis | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
 | AUT-06 | Gestão de conta e direitos RGPD | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
 | AUT-07 | Convites e adesão a clubes | Opus (high) | por iniciar | |  |
-| MAP-01 | Módulo de georreferenciação | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | `fitAffine` e `imageCorners` em `packages/shared/src/georef` |
-| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | por iniciar | |  |
-| MAP-03 | Derivados da imagem do mapa | Opus (medium) | por iniciar | |  |
+| MAP-01 | Módulo de georreferenciação | Opus (high) | concluída | | PR #21 |
+| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): carregamento por comando (`infra/content/README.md`); as rotas dependem dos papéis (AUT-05) |
+| MAP-03 | Derivados da imagem do mapa | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45); ver ADR-0003 |
 | MAP-04 | Componente de vista do mapa de orientação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41) com um mapa fictício; faltam a ligação ao `GeoTransform` (MAP-01), os derivados da imagem (MAP-03) e o teste Playwright |
 | MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | por iniciar | |  |
-| MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | por iniciar | |  |
-| FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | por iniciar | |  |
-| FOT-02 | Extração de metadados EXIF | Opus (medium) | por iniciar | |  |
-| FOT-03 | Derivados sem EXIF | Opus (high) | por iniciar | |  |
-| FOT-04 | Desfocagem de regiões (API) | Opus (high) | por iniciar | |  |
+| MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): *world file* feito; faltam KMZ e GeoTIFF |
+| FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): armazenamento e verificação do tipo; faltam a rota (AUT-05) e o HEIC |
+| FOT-02 | Extração de metadados EXIF | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45) |
+| FOT-03 | Derivados sem EXIF | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45); um só tamanho, em WebP (ADR-0003) |
+| FOT-04 | Desfocagem de regiões (API) | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): retângulos aplicados no servidor; as rotas dependem dos papéis (AUT-05) |
 | FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | por iniciar | |  |
 | FOT-06 | Posicionamento manual da fotografia | Opus (medium) | por iniciar | |  |
 | FOT-07 | Submissão de fotografias por jogadores | Opus (medium) | por iniciar | |  |
 | JOG-01 | Estratégias de pontuação | Opus (high) | concluída | | PR #20 |
-| JOG-02 | Gestão de desafios (API) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | só a lista de desafios públicos; a gestão depende dos papéis (AUT-05) |
-| JOG-03 | Motor de partida | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P43); o resumo é `GET /games/:id` |
-| JOG-04 | Proteções contra batota | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | imagens servidas pela API só a quem joga, em vez de endereços assinados |
-| JOG-05 | Jogo como convidado | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | partidas de convidado sem conta associada, apagadas com a sessão |
-| UI-01 | Fluxo de jogo funcional (sem design) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | ligada à API, com limite de tempo; falta o teste Playwright |
+| JOG-02 | Gestão de desafios (API) | Opus (medium) | em curso | | lista de desafios públicos no PR #21; a gestão depende dos papéis (AUT-05) |
+| JOG-03 | Motor de partida | Opus (high) | concluída | | PR #21; o resumo é `GET /games/:id` |
+| JOG-04 | Proteções contra batota | Opus (high) | concluída | | PR #21; imagens servidas pela API só a quem joga, em vez de endereços assinados |
+| JOG-05 | Jogo como convidado | Opus (medium) | concluída | | PR #21 |
+| UI-01 | Fluxo de jogo funcional (sem design) | Opus (medium) | em curso | | ligada à API no PR #21; falta o teste Playwright |
 | UI-02 | Páginas de autenticação (funcionais) | Opus (medium) | por iniciar | |  |
 | UI-03 | Navegação e estrutura de páginas | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41); faltam as rotas protegidas por papel (AUT-05) e a página de erro |
 | UI-04 | Infraestrutura de internacionalização | Haiku (medium) | por iniciar | |  |

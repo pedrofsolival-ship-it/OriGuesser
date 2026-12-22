@@ -5,6 +5,9 @@ import * as schema from './schema';
 /** Cliente Drizzle da aplicação, tipado com o esquema. */
 export type OrmClient = NodePgDatabase<typeof schema>;
 
+/** Cliente Drizzle dentro de uma transação. */
+export type OrmTransaction = Parameters<Parameters<OrmClient['transaction']>[0]>[0];
+
 /**
  * Ligação à base de dados que a aplicação usa. É uma interface pequena para poder ser
  * substituída por um *stub* nos testes (sem rede nem PostgreSQL).

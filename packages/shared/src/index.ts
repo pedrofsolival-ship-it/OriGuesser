@@ -105,6 +105,10 @@ export type {
   StartGameRequest,
 } from './contracts';
 
+// Fotografias.
+export { BlurRegionSchema, BlurRegionsSchema, MAX_BLUR_REGIONS } from './contracts';
+export type { BlurRegion } from './contracts';
+
 // Formato de erro da API.
 export {
   API_ERROR_CODES,

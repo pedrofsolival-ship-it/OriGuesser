@@ -1,2 +1,2 @@
 export { createDatabase } from './client';
-export type { CreateDatabaseOptions, Database, OrmClient } from './client';
+export type { CreateDatabaseOptions, Database, OrmClient, OrmTransaction } from './client';

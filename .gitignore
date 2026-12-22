@@ -13,3 +13,6 @@ coverage/
 .turbo/
 .claude/settings.local.json
 .claude/worktrees/
+
+# Mapas e fotografias por carregar: podem ter direitos de autor e dados pessoais (ver infra/content/README.md).
+/conteudo/
