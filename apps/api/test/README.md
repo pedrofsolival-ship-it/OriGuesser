@@ -6,11 +6,11 @@ Dois conjuntos de testes: os unitários (`pnpm test`, sem Docker) e os de integr
 
 ## Comandos
 
-| Comando                                      | O que corre                                                                                | Docker |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ------ |
-| `pnpm test`                                  | `src/**/*.test.ts` e `test/**/*.unit.test.ts` (projeto `api-unit`)                         | não    |
-| `pnpm test:integration` (raiz ou `apps/api`) | `test/**/*.integration.test.ts` (projeto `api-integration`)                                | sim    |
-| `pnpm test:coverage`                         | como `pnpm test`, com cobertura (V8) e limiares mínimos; relatório em `apps/api/coverage/` | não    |
+| Comando                                      | O que corre                                                                                                       | Docker |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| `pnpm test`                                  | `src/**/*.test.ts` e `test/**/*.unit.test.ts` (projeto `api-unit`)                                                | não    |
+| `pnpm test:integration` (raiz ou `apps/api`) | `test/**/*.integration.test.ts` (projeto `api-integration`)                                                       | sim    |
+| `pnpm test:coverage`                         | testes unitários e de integração da API, com cobertura (V8) e limiares mínimos; relatório em `apps/api/coverage/` | sim    |
 
 Sem Docker, `pnpm test:integration` falha com uma mensagem clara (nunca salta em silêncio).
 O teste antigo `src/db/database.integration.test.ts` continua em `pnpm test`, com `DATABASE_URL` e `REQUIRE_DATABASE=1` como até aqui.
@@ -54,7 +54,7 @@ Nunca se usa `latest`: uma imagem sem etiqueta ou com `latest` é rejeitada.
 
 ## Cobertura
 
-`pnpm test:coverage` corre `vitest run --coverage` dentro de `apps/api`, com a configuração `apps/api/vitest.config.ts`. Quando se corre a partir da raiz com `vitest.workspace.ts` (modo `projects`), o Vitest ignora o `coverage` definido na configuração de cada projeto; por isso o script de raiz delega no da API. A cobertura cobre só os testes unitários da API, sem base de dados, e os limiares (85, 80, 88 e 85 por cento) são um piso que só deve subir.
+`pnpm test:coverage` corre os testes unitários e de integração da API com a configuração `apps/api/vitest.coverage.config.ts`, onde estão os limiares. A CI executa-o no job de integração.
 
 ## Portabilidade
 

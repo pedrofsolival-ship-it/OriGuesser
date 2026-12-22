@@ -782,7 +782,7 @@ Restrições
   sem decisões reservadas ao utilizador.
 
 Ficheiros relevantes
-`apps/api/src/modules/auth/**`, `packages/shared/src/contracts/auth.ts`
+`apps/api/src/modules/auth/**`, `apps/api/src/plugins/csrf.ts`, `packages/shared/src/contracts/auth.ts`
 
 Resultado esperado
 Rotas `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`.

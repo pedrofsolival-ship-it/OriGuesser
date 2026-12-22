@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from './config';
 
 const VALID_ENV = {
+  APP_ORIGIN: 'https://origuesser.test',
   DATABASE_URL: 'postgres://origuesser:very-secret-password@127.0.0.1:5432/origuesser',
 };
 
@@ -16,12 +17,14 @@ function issuesOf(env: NodeJS.ProcessEnv): ConfigError {
 }
 
 describe('loadConfig', () => {
-  it('applies the defaults when only DATABASE_URL is set', () => {
+  it('applies the defaults when only the required variables are set', () => {
     expect(loadConfig(VALID_ENV)).toEqual({
       nodeEnv: 'production',
       host: '127.0.0.1',
       port: 3000,
       logLevel: 'info',
+      appOrigin: 'https://origuesser.test',
+      trustedProxies: [],
       databaseUrl: VALID_ENV.DATABASE_URL,
       shutdownTimeoutMs: 8000,
       requestTimeoutMs: 60000,
@@ -81,15 +84,15 @@ describe('loadConfig', () => {
   });
 
   it('accepts postgres:// and postgresql:// URLs', () => {
-    expect(loadConfig({ DATABASE_URL: 'postgresql://u:p@db:5432/x' }).databaseUrl).toBe(
-      'postgresql://u:p@db:5432/x',
-    );
+    expect(
+      loadConfig({ ...VALID_ENV, DATABASE_URL: 'postgresql://u:p@db:5432/x' }).databaseUrl,
+    ).toBe('postgresql://u:p@db:5432/x');
   });
 
-  it('fails when DATABASE_URL is missing', () => {
-    const error = issuesOf({});
-    expect(error.issues).toEqual([{ variable: 'DATABASE_URL', message: 'is required' }]);
-    expect(error.message).toContain('DATABASE_URL: is required');
+  it.each(['DATABASE_URL', 'APP_ORIGIN'])('fails when %s is missing', (variable) => {
+    const error = issuesOf({ ...VALID_ENV, [variable]: undefined });
+    expect(error.issues).toEqual([{ variable, message: 'is required' }]);
+    expect(error.message).toContain(`${variable}: is required`);
   });
 
   it.each(['abc', '0', '65536', '-1', '80.5', '99999999'])('rejects PORT=%s', (port) => {
@@ -105,7 +108,7 @@ describe('loadConfig', () => {
   it.each(['mysql://u:p@db/x', 'not a url', 'postgres://', 'http://example.com'])(
     'rejects DATABASE_URL=%s',
     (databaseUrl) => {
-      const error = issuesOf({ DATABASE_URL: databaseUrl });
+      const error = issuesOf({ ...VALID_ENV, DATABASE_URL: databaseUrl });
       expect(error.issues.map((issue) => issue.variable)).toEqual(['DATABASE_URL']);
     },
   );
@@ -128,4 +131,42 @@ describe('loadConfig', () => {
     expect(error.message).not.toContain('very-secret-password');
     expect(error.message).not.toContain('hunter2');
   });
+
+  it('normalizes APP_ORIGIN', () => {
+    expect(loadConfig({ ...VALID_ENV, APP_ORIGIN: 'https://OriGuesser.test:443/' }).appOrigin).toBe(
+      'https://origuesser.test',
+    );
+  });
+
+  it.each([
+    'origuesser.test',
+    'https://origuesser.test/app',
+    'https://u:p@origuesser.test',
+    'ftp://x',
+  ])('rejects APP_ORIGIN=%s', (origin) => {
+    const error = issuesOf({ ...VALID_ENV, APP_ORIGIN: origin });
+    expect(error.issues.map((issue) => issue.variable)).toEqual(['APP_ORIGIN']);
+  });
+
+  it('accepts an http origin only outside production', () => {
+    const env = { ...VALID_ENV, APP_ORIGIN: 'http://localhost:5173' };
+    expect(loadConfig({ ...env, NODE_ENV: 'development' }).appOrigin).toBe('http://localhost:5173');
+    expect(issuesOf(env).issues).toEqual([
+      { variable: 'APP_ORIGIN', message: 'must use https in production' },
+    ]);
+  });
+
+  it('reads the trusted proxies', () => {
+    expect(
+      loadConfig({ ...VALID_ENV, TRUSTED_PROXIES: '127.0.0.1, 172.16.0.0/12,::1' }).trustedProxies,
+    ).toEqual(['127.0.0.1', '172.16.0.0/12', '::1']);
+  });
+
+  it.each(['true', 'proxy', '10.0.0.0/33', '0.0.0.0/0', '10.0.0.1,', '10.0.0.0/8/8'])(
+    'rejects TRUSTED_PROXIES=%s',
+    (value) => {
+      const error = issuesOf({ ...VALID_ENV, TRUSTED_PROXIES: value });
+      expect(error.issues.map((issue) => issue.variable)).toEqual(['TRUSTED_PROXIES']);
+    },
+  );
 });

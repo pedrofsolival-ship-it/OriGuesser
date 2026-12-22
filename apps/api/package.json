@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json && tsc --noEmit -p test/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config test/vitest.integration.config.ts",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
     "build": "tsc --noEmit && node scripts/build.js",
     "db:generate": "node --env-file-if-exists=../../.env node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file-if-exists=../../.env node_modules/drizzle-kit/bin.cjs migrate",
@@ -20,6 +20,9 @@
     "format:write": "prettier --write --ignore-path ../../.gitignore ."
   },
   "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/rate-limit": "11.3.1",
+    "@node-rs/argon2": "2.2.2",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.10",
     "pg": "8.23.1",

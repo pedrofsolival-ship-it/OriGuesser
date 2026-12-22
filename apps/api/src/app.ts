@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Duplex } from 'node:stream';
+import cookie from '@fastify/cookie';
 import Fastify, {
   type FastifyBaseLogger,
   type FastifyInstance,
@@ -11,6 +12,7 @@ import type { AppConfig } from './config';
 import { createDatabase, type Database } from './db';
 import { ApiHttpError } from './errors';
 import { apiModules, type ApiModule } from './modules';
+import { registerCsrfProtection } from './plugins/csrf';
 import {
   registerErrorHandling,
   sendErrorResponse,
@@ -104,6 +106,8 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
     requestIdHeader: false,
     bodyLimit: BODY_LIMIT_BYTES,
     requestTimeout: config.requestTimeoutMs,
+    // Só se acredita no `X-Forwarded-For` enviado por estes proxies; sem nenhum, o cabeçalho é ignorado.
+    trustProxy: config.trustedProxies.length > 0 ? [...config.trustedProxies] : false,
     // O 503 embutido do Fastify durante o encerramento não segue o formato de erro: ver o hook onRequest.
     return503OnClosing: false,
     clientErrorHandler: handleClientError,
@@ -158,8 +162,10 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   await app.register(healthRoutes, { db });
   await app.register(
     async (api) => {
+      registerCsrfProtection(api, config.appOrigin);
+      await api.register(cookie);
       for (const module of options.modules ?? apiModules) {
-        await api.register(module, { db });
+        await api.register(module, { db, config });
       }
     },
     { prefix: API_PREFIX },

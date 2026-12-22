@@ -47,13 +47,13 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | concluída | | PR #7 |
 | ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | concluída | | PR #10; subtarefa Node 26 e ESLint: PR #13 |
 | ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
-| BD-01 | Esquema do núcleo | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19; falta a revisão numa sessão nova |
+| BD-01 | Esquema do núcleo | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19; revista sem problemas bloqueantes, com as correções aplicadas; falta integrar |
 | BD-02 | Esquema de mapas | Opus (high) | por iniciar | |  |
 | BD-03 | Esquema de fotografias e moderação | Opus (high) | por iniciar | |  |
 | BD-04 | Esquema de jogo | Opus (high) | por iniciar | |  |
 | BD-05 | Dados de demonstração e fábricas | Haiku (medium) | por iniciar | |  |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
-| AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | por iniciar | |  |
+| AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19 |
 | AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | por iniciar | |  |
 | AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar | |  |
 | AUT-04 | Modo convidado | Opus (medium) | por iniciar | |  |
@@ -132,8 +132,12 @@ Nota: o orquestrador muda o estado para `pronta` quando as dependências técnic
 
 Atualizar no fim de cada sessão.
 
-- **Onde parou:** BD-01 implementada e testada, à espera de revisão numa sessão nova (P39) e de integração. A CI passou a obter a imagem PostGIS pelo digest, com novas tentativas e duas fontes (`infra/docker/pull-postgis.sh`).
+- **Onde parou:** BD-01 revista e corrigida; AUT-01 implementada e testada. Ambas no PR #19, por integrar. A pedido do utilizador (2026-12-22), o trabalho segue na mesma sessão e no mesmo PR, em vez de um PR por tarefa (P31).
+- **A ter em conta na AUT-02:** uma conta por confirmar não consegue iniciar sessão, por isso a AUT-01 só fica utilizável com a confirmação de e-mail. Registar um e-mail que já tem conta não altera nada nem avisa ninguém: a AUT-02 deve enviar um e-mail nos dois casos. Alguém pode registar o e-mail de outra pessoa com uma palavra-passe sua; confirmar o e-mail não pode dar-lhe acesso (por exemplo, pedir a palavra-passe na confirmação).
+- **A ter em conta na AUT-03:** pelo mesmo motivo, entrar por ligação mágica numa conta por confirmar deve apagar a palavra-passe registada.
+- **A ter em conta na AUT-05:** recusar papéis de contas com `deleted_at`; a base de dados não o impede.
 - **A ter em conta na AUT-06:** anonimizar uma conta não apaga em cascata; é preciso apagar as sessões, os papéis e os tokens (estes também pelo e-mail). Ver `apps/api/src/db/schema/core.ts`.
+- **A ter em conta na DEP (produção):** definir `APP_ORIGIN` (https) e `TRUSTED_PROXIES` com o endereço do proxy inverso. Os limites de pedidos contam-se em memória, por processo.
 - **A decidir na ADM-07:** se o nome do clube tem de ser único. A BD-01 não o impõe.
 - **Perguntas abertas ao utilizador:** nenhuma.
-- **Próximas tarefas:** AUT-01 (Opus, `high`), depois de a BD-01 ser integrada; ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).
+- **Próximas tarefas:** AUT-02 (Opus, `high`); ARQ-05a, verificação de ligações internas (Haiku); TST-01a (teste antigo).

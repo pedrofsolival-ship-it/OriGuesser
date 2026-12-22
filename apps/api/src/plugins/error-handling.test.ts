@@ -123,6 +123,9 @@ function expectApiError(body: unknown, code: (typeof API_ERROR_CODES)[number]): 
   return parsed;
 }
 
+/** Cabeçalho exigido pela proteção CSRF nos pedidos que alteram estado. */
+const WEB_ORIGIN = { origin: createTestConfig().appOrigin };
+
 describe('error handling: every error response follows ApiErrorBodySchema', () => {
   it('answers 404 not_found for an unknown route, in every environment', async () => {
     for (const nodeEnv of ['test', 'production', 'development'] as const) {
@@ -153,6 +156,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
+      headers: WEB_ORIGIN,
       payload: { lat: 200, lng: 0 },
     });
     expect(response.statusCode).toBe(400);
@@ -165,12 +169,14 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const invalid = await instance.inject({
       method: 'POST',
       url: '/api/echo',
+      headers: WEB_ORIGIN,
       payload: { lat: 1, lng: 2, extra: true },
     });
     expect(invalid.statusCode).toBe(400);
     const valid = await instance.inject({
       method: 'POST',
       url: '/api/echo',
+      headers: WEB_ORIGIN,
       payload: { lat: 38.7, lng: -9.1 },
     });
     expect(valid.statusCode).toBe(200);
@@ -205,7 +211,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...WEB_ORIGIN, 'content-type': 'application/json' },
       payload: '{"password": "hunter2"',
     });
     expect(response.statusCode).toBe(400);
@@ -218,7 +224,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...WEB_ORIGIN, 'content-type': 'application/json' },
       payload: '',
     });
     expect(response.statusCode).toBe(400);
@@ -237,7 +243,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...WEB_ORIGIN, 'content-type': 'application/json' },
       payload: JSON.stringify({ filler: 'x'.repeat(1_048_576) }),
     });
     expect(response.statusCode).toBe(413);
@@ -249,7 +255,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
-      headers: { 'content-type': 'application/xml' },
+      headers: { ...WEB_ORIGIN, 'content-type': 'application/xml' },
       payload: '<a/>',
     });
     expect(response.statusCode).toBe(415);
@@ -331,7 +337,7 @@ describe('error handling: every error response follows ApiErrorBodySchema', () =
     const response = await instance.inject({
       method: 'POST',
       url: '/api/echo',
-      headers: { 'content-type': 'text/plain' },
+      headers: { ...WEB_ORIGIN, 'content-type': 'text/plain' },
       payload: 'hello',
     });
     expect(response.statusCode).toBe(415);

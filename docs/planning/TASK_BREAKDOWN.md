@@ -201,7 +201,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Objetivo:** autenticação segura de base.
 - **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (high)
 - **Dependências:** BD-01
-- **Ficheiros:** `apps/api/src/modules/auth/**`, `packages/shared/src/contracts/auth.ts`
+- **Ficheiros:** `apps/api/src/modules/auth/**`, `apps/api/src/plugins/csrf.ts`, `packages/shared/src/contracts/auth.ts`
 - **Resultado esperado:** rotas `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`.
 - **Critérios de aceitação:** mensagens de erro que não revelam se o e-mail existe; política mínima de palavra-passe; rotação do identificador de sessão no login; limite de tentativas.
 - **Testes:** integração: fluxo completo; palavra-passe errada; limite de pedidos; CSRF rejeitado; sessão expirada.

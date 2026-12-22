@@ -1,4 +1,25 @@
 export {
+  CurrentUserResponseSchema,
+  CurrentUserSchema,
+  DISPLAY_NAME_MAX_LENGTH,
+  DisplayNameSchema,
+  EmailSchema,
+  LoginRequestSchema,
+  NewPasswordSchema,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_DISTINCT_CHARACTERS,
+  PASSWORD_MIN_LENGTH,
+  RegisterRequestSchema,
+  RegisterResponseSchema,
+} from './auth';
+export type {
+  CurrentUser,
+  CurrentUserResponse,
+  LoginRequest,
+  RegisterRequest,
+  RegisterResponse,
+} from './auth';
+export {
   LatLngSchema,
   MAX_LATITUDE,
   MAX_LONGITUDE,

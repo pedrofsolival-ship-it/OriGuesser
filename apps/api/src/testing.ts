@@ -12,6 +12,8 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
     shutdownTimeoutMs: 8_000,
     requestTimeoutMs: 60_000,
     databaseStatementTimeoutMs: 15_000,
+    appOrigin: 'https://origuesser.test',
+    trustedProxies: [],
     databaseUrl: 'postgres://user:secret-password@127.0.0.1:5432/origuesser',
     ...overrides,
   };
