@@ -169,7 +169,8 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   const background = createBackgroundTasks(app.log);
   app.addHook('onClose', async () => {
     // As tarefas em curso ainda precisam da base de dados e do correio.
-    await background.drain();
+    // Metade do prazo de encerramento: sobra tempo para fechar o resto.
+    await background.drain(config.shutdownTimeoutMs / 2);
     mailer.close();
     await db.close();
   });

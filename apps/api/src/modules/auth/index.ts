@@ -17,7 +17,7 @@ import type { ZodTypeProvider } from '../../plugins/zod';
 import type { ApiModule } from '..';
 import { toCurrentUser } from './current-user';
 import { hashPassword, verifyPassword } from './password';
-import { clientKey, createLimiter, networkKey } from './rate-limits';
+import { clientKey, consumeAll, createLimiter, networkKey } from './rate-limits';
 import { createAccountMails, createMailLimiters, registerRecoveryRoutes } from './recovery';
 import { createSessionManager } from './sessions';
 
@@ -52,8 +52,6 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
     (request.body as LoginRequest).email.toLowerCase();
   const mails = createAccountMails({ orm: db.orm, mailer, background, config });
   const mailLimiters = createMailLimiters(app, emailKey);
-  registerRecoveryRoutes(app, { orm: db.orm, sessions, mails, mailLimiters });
-
   const registerLimiters = [
     ...mailLimiters,
     createLimiter(app, 'registerPerIp', clientKey),
@@ -61,17 +59,29 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
   ];
   const loginTotalPerIp = createLimiter(app, 'loginTotalPerIp', clientKey);
   const loginSuccessPerEmail = createLimiter(app, 'loginSuccessPerEmail', emailKey);
-  // A ordem importa: ver `AUTH_RATE_LIMITS`.
+  const loginPerNetworkAndEmail = createLimiter(
+    app,
+    'loginPerNetworkAndEmail',
+    (request) => `${networkKey(request)}|${emailKey(request)}`,
+  );
   const failedLoginLimiters = [
-    createLimiter(
-      app,
-      'loginPerNetworkAndEmail',
-      (request) => `${networkKey(request)}|${emailKey(request)}`,
-    ),
+    loginPerNetworkAndEmail,
     createLimiter(app, 'loginPerIp', clientKey),
     createLimiter(app, 'loginPerNetwork', networkKey),
     createLimiter(app, 'loginPerEmail', emailKey),
   ];
+
+  registerRecoveryRoutes(app, {
+    orm: db.orm,
+    sessions,
+    mails,
+    mailLimiters,
+    // Quem falhou até ser bloqueado e recuperou a conta tem de poder entrar logo.
+    async forgetFailedLogins(request, email) {
+      const asLogin = Object.assign(Object.create(request) as FastifyRequest, { body: { email } });
+      await loginPerNetworkAndEmail.clear(asLogin);
+    },
+  });
 
   app.post(
     '/auth/register',
@@ -89,7 +99,7 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
       },
     },
     async (request, reply) => {
-      for (const limiter of registerLimiters) await limiter.consume(request);
+      await consumeAll(registerLimiters, request);
       const { email, password, displayName } = request.body;
       // O hash calcula-se sempre, para o tempo de resposta não depender de a conta existir.
       const passwordHash = await hashPassword(password);
@@ -121,8 +131,7 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
     },
     async (request, reply) => {
       // Conta antes de verificar e devolve em caso de sucesso: tentativas simultâneas não escapam.
-      for (const limiter of failedLoginLimiters) await limiter.consume(request);
-      await loginTotalPerIp.consume(request);
+      await consumeAll([...failedLoginLimiters, loginTotalPerIp], request);
 
       const { email, password } = request.body;
       const [user] = await db.orm.select().from(users).where(eq(users.email, email));

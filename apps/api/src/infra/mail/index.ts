@@ -29,7 +29,7 @@ export class MailDeliveryError extends Error {
 }
 
 /** Prazo de cada fase da comunicação com o servidor SMTP, em milissegundos. */
-const SMTP_TIMEOUT_MS = 10_000;
+const SMTP_TIMEOUT_MS = 5_000;
 
 /** Cria o envio por SMTP. Em produção exige TLS (`smtps:` ou `STARTTLS`). */
 export function createSmtpMailer(

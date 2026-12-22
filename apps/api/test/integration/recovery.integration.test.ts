@@ -224,6 +224,7 @@ describe('e-mail verification and password recovery (AUT-02)', () => {
 
       expect((await login(email, NEW_PASSWORD)).statusCode).toBe(200);
       expect((await login(email, 'palavra do atacante')).statusCode).toBe(401);
+      expect((await readUser(email))?.displayName).toBeNull();
       // A confirmação antiga deixou de servir.
       expectError(
         await post(getApp(), 'verify-email', { token: verification, password: NEW_PASSWORD }),
@@ -286,6 +287,54 @@ describe('e-mail verification and password recovery (AUT-02)', () => {
       );
     });
 
+    it('survives a verification and a reset of the same account at the same time', async () => {
+      for (let index = 0; index < 12; index += 1) {
+        const email = `corrida-${String(index)}@example.test`;
+        await register(email);
+        const verification = tokenIn(
+          await mailer.waitFor('verify_email', email),
+          WEB_PATHS.verifyEmail,
+        );
+        const reset = await requestReset(email);
+
+        const [verified, changed] = await Promise.all([
+          post(getApp(), 'verify-email', { token: verification, password: PASSWORD }),
+          post(getApp(), 'password-reset/confirm', { token: reset, password: NEW_PASSWORD }),
+        ]);
+
+        expect(changed.statusCode).toBe(204);
+        expect([200, 401, 404]).toContain(verified.statusCode);
+        expect((await login(email, NEW_PASSWORD)).statusCode).toBe(200);
+      }
+    });
+
+    it('lets the owner in right after a reset, even when blocked by failed logins', async () => {
+      const user = await createAccount();
+      for (let index = 0; index <= AUTH_RATE_LIMITS.loginPerNetworkAndEmail.max; index += 1) {
+        await login(user.email, 'errada errada');
+      }
+      expect((await login(user.email)).statusCode).toBe(429);
+
+      const token = await requestReset(user.email);
+      await post(getApp(), 'password-reset/confirm', { token, password: NEW_PASSWORD });
+
+      expect((await login(user.email, NEW_PASSWORD)).statusCode).toBe(200);
+    });
+
+    it('rejects the e-mail as the new password', async () => {
+      const user = await createAccount({ email: 'nome.comprido@example.test' });
+      const token = await requestReset(user.email);
+
+      expectError(
+        await post(getApp(), 'password-reset/confirm', {
+          token,
+          password: user.email.toUpperCase(),
+        }),
+        400,
+        'validation_error',
+      );
+    });
+
     it('rejects a weak password without using the token', async () => {
       const user = await createAccount();
       const token = await requestReset(user.email);
@@ -330,6 +379,7 @@ describe('e-mail verification and password recovery (AUT-02)', () => {
     }
 
     expectError(await register(email), 429, 'rate_limited');
+    expectError(await register(email.replace('@', '+outra@')), 429, 'rate_limited');
     expectError(await post(getApp(), 'password-reset/request', { email }), 429, 'rate_limited');
     const elsewhere = await post(getApp(), 'password-reset/request', { email }, '203.0.113.7');
     expect(elsewhere.statusCode).toBe(202);

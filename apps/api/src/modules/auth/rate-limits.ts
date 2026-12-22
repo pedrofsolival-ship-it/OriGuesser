@@ -19,8 +19,7 @@ const MINUTE_MS = 60_000;
  * partilham um endereço.
  *
  * Só contam as tentativas de login falhadas:
- * - `loginPerNetworkAndEmail`: trava quem insiste numa conta. É o primeiro a ser verificado, para que as
- *   tentativas já recusadas não gastem o limite do endereço, que é de todos os que o partilham.
+ * - `loginPerNetworkAndEmail`: trava quem insiste numa conta.
  * - `loginPerIp` e `loginPerNetwork`: travam quem experimenta muitas contas.
  * - `loginPerEmail`: trava um ataque distribuído a uma conta. Uma só rede não o consegue esgotar (40 por
  *   hora), mas muitas redes sim, e nesse caso o dono também fica impedido de entrar com palavra-passe
@@ -29,7 +28,9 @@ const MINUTE_MS = 60_000;
  * Contam todas as tentativas, ou só os sucessos:
  * - `loginTotalPerIp`: limita o trabalho do argon2id que um endereço pode pedir.
  * - `loginSuccessPerEmail`: limita as sessões criadas. Só quem sabe a palavra-passe o consegue gastar.
- * - `mailPer*`: evita que se encha de mensagens a caixa de correio de alguém.
+ * - `mailPer*`: evita que se encha de mensagens a caixa de correio de alguém. Quem esgote de propósito o limite de
+ *   outra pessoa impede-a de pedir mais e-mails até uma hora, mas os já enviados chegaram-lhe e as ligações
+ *   funcionam: é um risco aceite, preferível a não limitar as mensagens.
  * - `tokenPer*`: pedidos de confirmação e de recuperação.
  */
 export const AUTH_RATE_LIMITS = {
@@ -57,6 +58,10 @@ const MAX_TRACKED_KEYS = 100_000;
 export interface Limiter {
   /** Conta o pedido; lança `rate_limited` (429, com `Retry-After`) se exceder o limite. */
   consume(request: FastifyRequest): Promise<void>;
+  /** Lança como `consume` se o limite já estiver esgotado, mas não conta o pedido. */
+  check(request: FastifyRequest): Promise<void>;
+  /** Apaga a contagem. */
+  clear(request: FastifyRequest): Promise<void>;
   /** Devolve a contagem de um pedido que afinal não conta (por exemplo, um login com sucesso). */
   refund(request: FastifyRequest): Promise<void>;
 }
@@ -83,18 +88,42 @@ export function createLimiter(
     keyGenerator: (request) => `${name}:${key(request)}`,
     cache: MAX_TRACKED_KEYS,
   };
-  const check = app.createRateLimit(options);
+  const limit = app.createRateLimit(options);
+  const assertAllowed = (result: Awaited<ReturnType<typeof limit>>): void => {
+    if (!result.isAllowed && result.isExceeded) {
+      throw new ApiHttpError('rate_limited', 'Too many attempts. Try again later.', undefined, {
+        'Retry-After': String(Math.max(1, result.ttlInSeconds)),
+      });
+    }
+  };
   return {
     async consume(request) {
-      const result = await check(request);
-      if (!result.isAllowed && result.isExceeded) {
-        throw new ApiHttpError('rate_limited', 'Too many attempts. Try again later.', undefined, {
-          'Retry-After': String(Math.max(1, result.ttlInSeconds)),
-        });
-      }
+      assertAllowed(await limit(request));
+    },
+    async check(request) {
+      assertAllowed(await limit(request, { increment: false }));
     },
     async refund(request) {
-      await check(request, { refund: true });
+      await limit(request, { refund: true });
+    },
+    async clear(request) {
+      // Cada `consume` soma um, mesmo acima do limite; `refund` nunca desce abaixo de zero.
+      for (;;) {
+        const result = await limit(request, { refund: true });
+        if (result.isAllowed || result.remaining === result.max) return;
+      }
     },
   };
+}
+
+/**
+ * Conta um pedido em vários limites. Se algum já estiver esgotado, recusa sem contar em nenhum: um pedido
+ * recusado não gasta os limites que são de outras pessoas, nem cria chaves que expulsem as existentes.
+ */
+export async function consumeAll(
+  limiters: readonly Limiter[],
+  request: FastifyRequest,
+): Promise<void> {
+  for (const limiter of limiters) await limiter.check(request);
+  for (const limiter of limiters) await limiter.consume(request);
 }

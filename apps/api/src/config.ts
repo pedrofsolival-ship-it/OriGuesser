@@ -67,7 +67,8 @@ function isSmtpUrl(value: string): boolean {
   try {
     const { protocol, hostname, username, password } = new URL(value);
     // Lança se as credenciais estiverem mal codificadas.
-    decodeURIComponent(username + password);
+    decodeURIComponent(username);
+    decodeURIComponent(password);
     return (protocol === 'smtp:' || protocol === 'smtps:') && hostname !== '';
   } catch {
     return false;

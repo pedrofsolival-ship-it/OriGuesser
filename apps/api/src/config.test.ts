@@ -167,6 +167,7 @@ describe('loadConfig', () => {
     ['SMTP_URL', 'http://smtp.test'],
     ['SMTP_URL', 'smtp.test:25'],
     ['SMTP_URL', 'smtp://user:100%@smtp.test'],
+    ['SMTP_URL', 'smtp://user%4:1secret@smtp.test'],
     ['MAIL_FROM', 'OriGuesser'],
     ['MAIL_FROM', 'a@origuesser.test, b@origuesser.test'],
     ['MAIL_FROM', 'OriGuesser <a@origuesser.test>\nBcc: x@evil.test'],

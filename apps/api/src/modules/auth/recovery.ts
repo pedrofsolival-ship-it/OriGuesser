@@ -7,6 +7,7 @@ import {
   PasswordResetResponseSchema,
   VerifyEmailRequestSchema,
   type PasswordResetResponse,
+  type ValidationErrorDetails,
 } from '@origuesser/shared';
 import { and, eq, isNull, sql, TransactionRollbackError } from 'drizzle-orm';
 import { z } from 'zod';
@@ -19,7 +20,7 @@ import type { Mailer } from '../../infra/mail';
 import type { App } from '../../app';
 import { toCurrentUser } from './current-user';
 import { hashPassword, verifyPassword } from './password';
-import { clientKey, createLimiter, networkKey, type Limiter } from './rate-limits';
+import { clientKey, consumeAll, createLimiter, networkKey, type Limiter } from './rate-limits';
 import type { SessionManager } from './sessions';
 import { consumeToken, findTokenUser, issueToken } from './tokens';
 
@@ -115,13 +116,15 @@ export function createMailLimiters(
   app: App,
   emailKey: (request: FastifyRequest) => string,
 ): readonly Limiter[] {
+  // Os subendereços (`nome+etiqueta@`) vão parar à mesma caixa de correio.
+  const mailbox = (request: FastifyRequest) => emailKey(request).replace(/\+[^@]*(?=@)/, '');
   return [
     createLimiter(
       app,
       'mailPerNetworkAndEmail',
-      (request) => `${networkKey(request)}|${emailKey(request)}`,
+      (request) => `${networkKey(request)}|${mailbox(request)}`,
     ),
-    createLimiter(app, 'mailPerEmail', emailKey),
+    createLimiter(app, 'mailPerEmail', mailbox),
   ];
 }
 
@@ -143,9 +146,11 @@ export function registerRecoveryRoutes(
     readonly sessions: SessionManager;
     readonly mails: AccountMails;
     readonly mailLimiters: readonly Limiter[];
+    /** Apaga as tentativas de login falhadas desta rede nesta conta. */
+    readonly forgetFailedLogins: (request: FastifyRequest, email: string) => Promise<void>;
   },
 ): void {
-  const { orm, sessions, mails, mailLimiters } = options;
+  const { orm, sessions, mails, mailLimiters, forgetFailedLogins } = options;
   const tokenLimiters = [
     createLimiter(app, 'tokenPerIp', clientKey),
     createLimiter(app, 'tokenPerNetwork', networkKey),
@@ -169,7 +174,7 @@ export function registerRecoveryRoutes(
       },
     },
     async (request, reply) => {
-      for (const limiter of tokenLimiters) await limiter.consume(request);
+      await consumeAll(tokenLimiters, request);
       const { token, password } = request.body;
       const user = await findTokenUser(orm, 'email_verification', token);
       if (user === undefined) throw invalidToken();
@@ -178,6 +183,8 @@ export function registerRecoveryRoutes(
         throw new ApiHttpError('unauthorized', 'Wrong password.');
       }
       const verified = await orm.transaction(async (tx) => {
+        // Bloqueia a conta antes do token, pela mesma ordem da recuperação: ao contrário, haveria deadlocks.
+        await tx.select({ id: users.id }).from(users).where(eq(users.id, user.id)).for('update');
         if (!(await consumeToken(tx, 'email_verification', token))) return false;
         await tx
           .update(users)
@@ -206,7 +213,7 @@ export function registerRecoveryRoutes(
       },
     },
     async (request, reply) => {
-      for (const limiter of [...mailLimiters, ...tokenLimiters]) await limiter.consume(request);
+      await consumeAll([...tokenLimiters, ...mailLimiters], request);
       mails.passwordReset(request.body.email);
       void reply.status(202);
       return { status: 'email_requested' } satisfies PasswordResetResponse;
@@ -230,19 +237,31 @@ export function registerRecoveryRoutes(
       },
     },
     async (request, reply) => {
-      for (const limiter of tokenLimiters) await limiter.consume(request);
+      await consumeAll(tokenLimiters, request);
       const { token, password } = request.body;
       const user = await findTokenUser(orm, 'password_reset', token);
       if (user?.email == null) throw invalidToken();
-      const passwordHash = await hashPassword(password);
       const { email } = user;
+      if (password.toLowerCase() === email.toLowerCase()) {
+        throw new ApiHttpError('validation_error', 'Invalid password.', {
+          issues: [
+            { path: ['password'], code: 'custom', message: 'Must be different from the e-mail.' },
+          ],
+        } satisfies ValidationErrorDetails);
+      }
+      const passwordHash = await hashPassword(password);
 
       const changed = await orm
         .transaction(async (tx) => {
           // Bloqueia primeiro a conta, pela mesma ordem do início de sessão.
           const updated = await tx
             .update(users)
-            .set({ passwordHash, emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())` })
+            .set({
+              passwordHash,
+              emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
+              // Numa conta por confirmar, o nome pode ter sido escolhido por outra pessoa.
+              displayName: sql`case when ${users.emailVerifiedAt} is null then null else ${users.displayName} end`,
+            })
             .where(and(eq(users.id, user.id), eq(users.email, email), isNull(users.deletedAt)))
             .returning({ id: users.id });
           if (updated.length === 0 || !(await consumeToken(tx, 'password_reset', token))) {
@@ -262,6 +281,7 @@ export function registerRecoveryRoutes(
       if (!changed) throw invalidToken();
 
       await sessions.end(request, reply);
+      await forgetFailedLogins(request, email);
       mails.passwordChanged(email);
       return reply.status(204).send(null);
     },
