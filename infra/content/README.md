@@ -11,8 +11,8 @@ Criar uma pasta em `conteudo/`, na raiz do repositório (o Git ignora-a, para n�
 | Ficheiro | Conteúdo |
 |---|---|
 | `conteudo.json` | Descrição do mapa, das fotografias e do desafio |
-| Imagem do mapa | PNG ou JPEG, até 100 milhões de píxeis |
-| *World file* (se existir) | `.pgw` ou `.jgw`, exportado com a imagem |
+| Mapa | Imagem PNG, JPEG ou TIFF, GeoTIFF ou KMZ, até 100 milhões de píxeis |
+| *World file* (se existir) | `.pgw`, `.jgw` ou `.tfw`, exportado com a imagem |
 | Fotografias | JPEG ou PNG. O formato HEIC (iPhone) não é aceite: converter primeiro para JPEG |
 
 Exemplo de `conteudo.json`:
@@ -47,7 +47,18 @@ Exemplo de `conteudo.json`:
 
 ## Georreferenciação
 
-Com *world file*, indicar o código EPSG com que o mapa foi exportado:
+O campo `georeference` depende do formato do mapa:
+
+| Formato | `georeference` |
+|---|---|
+| KMZ | `{ "type": "kmz" }` |
+| GeoTIFF | `{ "type": "geotiff" }`; juntar `"epsg"` só se o ficheiro não indicar o seu sistema |
+| Imagem com *world file* | `{ "type": "world_file", "file": "mapa.pgw", "epsg": 5016 }` |
+| Imagem simples | `{ "type": "control_points", "points": [...] }` (ver abaixo) |
+
+O KMZ é o mais simples: traz a imagem e a posição num só ficheiro. Se vier dividido em mosaicos, como os do OpenOrienteering Mapper, são juntos numa só imagem. O GeoTIFF tem melhor qualidade de imagem.
+
+Com GeoTIFF e *world file*, aceitam-se estes sistemas de coordenadas:
 
 | Código | Sistema |
 |---|---|
@@ -57,11 +68,11 @@ Com *world file*, indicar o código EPSG com que o mapa foi exportado:
 | 5016 | PTRA08 / UTM 28N (Madeira) |
 | 32628 e 32629 | WGS 84 / UTM 28N e 29N |
 | 3857 | WGS 84 / Pseudo-Mercator |
-| 4326 | WGS 84, em graus |
+| 4326 e 4258 | WGS 84 e ETRS89, em graus |
 
 Os sistemas portugueses antigos (como o Datum Lisboa, o Datum 73 ou o Porto Santo) não são aceites, porque exigem uma mudança de datum.
 
-Sem *world file*, indicar pelo menos três pontos, bem afastados entre si, visíveis no mapa e com coordenadas conhecidas. O píxel conta-se a partir do canto superior esquerdo da imagem:
+Numa imagem simples, indicar pelo menos três pontos, bem afastados entre si, visíveis no mapa e com coordenadas conhecidas. O píxel conta-se a partir do canto superior esquerdo da imagem:
 
 ```json
 {

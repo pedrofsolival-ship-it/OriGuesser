@@ -120,3 +120,4 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. A UI-11 aplica est
 | 2026-12-22 | P43: ainda não há um mapa de orientação real; avança-se com a parte do servidor (MAP-01, BD-02 a BD-05 e JOG-02 a JOG-05, no que não depende de contas) sobre o mapa fictício | Utilizador |
 | 2026-12-22 | P44: autorizada a integração do PR #21 | Utilizador |
 | 2026-12-22 | P45: avançar com os mapas e fotografias, na parte que não depende de contas (MAP-02, MAP-03, MAP-06 e FOT-01 a FOT-04) | Utilizador |
+| 2026-12-22 | P46: autorizada a integração do PR #22 e o avanço para a segunda entrega (KMZ e GeoTIFF, MAP-06) | Utilizador |

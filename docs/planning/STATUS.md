@@ -49,7 +49,7 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
 | BD-01 | Esquema do núcleo | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
 | BD-02 | Esquema de mapas | Opus (high) | concluída | | PR #21 |
-| BD-03 | Esquema de fotografias e moderação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | tabelas de fotografias (PR #21) e de regiões de desfocagem; falta o histórico de moderação |
+| BD-03 | Esquema de fotografias e moderação | Opus (high) | em curso | | tabelas de fotografias (PR #21) e de regiões de desfocagem (PR #22); falta o histórico de moderação |
 | BD-04 | Esquema de jogo | Opus (high) | concluída | | PR #21 |
 | BD-05 | Dados de demonstração e fábricas | Haiku (medium) | em curso | | PR #21; faltam as contas e os clubes de demonstração |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
@@ -61,15 +61,15 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | AUT-06 | Gestão de conta e direitos RGPD | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
 | AUT-07 | Convites e adesão a clubes | Opus (high) | por iniciar | |  |
 | MAP-01 | Módulo de georreferenciação | Opus (high) | concluída | | PR #21 |
-| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): carregamento por comando (`infra/content/README.md`); as rotas dependem dos papéis (AUT-05) |
-| MAP-03 | Derivados da imagem do mapa | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45); ver ADR-0003 |
+| MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | em curso | | carregamento por comando no PR #22 (`infra/content/README.md`); as rotas dependem dos papéis (AUT-05) |
+| MAP-03 | Derivados da imagem do mapa | Opus (medium) | concluída | | PR #22; ver ADR-0003 |
 | MAP-04 | Componente de vista do mapa de orientação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41) com um mapa fictício; faltam a ligação ao `GeoTransform` (MAP-01), os derivados da imagem (MAP-03) e o teste Playwright |
 | MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | por iniciar | |  |
-| MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): *world file* feito; faltam KMZ e GeoTIFF |
-| FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): armazenamento e verificação do tipo; faltam a rota (AUT-05) e o HEIC |
-| FOT-02 | Extração de metadados EXIF | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45) |
-| FOT-03 | Derivados sem EXIF | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P45); um só tamanho, em WebP (ADR-0003) |
-| FOT-04 | Desfocagem de regiões (API) | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P45): retângulos aplicados no servidor; as rotas dependem dos papéis (AUT-05) |
+| MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | *world file* no PR #22; KMZ e GeoTIFF verificados com o GDAL e com o formato do OpenOrienteering Mapper. **Falta ensaiar com exportações reais do OCAD e do Mapper** |
+| FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | em curso | | armazenamento e verificação do tipo no PR #22; faltam a rota (AUT-05) e o HEIC |
+| FOT-02 | Extração de metadados EXIF | Opus (medium) | concluída | | PR #22 |
+| FOT-03 | Derivados sem EXIF | Opus (high) | concluída | | PR #22; um só tamanho, em WebP (ADR-0003) |
+| FOT-04 | Desfocagem de regiões (API) | Opus (high) | em curso | | retângulos aplicados no servidor no PR #22; as rotas dependem dos papéis (AUT-05) |
 | FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | por iniciar | |  |
 | FOT-06 | Posicionamento manual da fotografia | Opus (medium) | por iniciar | |  |
 | FOT-07 | Submissão de fotografias por jogadores | Opus (medium) | por iniciar | |  |

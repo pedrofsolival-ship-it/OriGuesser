@@ -1,8 +1,9 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { count, eq } from 'drizzle-orm';
+import { strToU8, zipSync } from 'fflate';
 import sharp from 'sharp';
 import { importContent } from '../../scripts/content-import';
 import {
@@ -104,6 +105,35 @@ describe('loading a real map with its photos (MAP-02, MAP-03, FOT-02 to FOT-04)'
     const file = Buffer.from(await new Response(image.body).arrayBuffer());
     expect(image.contentType).toBe('image/webp');
     expect((await sharp(file).metadata()).exif).toBeUndefined();
+  });
+
+  it('loads a KMZ and a GeoTIFF', async () => {
+    const box = '<north>32.66</north><south>32.64</south><east>-16.91</east><west>-16.93</west>';
+    const kml = `<kml><GroundOverlay><Icon><href>m.png</href></Icon><LatLonBox>${box}</LatLonBox></GroundOverlay></kml>`;
+    const png = await readFile(path.join(folder, 'mapa.png'));
+    const kmz = zipSync({ 'doc.kml': strToU8(kml), 'm.png': new Uint8Array(png) });
+    await writeFile(path.join(folder, 'mapa.kmz'), kmz);
+    const georeference = { type: 'kmz' };
+    await save({ ...content, map: { ...content.map, image: 'mapa.kmz', georeference } });
+    expect((await importContent(orm(), storage, folder)).photos).toHaveLength(2);
+
+    const fixture = '../../src/modules/maps/importers/fixtures/madeira.tif';
+    await copyFile(new URL(fixture, import.meta.url), path.join(folder, 'mapa.tif'));
+    const map = {
+      ...content.map,
+      name: 'Outro',
+      image: 'mapa.tif',
+      georeference: { type: 'geotiff' },
+    };
+    const position = { lat: 32.64952, lng: -16.924 };
+    await save({ ...content, map, photos: [{ file: 'sem-gps.jpg', position, blur: [] }] });
+    const report = await importContent(orm(), storage, folder);
+    const [row] = await orm()
+      .select()
+      .from(orienteeringMaps)
+      .where(eq(orienteeringMaps.id, report.mapId));
+    expect(row).toMatchObject({ widthPx: 40, heightPx: 30 });
+    expect(row?.originalKey).toMatch(/\.tif$/);
   });
 
   it('checks everything without writing anything', async () => {

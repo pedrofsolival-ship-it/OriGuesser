@@ -14,6 +14,12 @@ describe('detectImageType', () => {
     expect(detectImageType(await pixel.clone().png().toBuffer()).extension).toBe('png');
   });
 
+  it('accepts TIFF only when asked', async () => {
+    const tiff = await pixel.clone().tiff().toBuffer();
+    expect(() => detectImageType(tiff)).toThrow(/Only JPEG and PNG/);
+    expect(detectImageType(tiff, { tiff: true }).contentType).toBe('image/tiff');
+  });
+
   it.each([
     ['unsupported_type', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
     ['unsupported_type', '%PDF-1.7'],
