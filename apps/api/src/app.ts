@@ -12,8 +12,8 @@ import type { AppConfig } from './config';
 import { createDatabase, type Database } from './db';
 import { ApiHttpError } from './errors';
 import { createBackgroundTasks } from './infra/background';
-import { createSmtpMailer, type Mailer } from './infra/mail';
-import { createS3Storage, type ObjectStorage } from './infra/storage';
+import { createDisabledMailer, createSmtpMailer, type Mailer } from './infra/mail';
+import { createStorage, type ObjectStorage } from './infra/storage';
 import { apiModules, type ApiModule } from './modules';
 import { registerCsrfProtection } from './plugins/csrf';
 import {
@@ -168,8 +168,13 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
         app.log.error({ err: error }, 'database pool error');
       },
     });
-  const mailer = options.mailer ?? createSmtpMailer(config);
-  const storage = options.storage ?? createS3Storage(config.storage);
+  const { nodeEnv, smtpUrl, mailFrom } = config;
+  const mailer =
+    options.mailer ??
+    (smtpUrl === undefined || mailFrom === undefined
+      ? createDisabledMailer()
+      : createSmtpMailer({ nodeEnv, smtpUrl, mailFrom }));
+  const storage = options.storage ?? createStorage(config.storage);
   const background = createBackgroundTasks(app.log);
   app.addHook('onClose', async () => {
     // As tarefas em curso ainda precisam da base de dados e do correio.

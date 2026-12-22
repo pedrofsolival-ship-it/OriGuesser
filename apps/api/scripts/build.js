@@ -1,4 +1,4 @@
-// Empacota a API com esbuild para apps/api/dist/server.js.
+// Empacota a API com esbuild para apps/api/dist.
 //
 // - Formato ESM: o projeto é ESM ("type": "module"), tal como o @origuesser/shared; o Node 22 e o
 //   Node 26 executam ESM sem opções e o código usa importação dinâmica (plugins só de desenvolvimento).
@@ -17,8 +17,15 @@ const externalPackages = Object.keys({
 }).filter((name) => name !== '@origuesser/shared');
 
 await build({
-  entryPoints: ['src/server.ts'],
-  outfile: 'dist/server.js',
+  // O servidor e os comandos de administração que se executam no contentor de produção.
+  entryPoints: [
+    'src/server.ts',
+    'scripts/migrate.ts',
+    'scripts/db-seed.ts',
+    'scripts/import-content.ts',
+  ],
+  outdir: 'dist',
+  entryNames: '[name]',
   bundle: true,
   platform: 'node',
   format: 'esm',

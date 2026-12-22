@@ -20,6 +20,7 @@ describe('demo data (BD-05)', () => {
     const { orm } = getDatabase().database;
     const bucket = getBucket();
     const storage = {
+      type: 's3' as const,
       endpoint: bucket.endpoint,
       region: bucket.region,
       bucket: bucket.name,

@@ -18,7 +18,9 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
     smtpUrl: 'smtp://127.0.0.1:1',
     mailFrom: 'OriGuesser <nao-responder@origuesser.test>',
     databaseUrl: 'postgres://user:secret-password@127.0.0.1:5432/origuesser',
+    accountsEnabled: true,
     storage: {
+      type: 's3',
       endpoint: 'http://127.0.0.1:1',
       region: 'us-east-1',
       bucket: 'test',

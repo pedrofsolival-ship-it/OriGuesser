@@ -64,14 +64,14 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | em curso | | carregamento por comando no PR #22 (`infra/content/README.md`); as rotas dependem dos papéis (AUT-05) |
 | MAP-03 | Derivados da imagem do mapa | Opus (medium) | concluída | | PR #22; ver ADR-0003 |
 | MAP-04 | Componente de vista do mapa de orientação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41) com um mapa fictício; faltam a ligação ao `GeoTransform` (MAP-01), os derivados da imagem (MAP-03) e o teste Playwright |
-| MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P48) como ferramenta local (`pnpm content:prepare`); na área de administração depende dos papéis (AUT-05); falta o teste Playwright |
+| MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | em curso | | PR #24, como ferramenta local (`pnpm content:prepare`); na área de administração depende dos papéis (AUT-05); falta o teste Playwright |
 | MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | em revisão | | PR #23; KMZ e GeoTIFF verificados com o GDAL e com o formato do OpenOrienteering Mapper. **Falta ensaiar com exportações reais do OCAD e do Mapper** |
 | FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | em curso | | armazenamento e verificação do tipo no PR #22; faltam a rota (AUT-05) e o HEIC |
 | FOT-02 | Extração de metadados EXIF | Opus (medium) | concluída | | PR #22 |
 | FOT-03 | Derivados sem EXIF | Opus (high) | concluída | | PR #22; um só tamanho, em WebP (ADR-0003) |
 | FOT-04 | Desfocagem de regiões (API) | Opus (high) | em curso | | retângulos aplicados no servidor no PR #22; as rotas dependem dos papéis (AUT-05) |
-| FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P48) na ferramenta local; falta o teste Playwright e a utilização no carregamento e na moderação |
-| FOT-06 | Posicionamento manual da fotografia | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P48) na ferramenta local; falta o registo de quem alterou a posição |
+| FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | em curso | | PR #24, na ferramenta local; falta o teste Playwright e a utilização no carregamento e na moderação |
+| FOT-06 | Posicionamento manual da fotografia | Opus (medium) | em curso | | PR #24, na ferramenta local; falta o registo de quem alterou a posição |
 | FOT-07 | Submissão de fotografias por jogadores | Opus (medium) | por iniciar | |  |
 | JOG-01 | Estratégias de pontuação | Opus (high) | concluída | | PR #20 |
 | JOG-02 | Gestão de desafios (API) | Opus (medium) | em curso | | lista de desafios públicos no PR #21; a gestão depende dos papéis (AUT-05) |
@@ -108,14 +108,14 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | TST-03 | Matriz de autorização | Opus (high) | por iniciar | |  |
 | TST-04 | Regressão visual | Haiku (medium) | por iniciar | |  |
 | TST-05 | Testes de carga leves | Haiku (medium) | por iniciar | |  |
-| SEG-01 | Cabeçalhos, CSP, CORS e CSRF | Opus (high) | por iniciar | |  |
+| SEG-01 | Cabeçalhos, CSP, CORS e CSRF | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P50): cabeçalhos e CSP no Caddy (ADR-0004); falta o teste E2E automático com a CSP ativa |
 | SEG-02 | Limites de pedidos e uploads seguros | Opus (high) | por iniciar | |  |
 | SEG-03 | Auditoria de segurança | Opus (high) | por iniciar | |  |
 | SEG-04 | Proteção de dados (RGPD) | Opus (high) | por iniciar | |  |
 | SEG-05 | Otimização de desempenho | Opus (high) | por iniciar | |  |
-| DEP-01 | Imagens Docker de produção | Opus (medium) | por iniciar | |  |
-| DEP-02 | Pipeline de deploy | Opus (high) | por iniciar | |  |
-| DEP-03 | Backups e restauro | Opus (medium) | por iniciar | |  |
+| DEP-01 | Imagens Docker de produção | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P50): imagens e ensaio na CI; falta a instalação como aplicação (PWA) |
+| DEP-02 | Pipeline de deploy | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P50): instalação, atualização e reposição de versão por comando (`docs/ops/DEPLOY.md`); **falta o servidor e o domínio, a escolher pelo utilizador** |
+| DEP-03 | Backups e restauro | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P50): cópias cifradas e reposição ensaiada (`docs/ops/BACKUP.md`) |
 | DEP-04 | Observabilidade | Haiku (medium) | por iniciar | |  |
 | DEP-05 | Manuais de utilizador e de administração | Opus (medium) | por iniciar | |  |
 | DEP-06 | Documentação técnica | Haiku (medium) | por iniciar | |  |

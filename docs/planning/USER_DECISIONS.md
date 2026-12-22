@@ -123,3 +123,5 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. A UI-11 aplica est
 | 2026-12-22 | P46: autorizada a integração do PR #22 e o avanço para a segunda entrega (KMZ e GeoTIFF, MAP-06) | Utilizador |
 | 2026-12-22 | P47: PR #23 integrado diretamente no GitHub | Utilizador |
 | 2026-12-22 | P48: avançar para a terceira entrega (ecrãs para alinhar o mapa, desfocar e posicionar fotografias), como ferramenta local que prepara a pasta a carregar | Utilizador |
+| 2026-12-22 | P49: autorizada a integração do PR #24 | Utilizador |
+| 2026-12-22 | P50: preparar a publicação de teste (imagens de produção, HTTPS, segurança, cópias de segurança e instruções); o servidor e o domínio escolhem-se no fim | Utilizador |
