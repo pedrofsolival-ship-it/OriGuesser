@@ -1,5 +1,5 @@
 {
-  "id": "42bb4440-f3f4-4812-919f-93e0400c5a07",
+  "id": "385d48b0-7fef-403f-879c-90513474b010",
   "prevId": "674085a7-24c2-44d5-b342-4f3c94a93f98",
   "version": "7",
   "dialect": "postgresql",
@@ -140,6 +140,10 @@
       },
       "policies": {},
       "checkConstraints": {
+        "auth_tokens_email_format": {
+          "name": "auth_tokens_email_format",
+          "value": "\"auth_tokens\".\"email\" ~ '^[^[:space:]]+@[^[:space:]]+$'"
+        },
         "auth_tokens_token_hash_sha256": {
           "name": "auth_tokens_token_hash_sha256",
           "value": "\"auth_tokens\".\"token_hash\" ~ '^[0-9a-f]{64}$'"
@@ -503,6 +507,13 @@
           "notNull": true,
           "default": "now()"
         },
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamp with time zone",
@@ -524,6 +535,10 @@
       },
       "policies": {},
       "checkConstraints": {
+        "users_email_format": {
+          "name": "users_email_format",
+          "value": "\"users\".\"email\" ~ '^[^[:space:]]+@[^[:space:]]+$'"
+        },
         "users_active_or_anonymized": {
           "name": "users_active_or_anonymized",
           "value": "(\"users\".\"deleted_at\" is null and \"users\".\"email\" is not null)\n        or (\"users\".\"deleted_at\" is not null and num_nonnulls(\"users\".\"email\", \"users\".\"email_verified_at\", \"users\".\"password_hash\", \"users\".\"display_name\") = 0)"

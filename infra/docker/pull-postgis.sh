@@ -24,7 +24,7 @@ for ((round = 1; round <= rounds; round++)); do
   for repository in "${REPOSITORIES[@]}"; do
     echo "A obter $repository@$DIGEST (volta $round de $rounds)"
     # A imagem só existe para linux/amd64 (ver README.md).
-    if docker pull --quiet --platform linux/amd64 "$repository@$DIGEST"; then
+    if timeout 180 docker pull --quiet --platform linux/amd64 "$repository@$DIGEST"; then
       for name in "${REPOSITORIES[@]}"; do
         docker tag "$repository@$DIGEST" "$name:$TAG"
       done

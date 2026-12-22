@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Uso: pnpm db:rollback <migração>, por exemplo `pnpm db:rollback 0001_core`. Ver infra/db/README.md.
+// Uso: pnpm --filter @origuesser/api db:rollback <migração>, por exemplo `pnpm --filter @origuesser/api db:rollback 0001_core`. Ver infra/db/README.md.
 import { fileURLToPath } from 'node:url';
 import { rollbackMigration } from './rollback-migration';
 
@@ -10,7 +10,9 @@ if (connectionString === undefined || connectionString === '') {
   throw new Error('DATABASE_URL is required (see .env.example).');
 }
 if (tag === undefined) {
-  throw new Error('Usage: pnpm db:rollback <migration>, naming the last applied migration.');
+  throw new Error(
+    'Usage: pnpm --filter @origuesser/api db:rollback <migration>, naming the last applied migration.',
+  );
 }
 
 await rollbackMigration({

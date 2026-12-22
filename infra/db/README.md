@@ -14,6 +14,8 @@ Executam-se na raiz do repositório e leem `DATABASE_URL` do ambiente ou do fich
 | `pnpm --filter @origuesser/api db:migrate` | Aplica as migrações em falta |
 | `pnpm --filter @origuesser/api db:rollback <migração>` | Reverte a última migração aplicada, que tem de ser indicada pelo nome (por exemplo, `0001_core`) |
 
+**ALERTA:** nunca executar `db:migrate` e `db:rollback` ao mesmo tempo. O Drizzle não bloqueia a base de dados enquanto aplica migrações, e o registo pode deixar de corresponder ao esquema.
+
 **ALERTA:** reverter uma migração apaga as tabelas que ela criou e todos os seus dados. Em produção, fazer primeiro uma cópia de segurança.
 
 ## Migrações existentes
@@ -29,4 +31,5 @@ A extensão PostGIS não é criada por estas migrações: a imagem `postgis/post
 
 1. Nunca alterar uma migração já integrada no `main`: criar outra.
 2. Rever sempre o SQL gerado antes de o gravar.
-3. Escrever `migrations/down/<migração>.sql` na mesma tarefa. O teste `rollback.integration.test.ts` aplica todas as migrações, reverte-as uma a uma e confirma que o esquema volta ao estado inicial.
+3. Gravar a migração junto com a alteração ao esquema. A CI falha se o esquema tiver alterações sem migração.
+4. Escrever `migrations/down/<migração>.sql` na mesma tarefa. O teste `rollback.integration.test.ts` aplica todas as migrações, reverte-as uma a uma e confirma que o esquema volta ao estado inicial.

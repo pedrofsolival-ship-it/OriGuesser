@@ -43,6 +43,10 @@ const updatedAt = () =>
 /** SHA-256 em hexadecimal: um token em claro (base64url) nunca cumpre esta forma. */
 const isSha256Hex = (column: AnyPgColumn): SQL => sql`${column} ~ '^[0-9a-f]{64}$'`;
 
+/** Um endereço sem espaços e com `@`: impede que ` ana@x.pt` e `ana@x.pt` sejam contas diferentes. */
+const isTrimmedEmail = (column: AnyPgColumn): SQL =>
+  sql`${column} ~ '^[^[:space:]]+@[^[:space:]]+$'`;
+
 /**
  * Papéis possíveis num clube (MASTER_PLAN, ponto 4.7). `player` é o membro sem funções de gestão.
  * `guest` e `platform_admin` não existem ao nível do clube.
@@ -81,10 +85,16 @@ export const users = pgTable(
     displayName: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
+    /**
+     * Última utilização com sessão iniciada, com a precisão de um dia (ver `modules/auth/sessions.ts`).
+     * Serve para avisar e apagar contas inativas (P16, SEG-04).
+     */
+    lastActiveAt: instant().notNull().defaultNow(),
     /** Momento da anonimização da conta. */
     deletedAt: instant(),
   },
   (table) => [
+    check('users_email_format', isTrimmedEmail(table.email)),
     check(
       'users_active_or_anonymized',
       sql`(${table.deletedAt} is null and ${table.email} is not null)
@@ -135,6 +145,7 @@ export const authTokens = pgTable(
     index().on(table.userId),
     index().on(table.email, table.purpose),
     index().on(table.expiresAt),
+    check('auth_tokens_email_format', isTrimmedEmail(table.email)),
     check('auth_tokens_token_hash_sha256', isSha256Hex(table.tokenHash)),
     check('auth_tokens_expires_after_creation', sql`${table.expiresAt} > ${table.createdAt}`),
     check(

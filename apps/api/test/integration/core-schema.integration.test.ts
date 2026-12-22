@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
-import { authTokens, memberships, platformRoles, sessions, users } from '../../src/db/schema';
+import {
+  authTokens,
+  memberships,
+  organizations,
+  platformRoles,
+  sessions,
+  users,
+} from '../../src/db/schema';
 import {
   authTokenFactory,
   fakeTokenHash,
@@ -53,6 +60,22 @@ describe('core schema (BD-01)', () => {
       expect(found).toEqual([user]);
       expect(user.email).toBe('Rui@Example.test');
     });
+
+    it.each(['', ' ana@example.test', 'ana@example.test ', 'ana'])(
+      'rejects %j as an e-mail',
+      async (email) => {
+        await expectViolation(
+          userFactory.create(getDatabase(), { email }),
+          CHECK_VIOLATION,
+          'users_email_format',
+        );
+        await expectViolation(
+          authTokenFactory.create(getDatabase(), { email }),
+          CHECK_VIOLATION,
+          'auth_tokens_email_format',
+        );
+      },
+    );
 
     it('requires an e-mail while the account is active', async () => {
       await expectViolation(
@@ -248,6 +271,19 @@ describe('core schema (BD-01)', () => {
     }
     const clubs = await orm().execute(sql`select 1 from organizations where id = ${club.id}`);
     expect(clubs.rows).toHaveLength(1);
+  });
+
+  it('deleting an organization removes its memberships and keeps the accounts', async () => {
+    const user = await userFactory.create(getDatabase());
+    const club = await organizationFactory.create(getDatabase());
+    await orm()
+      .insert(memberships)
+      .values({ organizationId: club.id, userId: user.id, role: 'org_admin' });
+
+    await orm().delete(organizations).where(eq(organizations.id, club.id));
+
+    expect(await orm().$count(memberships, eq(memberships.userId, user.id))).toBe(0);
+    expect(await orm().$count(users, eq(users.id, user.id))).toBe(1);
   });
 
   it('indexes every foreign key and the columns used by the cleanup jobs', async () => {

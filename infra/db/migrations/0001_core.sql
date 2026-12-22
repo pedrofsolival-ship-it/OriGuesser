@@ -11,6 +11,7 @@ CREATE TABLE "auth_tokens" (
 	"expires_at" timestamp with time zone NOT NULL,
 	"consumed_at" timestamp with time zone,
 	CONSTRAINT "auth_tokens_token_hash_unique" UNIQUE("token_hash"),
+	CONSTRAINT "auth_tokens_email_format" CHECK ("auth_tokens"."email" ~ '^[^[:space:]]+@[^[:space:]]+$'),
 	CONSTRAINT "auth_tokens_token_hash_sha256" CHECK ("auth_tokens"."token_hash" ~ '^[0-9a-f]{64}$'),
 	CONSTRAINT "auth_tokens_expires_after_creation" CHECK ("auth_tokens"."expires_at" > "auth_tokens"."created_at"),
 	CONSTRAINT "auth_tokens_user_required" CHECK ("auth_tokens"."user_id" is not null or "auth_tokens"."purpose" = 'magic_link')
@@ -58,8 +59,10 @@ CREATE TABLE "users" (
 	"display_name" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_active_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"deleted_at" timestamp with time zone,
 	CONSTRAINT "users_email_unique" UNIQUE("email"),
+	CONSTRAINT "users_email_format" CHECK ("users"."email" ~ '^[^[:space:]]+@[^[:space:]]+$'),
 	CONSTRAINT "users_active_or_anonymized" CHECK (("users"."deleted_at" is null and "users"."email" is not null)
         or ("users"."deleted_at" is not null and num_nonnulls("users"."email", "users"."email_verified_at", "users"."password_hash", "users"."display_name") = 0))
 );
