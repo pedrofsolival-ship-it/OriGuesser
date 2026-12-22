@@ -112,3 +112,12 @@ export {
   isI18nKey,
 } from './i18n-keys';
 export type { ErrorI18nKey, I18nKey, I18nNamespace } from './i18n-keys';
+
+// Pontuação.
+export {
+  computeRoundScore,
+  DEFAULT_SCORING_CONFIG,
+  SCORING_STRATEGIES,
+  ScoringConfigSchema,
+} from './scoring';
+export type { RoundResultInput, RoundScore, ScoringConfig, ScoringStrategy } from './scoring';
