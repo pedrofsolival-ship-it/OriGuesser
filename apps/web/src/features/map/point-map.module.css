@@ -1,0 +1,22 @@
+/* Marca com contorno duplo, como as do jogo (DS-10): vê-se em qualquer cor do mapa. O local é o centro. */
+.point {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 var(--og-space-1);
+  background: var(--og-color-map-halo);
+  border: 2px solid var(--og-color-map-edge);
+  border-radius: var(--og-radius-full);
+  outline: 2px solid var(--og-color-map-halo);
+  color: var(--og-color-map-edge);
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-xs);
+  font-weight: var(--og-font-weight-bold);
+  line-height: 1;
+  opacity: 0.92;
+}
+
+.point[data-active] {
+  background: var(--og-color-map-guess);
+}

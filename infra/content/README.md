@@ -4,6 +4,22 @@
 
 Enquanto não há contas de administração, quem gere a instalação carrega um mapa, as fotografias e um desafio com um comando. O servidor lê a posição das fotografias, desfoca as zonas indicadas e remove todos os metadados.
 
+## Preparar com o navegador
+
+É a forma recomendada. Copiar o mapa e as fotografias para uma pasta em `conteudo/` e executar:
+
+```bash
+pnpm content:prepare conteudo/centro
+```
+
+Abrir o endereço indicado (`http://127.0.0.1:5174`). Os três passos permitem posicionar o mapa, desfocar e localizar as fotografias, e descrever o desafio. O botão «Guardar» escreve o `conteudo.json` na pasta, e pode guardar-se a meio para continuar depois. No fim, a página mostra os comandos para carregar.
+
+- A ferramenta só responde neste computador e só escreve o `conteudo.json`.
+- O mapa de ruas vem do OpenStreetMap, por isso precisa de ligação à Internet. O serviço recebe a zona consultada, mas nunca o mapa nem as fotografias.
+- Para alinhar uma imagem sem georreferenciação, marcar pelo menos quatro pontos: com três, o erro é sempre zero e não prova nada.
+
+As secções seguintes descrevem o ficheiro, para quem o preferir escrever à mão.
+
 ## Preparar a pasta
 
 Criar uma pasta em `conteudo/`, na raiz do repositório (o Git ignora-a, para não publicar mapas nem fotografias por engano), com estes ficheiros:

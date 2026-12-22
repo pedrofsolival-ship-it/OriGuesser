@@ -80,6 +80,24 @@ export type {
   ScoringConfigId,
   UserId,
 } from './ids';
+export {
+  ContentDraftSchema,
+  ContentFileSchema,
+  ContentFolderSchema,
+  ContentSchema,
+  MAP_STANDARDS,
+  MAX_RESIDUAL_METERS,
+  ReadMapRequestSchema,
+  ReadMapResponseSchema,
+} from './content';
+export type {
+  Content,
+  ContentDraft,
+  ContentFile,
+  ContentFolder,
+  ReadMapRequest,
+  ReadMapResponse,
+} from './content';
 export { BlurRegionSchema, BlurRegionsSchema, MAX_BLUR_REGIONS } from './photos';
 export type { BlurRegion } from './photos';
 export { isUserRole, USER_ROLES, UserRoleSchema } from './roles';

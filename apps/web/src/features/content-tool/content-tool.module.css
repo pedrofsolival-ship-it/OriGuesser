@@ -1,0 +1,357 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--og-space-4);
+  min-width: 0;
+}
+
+.stack > section.stack {
+  margin-top: var(--og-space-4);
+}
+
+.form {
+  display: grid;
+  gap: var(--og-space-4) var(--og-space-6);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--og-space-1);
+  min-width: 0;
+}
+
+.field label {
+  font-weight: var(--og-font-weight-bold);
+}
+
+.field label .muted {
+  font-weight: var(--og-font-weight-regular);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--og-space-3);
+  background: var(--og-color-surface);
+  border: 2px solid var(--og-color-border);
+  border-radius: var(--og-radius-none);
+  color: var(--og-color-text);
+  font: inherit;
+}
+
+.muted {
+  color: var(--og-color-text-muted);
+  font-size: var(--og-font-size-sm);
+  line-height: var(--og-font-line-height-sm);
+}
+
+.error,
+.warning,
+.instruction {
+  padding: var(--og-space-3);
+  border: 2px solid var(--og-color-danger);
+}
+
+.error {
+  color: var(--og-color-danger);
+  font-weight: var(--og-font-weight-bold);
+}
+
+.warning {
+  border-color: var(--og-color-warning);
+}
+
+.instruction {
+  border-color: var(--og-color-text);
+  font-weight: var(--og-font-weight-bold);
+}
+
+.toolbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--og-space-3) var(--og-space-4);
+  padding-block: var(--og-space-3);
+  background: var(--og-color-surface);
+  border-bottom: 2px solid var(--og-color-text);
+}
+
+.toolbar nav {
+  flex: 1 1 auto;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--og-space-2);
+}
+
+.steps button {
+  min-height: 44px;
+  padding: 0 var(--og-space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  font-weight: var(--og-font-weight-bold);
+  cursor: pointer;
+}
+
+.steps [aria-current] {
+  border-color: var(--og-color-primary);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--og-space-2) var(--og-space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices label,
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--og-space-2);
+  min-height: 44px;
+}
+
+.choices input,
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--og-color-primary);
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--og-space-2) var(--og-space-4);
+}
+
+.range input {
+  width: 240px;
+  height: 44px;
+  accent-color: var(--og-color-primary);
+}
+
+.maps,
+.editors {
+  display: grid;
+  gap: var(--og-space-4);
+}
+
+.mapFrame {
+  position: relative;
+  height: min(60vh, 480px);
+  border: 2px solid var(--og-color-text);
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: var(--og-space-3);
+  padding-block: var(--og-space-2);
+  border-bottom: 1px solid var(--og-color-border);
+}
+
+.points .number {
+  flex: 1;
+  text-align: right;
+}
+
+.number {
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-num-sm);
+}
+
+.small {
+  min-height: 44px;
+  padding: 0 var(--og-space-3);
+  font-size: var(--og-font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--og-space-3);
+}
+
+.photos {
+  display: grid;
+  gap: var(--og-space-6);
+}
+
+.photoList {
+  display: flex;
+  gap: var(--og-space-2);
+  overflow-x: auto;
+}
+
+.photoList li {
+  flex: none;
+  width: 220px;
+}
+
+.photoList button {
+  display: flex;
+  align-items: center;
+  gap: var(--og-space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--og-space-2);
+  background: transparent;
+  border: 2px solid var(--og-color-border);
+  font-size: var(--og-font-size-sm);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.photoList [aria-current] {
+  border-color: var(--og-color-text);
+  box-shadow: inset 4px 0 0 var(--og-color-primary);
+}
+
+.photoList img {
+  width: 72px;
+  height: 54px;
+  flex: none;
+  object-fit: cover;
+}
+
+.photoStatus {
+  display: block;
+  color: var(--og-color-warning);
+  font-size: var(--og-font-size-xs);
+  font-weight: var(--og-font-weight-bold);
+}
+
+.photoStatus[data-status='ready'] {
+  color: var(--og-color-success);
+}
+
+.photoStatus[data-status='unused'] {
+  color: var(--og-color-text-muted);
+}
+
+.photo {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  border: 2px solid var(--og-color-text);
+  user-select: none;
+}
+
+.photo[data-editing] {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+}
+
+.region {
+  position: absolute;
+  border: 2px solid var(--og-color-map-halo);
+  outline: 2px solid var(--og-color-map-edge);
+  background: color-mix(in srgb, var(--og-color-map-edge) 45%, transparent);
+  cursor: move;
+}
+
+.region:focus-visible {
+  outline: 4px solid var(--og-color-map-guess);
+  outline-offset: 0;
+}
+
+/* Os botões ficam nos cantos, por fora, para não taparem uma zona pequena. */
+.regionRemove,
+.regionHandle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: var(--og-color-map-halo);
+  border: 2px solid var(--og-color-map-edge);
+  color: var(--og-color-map-edge);
+}
+
+.regionRemove {
+  right: -14px;
+  top: -14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.regionHandle {
+  right: -14px;
+  bottom: -14px;
+  border-radius: var(--og-radius-full);
+  cursor: nwse-resize;
+}
+
+.missing {
+  margin-top: var(--og-space-3);
+  padding-left: var(--og-space-5);
+  list-style: disc;
+}
+
+.command {
+  margin: 0;
+  padding: var(--og-space-3);
+  overflow-x: auto;
+  background: var(--og-color-surface-raised);
+  border: 1px solid var(--og-color-border);
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-sm);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .maps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .photos {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .photoList {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .photoList li {
+    width: auto;
+  }
+
+  .editors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -17,6 +17,7 @@
     "db:migrate": "node --env-file-if-exists=../../.env node_modules/drizzle-kit/bin.cjs migrate",
     "db:rollback": "tsx --env-file-if-exists=../../.env scripts/db-rollback.ts",
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/db-seed.ts",
+    "content:prepare": "tsx scripts/prepare-content.ts",
     "content:import": "tsx --env-file-if-exists=../../.env scripts/import-content.ts",
     "format": "prettier --check --ignore-path ../../.gitignore .",
     "format:write": "prettier --write --ignore-path ../../.gitignore ."

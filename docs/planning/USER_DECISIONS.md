@@ -121,3 +121,5 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. A UI-11 aplica est
 | 2026-12-22 | P44: autorizada a integração do PR #21 | Utilizador |
 | 2026-12-22 | P45: avançar com os mapas e fotografias, na parte que não depende de contas (MAP-02, MAP-03, MAP-06 e FOT-01 a FOT-04) | Utilizador |
 | 2026-12-22 | P46: autorizada a integração do PR #22 e o avanço para a segunda entrega (KMZ e GeoTIFF, MAP-06) | Utilizador |
+| 2026-12-22 | P47: PR #23 integrado diretamente no GitHub | Utilizador |
+| 2026-12-22 | P48: avançar para a terceira entrega (ecrãs para alinhar o mapa, desfocar e posicionar fotografias), como ferramenta local que prepara a pasta a carregar | Utilizador |

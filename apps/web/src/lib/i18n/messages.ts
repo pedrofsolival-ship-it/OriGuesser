@@ -41,6 +41,7 @@ export type AppI18nKey =
   | 'game.zoom_in'
   | 'game.zoom_out'
   | 'game.map_keys'
+  | 'game.pick_keys'
   | 'game.tap'
   | 'game.move'
   | 'game.instruction'
@@ -117,6 +118,8 @@ export const ptPT: Messages = {
   'game.zoom_out': 'Afastar',
   'game.map_keys':
     'Com o teclado: setas para mover, mais e menos para ampliar, espaço para marcar no centro, Enter para confirmar.',
+  'game.pick_keys':
+    'Com o teclado: setas para mover, mais e menos para ampliar, espaço para marcar no centro.',
   'game.tap': 'Toque no mapa',
   'game.move': 'Toque para mover o palpite',
   'game.instruction': 'Toque no mapa onde julga que a fotografia foi tirada.',
@@ -198,6 +201,7 @@ export const en: Messages = {
   'game.zoom_out': 'Zoom out',
   'game.map_keys':
     'Keyboard: arrows to move, plus and minus to zoom, space to mark the centre, Enter to confirm.',
+  'game.pick_keys': 'Keyboard: arrows to move, plus and minus to zoom, space to mark the centre.',
   'game.tap': 'Tap the map',
   'game.move': 'Tap to move your guess',
   'game.instruction': 'Tap the map where you think the photo was taken.',

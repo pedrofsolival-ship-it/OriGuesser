@@ -1,17 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import {
-  BlurRegionsSchema,
-  ControlPointSchema,
-  DEFAULT_SCORING_CONFIG,
-  LatLngSchema,
-  MAX_ROUNDS,
-} from '@origuesser/shared';
+import { ContentSchema, DEFAULT_SCORING_CONFIG, type Content } from '@origuesser/shared';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { OrmClient, OrmTransaction } from '../src/db';
-import { challengePhotos, challenges, mapStandard, orienteeringMaps } from '../src/db/schema';
+import { challengePhotos, challenges, orienteeringMaps } from '../src/db/schema';
 import { detectImageType, openImage, processImage } from '../src/infra/images';
 import type { ObjectStorage } from '../src/infra/storage';
 import { setControlPoints } from '../src/modules/maps/control-points';
@@ -24,56 +18,6 @@ import { addPhoto } from '../src/modules/photos/photo-service';
 import { ensureScoringConfig } from './scoring';
 
 const DEFAULT_ROUNDS = 5;
-const FileNameSchema = z.string().min(1);
-
-/** Conteúdo de `conteudo.json` (ver `infra/content/README.md`). */
-export const ContentSchema = z.strictObject({
-  map: z.strictObject({
-    name: z.string().min(1),
-    standard: z.enum(mapStandard.enumValues).default('issprom'),
-    /** Denominador da escala: 4000 num mapa a 1:4000. */
-    scale: z.int().positive(),
-    /** Autoria e licença: obrigatórias, para ninguém publicar um mapa sem as confirmar. */
-    attribution: z.string().min(1),
-    /** Imagem, GeoTIFF ou KMZ. */
-    image: FileNameSchema,
-    georeference: z.discriminatedUnion('type', [
-      z.strictObject({
-        type: z.literal('world_file'),
-        file: FileNameSchema,
-        epsg: z.int().positive(),
-      }),
-      z.strictObject({ type: z.literal('kmz') }),
-      z.strictObject({
-        type: z.literal('geotiff'),
-        /** Só é preciso se o ficheiro não indicar o seu sistema de coordenadas. */
-        epsg: z.int().positive().optional(),
-      }),
-      z.strictObject({
-        type: z.literal('control_points'),
-        points: z.array(ControlPointSchema).min(3),
-      }),
-    ]),
-  }),
-  photos: z
-    .array(
-      z.strictObject({
-        file: FileNameSchema,
-        /** Substitui a posição dos metadados. */
-        position: LatLngSchema.optional(),
-        /** Obrigatório, mesmo que vazio: declara que se procuraram rostos e matrículas. */
-        blur: BlurRegionsSchema,
-      }),
-    )
-    .min(1),
-  challenge: z.strictObject({
-    title: z.string().min(1),
-    description: z.string().min(1).optional(),
-    rounds: z.int().min(1).max(MAX_ROUNDS).optional(),
-    timeLimitSeconds: z.int().positive().optional(),
-  }),
-});
-
 /** Resultado de uma importação. */
 export interface ImportReport {
   readonly mapId: string;
@@ -97,7 +41,7 @@ class DryRun extends Error {
 }
 
 /** Acrescenta o nome do ficheiro à mensagem de um erro. */
-async function naming<T>(file: string, work: () => Promise<T> | T): Promise<T> {
+export async function naming<T>(file: string, work: () => Promise<T> | T): Promise<T> {
   try {
     return await work();
   } catch (error) {
@@ -204,11 +148,12 @@ export async function importContent(
   }
 }
 
-type Read = (name: string) => Promise<Uint8Array<ArrayBuffer>>;
+/** Lê um ficheiro da pasta. */
+export type Read = (name: string) => Promise<Uint8Array<ArrayBuffer>>;
 
 /** Lê a imagem do mapa e os pontos de controlo, conforme o formato. */
-async function readMap(
-  map: z.infer<typeof ContentSchema>['map'],
+export async function readMap(
+  map: Pick<Content['map'], 'image' | 'georeference'>,
   read: Read,
 ): Promise<ImportedMap> {
   const file = await read(map.image);
@@ -239,7 +184,7 @@ async function readMap(
 async function importMap(
   tx: OrmTransaction,
   storage: ObjectStorage,
-  map: z.infer<typeof ContentSchema>['map'],
+  map: Content['map'],
   read: Read,
 ): Promise<{ readonly id: string; readonly residualErrorMeters: number }> {
   const [existing] = await tx

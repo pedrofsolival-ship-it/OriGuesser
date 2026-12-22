@@ -11,6 +11,7 @@
     "test": "vitest run",
     "build": "vite build",
     "build:preview": "VITE_PREVIEW=1 vite build --base ./ --outDir dist-preview",
+    "build:tool": "vite build --config vite.tool.config.mts --logLevel warn",
     "demo:generate": "node demo/generate.mjs",
     "preview": "vite preview",
     "format": "prettier --check --ignore-path ../../.gitignore .",

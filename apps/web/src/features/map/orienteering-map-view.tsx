@@ -1,16 +1,12 @@
 import type { LatLng } from '@origuesser/shared';
-import { LngLatBounds, Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/button';
 import { Icon } from '../../components/icon';
 import { useTranslation } from '../../lib/i18n';
+import { LngLatBounds, Map as MapLibreMap, Marker } from './maplibre';
 import { GuessMark, TargetMark } from './marks';
 import styles from './orienteering-map-view.module.css';
-
-setWorkerUrl(workerUrl);
 
 /** Imagem de um mapa de orientação e a posição dos seus quatro cantos. */
 export interface MapImage {
@@ -170,7 +166,7 @@ export function OrienteeringMapView({
       else marker.setLngLat(toLngLat(point)).addTo(map);
     }
     const points = guess !== undefined && target !== undefined ? [guess, target] : [];
-    void map.getSource<import('maplibre-gl').GeoJSONSource>(LINE)?.setData({
+    void map.getSource<import('./maplibre').GeoJSONSource>(LINE)?.setData({
       type: 'Feature',
       properties: {},
       geometry: { type: 'LineString', coordinates: points.map(toLngLat) },
