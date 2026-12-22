@@ -47,7 +47,13 @@ Imagens usadas, com os digests verificados em 2026-12-16:
 - Servidor `cgr.dev/chainguard/minio`: `sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c` (etiqueta `latest`, publicada a 2026-12-15).
 - Cliente `cgr.dev/chainguard/minio-client`, variante com shell (usada no `minio-init` e no teste do `check.sh`): `sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb` (etiqueta `latest-dev`).
 - Mailpit `ghcr.io/axllent/mailpit:v1.35.1`: `sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721`.
-- PostgreSQL `postgis/postgis:16-3.7`: só existe no Docker Hub, pelo que é fixado por etiqueta. A integração contínua (`.github/workflows/ci.yml`) autentica-se no Docker Hub apenas se existirem os segredos do repositório `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`; sem eles, os pedidos são anónimos e sujeitos ao limite do Docker Hub.
+- PostgreSQL `postgis/postgis:16-3.7`: `sha256:7c8b8ae51a120441fc62a8ff5a3109dd9d8f5f118394092b43d35615bc42bfbf` (verificado em 2026-12-22, igual no Docker Hub e no espelho `mirror.gcr.io`). O compose usa a etiqueta; a integração contínua obtém antes a imagem pelo digest, com `infra/docker/pull-postgis.sh`, que alterna entre as duas fontes e repete em caso de falha. O login no Docker Hub só é feito se existirem os segredos do repositório `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`.
+
+Se o Docker Hub recusar o pedido (por exemplo, `toomanyrequests`), executar o mesmo script no computador antes de arrancar os serviços:
+
+```bash
+bash infra/docker/pull-postgis.sh
+```
 
 Pontos a ter em conta sobre as imagens do MinIO:
 

@@ -34,12 +34,7 @@ describe('resolveMigrationsFolder', () => {
     );
   });
 
-  it('does not require migrations by default (the first migration arrives with BD-01)', () => {
-    const resolved = resolveMigrationsFolder({});
-
-    // Antes da BD-01 não há migrações; depois, a pasta partilhada `infra/db/migrations`.
-    expect(
-      resolved === undefined || resolved.endsWith(path.join('infra', 'db', 'migrations')),
-    ).toBe(true);
+  it('uses the shared migrations of the repository by default', () => {
+    expect(resolveMigrationsFolder({})).toMatch(/infra[\\/]db[\\/]migrations$/);
   });
 });

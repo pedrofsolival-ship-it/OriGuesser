@@ -30,7 +30,7 @@ Executar na raiz e confirmar que passam antes de integrar:
 | `pnpm typecheck` | Verificação de tipos (`tsc --noEmit`), incluindo os testes |
 | `pnpm test` | Testes unitários (Vitest), sem Docker |
 | `pnpm test:integration` | Testes de integração da API com Testcontainers (PostgreSQL/PostGIS e MinIO); exige Docker |
-| `pnpm test:coverage` | Testes unitários da API com cobertura (V8) e limiares mínimos |
+| `pnpm test:coverage` | Testes unitários e de integração da API com cobertura (V8) e limiares mínimos; exige Docker |
 | `pnpm build` | Compilação ou verificação de cada pacote |
 | `pnpm format` | Verificação do Prettier em código e configuração, não em Markdown (`pnpm format:write` aplica as correções) |
 
@@ -138,7 +138,7 @@ Cada PR inclui:
 5. Dúvidas e decisões que devem ir ao utilizador.
 6. Dependências acrescentadas, com justificação.
 
-A revisão é feita por um modelo diferente do autor. Cumprem-se os critérios comuns da Definição de Concluído em `TASK_BREAKDOWN.md`.
+A revisão é feita numa sessão nova, sem o contexto de quem escreveu o código (P39). Cumprem-se os critérios comuns da Definição de Concluído em `TASK_BREAKDOWN.md`.
 
 ## 8. Decisões de arquitetura (ADR)
 

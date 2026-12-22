@@ -49,6 +49,38 @@ export type {
   UserRole,
 } from './contracts';
 
+// Autenticação: pedidos, respostas e política de palavras-passe.
+export {
+  CurrentUserResponseSchema,
+  CurrentUserSchema,
+  DISPLAY_NAME_MAX_LENGTH,
+  DisplayNameSchema,
+  EmailSchema,
+  EmailTokenSchema,
+  PasswordResetConfirmSchema,
+  PasswordResetRequestSchema,
+  PasswordResetResponseSchema,
+  VerifyEmailRequestSchema,
+  LoginRequestSchema,
+  NewPasswordSchema,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_DISTINCT_CHARACTERS,
+  PASSWORD_MIN_LENGTH,
+  RegisterRequestSchema,
+  RegisterResponseSchema,
+} from './contracts';
+export type {
+  CurrentUser,
+  CurrentUserResponse,
+  LoginRequest,
+  PasswordResetConfirm,
+  PasswordResetRequest,
+  PasswordResetResponse,
+  VerifyEmailRequest,
+  RegisterRequest,
+  RegisterResponse,
+} from './contracts';
+
 // Formato de erro da API.
 export {
   API_ERROR_CODES,

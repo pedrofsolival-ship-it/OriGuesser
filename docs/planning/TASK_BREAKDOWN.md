@@ -1,6 +1,6 @@
 # OriGuesser: Decomposição de Tarefas
 
-**Versão:** 1.1 (16 de dezembro de 2026)
+**Versão:** 1.2 (22 de dezembro de 2026)
 
 ## Sumário
 
@@ -12,7 +12,7 @@ Este documento descreve as 80 tarefas da versão 1.0, distribuídas pelas 13 ár
 |---|---|
 | Prioridade (MoSCoW) | **M** (*must*, obrigatória), **S** (*should*, importante), **C** (*could*, desejável) |
 | Complexidade | **S** (até meio dia), **M** (1 a 2 dias), **L** (3 a 5 dias), **XL** (mais de 5 dias; deve ser subdividida pelo orquestrador) |
-| Modelo | **Opus** (Opus 5.5), **Sonnet** (Sonnet 5.5), **Haiku** (Haiku 5.5); esforço entre parêntesis, no máximo `high` (P8) |
+| Modelo | **Opus** (Opus 5.6) e **Haiku** (Haiku 5.5); esforço entre parêntesis, no máximo `high` (P8 e P39). As tarefas concluídas em F0 conservam o modelo que as executou |
 | Selos | `[VISUAL]` só depois do marco MD (G-Design); `[BLOQ: Pxx]` bloqueada até à decisão Pxx |
 
 ## Critérios comuns a todas as tarefas (Definição de Concluído)
@@ -26,7 +26,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 5. O texto da interface passa pelo i18n, em português europeu.
 6. As entradas da API são validadas com zod e os erros seguem o formato `{ error: { code, message, details? } }`.
 7. Não há dependências novas sem justificação no relatório da tarefa.
-8. A revisão foi feita por um modelo diferente do autor e aprovada.
+8. A revisão foi feita pelo Opus 5.6 numa sessão nova, sem o contexto de quem escreveu o código (P39), e aprovada.
 9. Os documentos afetados (ADR, OpenAPI, `STATUS.md`) estão atualizados.
 
 ## Resumo por área
@@ -139,7 +139,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Objetivo:** suportar contas, sessões, papéis e clubes.
 - **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** ARQ-08
-- **Ficheiros:** `apps/api/src/db/schema/core.ts`, `infra/db/migrations/0001_*`
+- **Ficheiros:** `apps/api/src/db/schema/core.ts`, `infra/db/migrations/0000_citext.sql` e `0001_core.sql` (com reversão em `down/`), `apps/api/scripts/*rollback*`, `infra/db/README.md`
 - **Resultado esperado:** migração aplicável e reversível.
 - **Critérios de aceitação:** e-mail único sem distinção de maiúsculas (`citext`); os tokens só guardam o hash; chaves estrangeiras com `ON DELETE` coerente com o apagamento de conta (RGPD); índices nas colunas de pesquisa.
 - **Testes:** integração com Testcontainers: aplicar e reverter a migração; restrições de unicidade.
@@ -201,7 +201,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 - **Objetivo:** autenticação segura de base.
 - **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (high)
 - **Dependências:** BD-01
-- **Ficheiros:** `apps/api/src/modules/auth/**`, `packages/shared/src/contracts/auth.ts`
+- **Ficheiros:** `apps/api/src/modules/auth/**`, `apps/api/src/plugins/csrf.ts`, `packages/shared/src/contracts/auth.ts`
 - **Resultado esperado:** rotas `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`.
 - **Critérios de aceitação:** mensagens de erro que não revelam se o e-mail existe; política mínima de palavra-passe; rotação do identificador de sessão no login; limite de tentativas.
 - **Testes:** integração: fluxo completo; palavra-passe errada; limite de pedidos; CSRF rejeitado; sessão expirada.
@@ -209,7 +209,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### AUT-02. Confirmação de e-mail e recuperação de palavra-passe
 - **Descrição:** envio de e-mails por `Mailer` (SMTP; Mailpit em desenvolvimento); confirmação de conta; pedido e redefinição de palavra-passe.
 - **Objetivo:** contas verificadas e recuperáveis.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** AUT-01
 - **Ficheiros:** `apps/api/src/infra/mail/**`, `apps/api/src/modules/auth/recovery.ts`, modelos de e-mail em texto simples
 - **Resultado esperado:** fluxos completos testados com o Mailpit.
@@ -229,7 +229,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### AUT-04. Modo convidado
 - **Descrição:** sessão efémera de convidado, sem e-mail; acesso só a desafios públicos; limpeza automática.
 - **Objetivo:** jogar sem conta (P12).
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** AUT-01
 - **Ficheiros:** `apps/api/src/modules/auth/guest.ts`, tarefa de limpeza
 - **Resultado esperado:** rota `/auth/guest`.
@@ -249,7 +249,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### AUT-06. Gestão de conta e direitos RGPD
 - **Descrição:** alterar nome e e-mail (com nova confirmação), alterar palavra-passe, exportar dados pessoais (JSON), apagar conta (anonimização das partidas para manter rankings coerentes).
 - **Objetivo:** controlo do utilizador sobre a conta (Regulamento (UE) 2016/679).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** AUT-02, AUT-05
 - **Ficheiros:** `apps/api/src/modules/account/**`
 - **Resultado esperado:** rotas `/account/*`.
@@ -259,7 +259,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### AUT-07. Convites e adesão a clubes
 - **Descrição:** convite por e-mail ou ligação para um clube com um papel; aceitação; saída do clube. (O pedido de criação do clube é tratado na ADM-07.)
 - **Objetivo:** gerir membros de clubes (P4).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** ADM-07
 - **Ficheiros:** `apps/api/src/modules/orgs/invitations.ts`
 - **Resultado esperado:** fluxo de convite completo.
@@ -281,7 +281,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### MAP-02. Importação de mapas e alinhamento por pontos de controlo (API)
 - **Descrição:** upload da imagem do mapa; definição dos metadados (nome, escala, norma); gravação e edição de pontos de controlo; interface `MapImporter` com o importador `manual` (sem ficheiro de georreferenciação).
 - **Objetivo:** pôr mapas no sistema mesmo sem ficheiro de georreferenciação (formato `manual` da P2).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** BD-02, MAP-01, FOT-01 (abstração de armazenamento)
 - **Ficheiros:** `apps/api/src/modules/maps/**`, `packages/shared/src/contracts/maps.ts`
 - **Resultado esperado:** rotas CRUD de mapas e pontos de controlo.
@@ -291,7 +291,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### MAP-03. Derivados da imagem do mapa
 - **Descrição:** gerar com `sharp` versões em vários tamanhos (e avaliar mosaicos para mapas grandes), servidas por URL assinado ou público em cache.
 - **Objetivo:** carregamento rápido no telemóvel.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** MAP-02
 - **Ficheiros:** `apps/api/src/modules/maps/derivatives.ts`
 - **Resultado esperado:** derivados gerados no upload.
@@ -311,7 +311,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### MAP-05. Ferramenta de alinhamento manual (interface funcional)
 - **Descrição:** ecrã de administração para marcar pares de pontos (no mapa de orientação e num mapa de fundo OpenStreetMap), ver o erro residual por ponto e uma pré-visualização sobreposta.
 - **Objetivo:** georreferenciar mapas sem ficheiro de georreferenciação.
-- **Prioridade:** M · **Complexidade:** L · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (medium)
 - **Dependências:** MAP-02, MAP-04
 - **Ficheiros:** `apps/web/src/features/admin/maps/align/**`
 - **Resultado esperado:** um administrador alinha um mapa em poucos minutos.
@@ -333,7 +333,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-01. Upload de fotografias e abstração de armazenamento
 - **Descrição:** `ObjectStorage` (S3/MinIO); upload multipart com limite de tamanho e verificação do tipo real (JPEG, HEIC, PNG); original guardado em *bucket* privado.
 - **Objetivo:** receber fotografias de forma segura.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** BD-03, AUT-05
 - **Ficheiros:** `apps/api/src/infra/storage/**`, `apps/api/src/modules/photos/upload.ts`
 - **Resultado esperado:** rota `POST /photos`.
@@ -343,7 +343,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-02. Extração de metadados EXIF
 - **Descrição:** extrair com `exifr` a latitude, a longitude, a direção e a data; validar que o ponto está dentro da área do mapa escolhido (`ST_Contains`); marcar a origem como `exif`.
 - **Objetivo:** posicionar automaticamente as fotografias.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** FOT-01, MAP-01, BD-02
 - **Ficheiros:** `apps/api/src/modules/photos/exif.ts`
 - **Resultado esperado:** fotografia com posição ou com o estado "posição em falta".
@@ -353,7 +353,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-03. Derivados sem EXIF
 - **Descrição:** gerar com `sharp` derivados em vários tamanhos (WebP/AVIF e JPEG de recurso) com orientação corrigida e **todos os metadados removidos**.
 - **Objetivo:** não expor a localização nem dados pessoais na imagem servida ao jogador.
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (high)
 - **Dependências:** FOT-01
 - **Ficheiros:** `apps/api/src/modules/photos/derivatives.ts`
 - **Resultado esperado:** derivados guardados e referenciados na base de dados.
@@ -373,7 +373,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-05. Editor de desfocagem (interface funcional)
 - **Descrição:** desenhar, mover e apagar regiões sobre a fotografia; pré-visualização.
 - **Objetivo:** permitir aplicar a P13 no carregamento e na moderação.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** FOT-04, ARQ-07
 - **Ficheiros:** `apps/web/src/features/photos/blur-editor/**`
 - **Resultado esperado:** componente reutilizado no carregamento e na moderação.
@@ -383,7 +383,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-06. Posicionamento manual da fotografia
 - **Descrição:** quando não há GPS, ou para corrigir o GPS impreciso, o autor ou o moderador marca a posição no mapa de orientação (`MAP-04`); origem `manual`.
 - **Objetivo:** mitigar o risco R2 (precisão do GPS).
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** FOT-02, MAP-04
 - **Ficheiros:** `apps/web/src/features/photos/position/**`, `apps/api/src/modules/photos/position.ts`
 - **Resultado esperado:** posição gravada e auditada.
@@ -393,7 +393,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### FOT-07. Submissão de fotografias por jogadores
 - **Descrição:** jogadores registados propõem fotografias para um mapa; estado `pending`; desfocagem obrigatória antes da submissão (o editor é aberto por omissão); aviso de regras de uso.
 - **Objetivo:** contribuição comunitária com moderação (P4).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** FOT-05, FOT-06, AUT-05
 - **Ficheiros:** `apps/web/src/features/photos/submit/**`, `apps/api/src/modules/photos/submit.ts`
 - **Resultado esperado:** submissões chegam à fila de moderação.
@@ -415,7 +415,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### JOG-02. Gestão de desafios (API)
 - **Descrição:** CRUD de desafios: mapa, fotografias (só `approved`), número de rondas, tempo limite, visibilidade (pública, clube, privada), configuração de pontuação (cria uma nova versão quando é alterada).
 - **Objetivo:** organizadores criam treinos.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** BD-04, JOG-01, AUT-05
 - **Ficheiros:** `apps/api/src/modules/challenges/**`, `packages/shared/src/contracts/challenges.ts`
 - **Resultado esperado:** rotas `/challenges`.
@@ -445,7 +445,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### JOG-05. Jogo como convidado
 - **Descrição:** convidados jogam desafios públicos; o resultado é mostrado mas não guardado em histórico nem rankings.
 - **Objetivo:** experimentar sem conta (P12).
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** JOG-03, AUT-04
 - **Ficheiros:** `apps/api/src/modules/game/guest.ts`
 - **Resultado esperado:** partidas de convidado marcadas e excluídas das agregações.
@@ -457,7 +457,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-01. Fluxo de jogo funcional (sem design)
 - **Descrição:** escolher um desafio, ecrã da ronda (fotografia e mapa de orientação), confirmar o palpite, resultado da ronda (distância, pontos, linha até ao local correto), resumo final.
 - **Objetivo:** jogo completo utilizável com o tema neutro.
-- **Prioridade:** M · **Complexidade:** L · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (medium)
 - **Dependências:** MAP-04, JOG-03, UI-03
 - **Ficheiros:** `apps/web/src/features/game/**`
 - **Resultado esperado:** marco M3.
@@ -467,7 +467,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-02. Páginas de autenticação (funcionais)
 - **Descrição:** registo, login, ligação mágica, recuperação, confirmação, entrada como convidado, gestão de conta.
 - **Objetivo:** expor a autenticação na interface.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** AUT-01 a AUT-04, AUT-06, ARQ-07
 - **Ficheiros:** `apps/web/src/features/auth/**`, `apps/web/src/features/account/**`
 - **Resultado esperado:** todos os fluxos de conta acessíveis.
@@ -477,7 +477,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-03. Navegação e estrutura de páginas
 - **Descrição:** rotas, cabeçalho e menu **estruturais** (sem estilo), rotas protegidas por papel, páginas 404 e de erro.
 - **Objetivo:** esqueleto navegável.
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** ARQ-07
 - **Ficheiros:** `apps/web/src/app/**`
 - **Resultado esperado:** navegação entre todas as áreas.
@@ -497,7 +497,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-05. Acessibilidade base
 - **Descrição:** auditoria e correções: semântica, rótulos, foco, navegação por teclado, alternativas textuais; o ecrã de jogo tem uma alternativa por teclado para colocar o palpite (cursor movível).
 - **Objetivo:** utilizável sem rato e com leitor de ecrã, na medida do possível num jogo de mapa.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** UI-01, UI-02 (inicia em F3; revisão final em F7 com os contrastes do design aprovado)
 - **Ficheiros:** `apps/web/src/**`
 - **Resultado esperado:** relatório e correções.
@@ -517,7 +517,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-11. Aplicação dos tokens aprovados `[VISUAL]`
 - **Descrição:** criar o tema (ou temas) aprovado em `packages/theme`, a partir de `DESIGN_SPEC.md`; remover o tema neutro do uso por omissão.
 - **Objetivo:** primeira materialização do design.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** MD, ARQ-06
 - **Ficheiros:** `packages/theme/src/themes/**`
 - **Resultado esperado:** tema aprovado ativo.
@@ -527,7 +527,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-12. Layouts e componentes aprovados `[VISUAL]`
 - **Descrição:** aplicar os layouts e componentes de `DESIGN_SPEC.md` por área: jogo, conta, administração, rankings e estatísticas. O orquestrador divide a tarefa em subtarefas `UI-12a` a `UI-12d`.
 - **Objetivo:** interface final.
-- **Prioridade:** M · **Complexidade:** XL · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** XL · **Modelo:** Opus (medium)
 - **Dependências:** UI-11, F4 a F6 estáveis
 - **Ficheiros:** `apps/web/src/**` (reservas por área)
 - **Resultado esperado:** marco M7, depois da validação do utilizador.
@@ -537,7 +537,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-13. Animações e transições aprovadas `[VISUAL]`
 - **Descrição:** implementar apenas as animações definidas em `DESIGN_SPEC.md`, respeitando `prefers-reduced-motion`.
 - **Objetivo:** completar a experiência visual aprovada.
-- **Prioridade:** C · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** C · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** UI-12
 - **Ficheiros:** `packages/theme/src/motion.ts`, componentes afetados
 - **Resultado esperado:** animações conforme a especificação.
@@ -547,7 +547,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### UI-14. Temas claro e escuro `[VISUAL]`
 - **Descrição:** se aprovado em DS-04, alternância de tema com preferência do sistema e escolha manual guardada.
 - **Objetivo:** suportar os temas definidos pelo utilizador.
-- **Prioridade:** C · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** C · **Complexidade:** S · **Modelo:** Haiku (medium)
 - **Dependências:** UI-11
 - **Ficheiros:** `packages/theme/**`, `apps/web/src/app/theme/**`
 - **Resultado esperado:** alternância funcional.
@@ -559,7 +559,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-01. Gestão de mapas
 - **Descrição:** listar, criar, editar e arquivar mapas; integrar a ferramenta de alinhamento (MAP-05); criar o layout base do painel.
 - **Objetivo:** gerir mapas sem scripts.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** MAP-05, ADM-06
 - **Ficheiros:** `apps/web/src/features/admin/AdminLayout.tsx`, `apps/web/src/features/admin/maps/**`
 - **Resultado esperado:** área de mapas do painel.
@@ -569,7 +569,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-02. Gestão de fotografias
 - **Descrição:** carregamento em lote por administradores e organizadores, com desfocagem e posicionamento e aprovação automática (S3); listagem com filtros por mapa e estado; pré-visualização no mapa.
 - **Objetivo:** produção de conteúdo eficiente.
-- **Prioridade:** M · **Complexidade:** L · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** L · **Modelo:** Opus (medium)
 - **Dependências:** FOT-05, FOT-06, ADM-01
 - **Ficheiros:** `apps/web/src/features/admin/photos/**`
 - **Resultado esperado:** área de fotografias do painel.
@@ -579,7 +579,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-03. Fila de moderação
 - **Descrição:** fila de submissões `pending`; aprovar ou rejeitar com motivo; editar a desfocagem e a posição antes de aprovar; notificação ao autor.
 - **Objetivo:** moderar contribuições (P4, P13).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** FOT-07
 - **Ficheiros:** `apps/web/src/features/admin/moderation/**`, `apps/api/src/modules/moderation/**`
 - **Resultado esperado:** fluxo de moderação completo.
@@ -589,7 +589,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-04. Gestão de desafios e pontuação
 - **Descrição:** criar e editar desafios; escolher fotografias; configurar a pontuação com pré-visualização da curva (pontos em função da distância).
 - **Objetivo:** dar aos organizadores o controlo da P6.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** JOG-02, ADM-01
 - **Ficheiros:** `apps/web/src/features/admin/challenges/**`
 - **Resultado esperado:** área de desafios do painel.
@@ -599,7 +599,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-05. Gestão de utilizadores e papéis
 - **Descrição:** pesquisa de utilizadores, atribuição de papéis de plataforma, suspensão de contas.
 - **Objetivo:** administração da plataforma.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** AUT-05, ADM-06
 - **Ficheiros:** `apps/web/src/features/admin/users/**`, `apps/api/src/modules/admin/users.ts`
 - **Resultado esperado:** área de utilizadores do painel.
@@ -609,7 +609,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### ADM-06. Registo de auditoria
 - **Descrição:** tabela e serviço `audit_log` (quem, o quê, quando, antes e depois) para as ações administrativas, de moderação e de papéis; consulta no painel.
 - **Objetivo:** rastreabilidade.
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** BD-01, AUT-05
 - **Ficheiros:** `apps/api/src/modules/audit/**`, `apps/web/src/features/admin/audit/**`
 - **Resultado esperado:** registos só de acrescento.
@@ -640,7 +640,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### RNK-02. API de rankings
 - **Descrição:** rotas paginadas de rankings com filtros (desafio, clube, época).
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Objetivo:** expor os rankings.
 - **Dependências:** RNK-01, BD-06
 - **Ficheiros:** `apps/api/src/modules/stats/routes.ts`, `packages/shared/src/contracts/stats.ts`
@@ -651,7 +651,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### RNK-03. Perfis públicos
 - **Descrição:** perfil com nome de exibição, clube, estatísticas resumidas e opção de perfil privado.
 - **Objetivo:** identidade do jogador na comunidade.
-- **Prioridade:** S · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** S · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** AUT-06, EST-02
 - **Ficheiros:** `apps/api/src/modules/profiles/**`
 - **Resultado esperado:** rota `/profiles/:handle`.
@@ -661,7 +661,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### RNK-04. Interface de rankings e perfis
 - **Descrição:** páginas funcionais de rankings (com filtros) e de perfil, sem design.
 - **Objetivo:** mostrar o componente competitivo.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** RNK-02, RNK-03
 - **Ficheiros:** `apps/web/src/features/rankings/**`, `apps/web/src/features/profiles/**`
 - **Resultado esperado:** páginas acessíveis.
@@ -673,7 +673,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### EST-01. Histórico de partidas
 - **Descrição:** lista das partidas do jogador com detalhe por ronda (fotografia, palpite, distância, pontos).
 - **Objetivo:** permitir rever o treino.
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Dependências:** JOG-03
 - **Ficheiros:** `apps/api/src/modules/stats/history.ts`
 - **Resultado esperado:** rotas `/me/games`.
@@ -683,7 +683,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### EST-02. Estatísticas pessoais
 - **Descrição:** distância média, mediana, melhor ronda, evolução no tempo e por mapa.
 - **Objetivo:** medir a progressão do atleta.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** EST-01, BD-06
 - **Ficheiros:** `apps/api/src/modules/stats/personal.ts`
 - **Resultado esperado:** rota `/me/stats`.
@@ -693,7 +693,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### EST-03. Estatísticas por desafio
 - **Descrição:** para organizadores: dificuldade por fotografia (distância média), distribuição de pontuações, participação.
 - **Objetivo:** ajudar a melhorar os treinos.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** EST-01, AUT-05
 - **Ficheiros:** `apps/api/src/modules/stats/challenge.ts`
 - **Resultado esperado:** rota `/challenges/:id/stats`.
@@ -702,7 +702,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### EST-04. Interface de histórico e estatísticas
 - **Descrição:** páginas funcionais do histórico, das estatísticas pessoais e das estatísticas por desafio; gráficos com uma biblioteca *headless* ou simples, sem estilo definitivo.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Objetivo:** visualizar o progresso.
 - **Dependências:** EST-02, EST-03
 - **Ficheiros:** `apps/web/src/features/stats/**`
@@ -725,7 +725,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### TST-02. Testes ponta a ponta
 - **Descrição:** Playwright com a aplicação completa em Docker; cenários: registo, login, convidado, partida completa.
 - **Objetivo:** garantir que os fluxos críticos funcionam.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Dependências:** UI-01, BD-05
 - **Ficheiros:** `e2e/**`, `playwright.config.ts`
 - **Resultado esperado:** E2E em CI.
@@ -735,7 +735,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### TST-03. Matriz de autorização
 - **Descrição:** testes gerados a partir de uma tabela papel por ação por recurso, para todas as rotas; inclui o isolamento entre clubes.
 - **Objetivo:** evitar falhas de controlo de acesso.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Dependências:** AUT-05 (alargada sempre que há rotas novas)
 - **Ficheiros:** `apps/api/test/authz/**`
 - **Resultado esperado:** CI falha se uma rota nova não estiver na matriz.
@@ -745,7 +745,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 ### TST-04. Regressão visual `[VISUAL]`
 - **Descrição:** capturas de ecrã Playwright das páginas principais, comparadas com referências aprovadas pelo utilizador.
 - **Objetivo:** impedir alterações visuais não aprovadas.
-- **Prioridade:** S · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** S · **Complexidade:** S · **Modelo:** Haiku (medium)
 - **Dependências:** UI-12
 - **Ficheiros:** `e2e/visual/**`
 - **Resultado esperado:** referências versionadas.
@@ -766,7 +766,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### SEG-01. Cabeçalhos, CSP, CORS e CSRF
 - **Descrição:** `@fastify/helmet` com CSP compatível com o MapLibre (*workers* e *blobs*), CORS restrito, revisão do CSRF, HSTS.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Objetivo:** proteção de base do navegador.
 - **Dependências:** UI-01
 - **Ficheiros:** `apps/api/src/plugins/security.ts`
@@ -796,7 +796,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### SEG-04. Proteção de dados (RGPD)
 - **Descrição:** aplicar os prazos de retenção da P16 com tarefas de limpeza (convidados 24 h; aviso por e-mail às contas inativas aos 24 meses e apagamento aos 36; originais das fotografias 30 dias após rejeição ou remoção; registos técnicos 90 dias; auditoria 2 anos), registo das atividades de tratamento, página de privacidade (o texto jurídico é fornecido ou validado por uma pessoa com competência jurídica).
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Objetivo:** conformidade com o Regulamento (UE) 2016/679.
 - **Dependências:** AUT-06
 - **Ficheiros:** `apps/api/src/jobs/retention.ts`, `docs/privacy/**`
@@ -818,7 +818,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### DEP-01. Imagens Docker de produção
 - **Descrição:** Dockerfiles multi-etapa da API e da web (servida por um servidor estático ou pela API), utilizador não privilegiado, *health checks*; PWA instalável (P20): manifesto e *service worker* só para os recursos estáticos, sem jogo sem rede.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Objetivo:** artefactos de produção reprodutíveis.
 - **Dependências:** F3 concluída
 - **Ficheiros:** `infra/docker/api.Dockerfile`, `infra/docker/web.Dockerfile`, `infra/docker/docker-compose.prod.yml`
@@ -828,7 +828,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### DEP-02. Pipeline de deploy
 - **Descrição:** deploy num VPS na União Europeia com Docker Compose (P22): segredos geridos, migrações, *rollback* documentado, HTTPS automático, *firewall*; e-mail por um serviço transacional com servidores na UE (P15), com SPF, DKIM e DMARC.
-- **Prioridade:** M · **Complexidade:** M · **Modelo:** Sonnet (high)
+- **Prioridade:** M · **Complexidade:** M · **Modelo:** Opus (high)
 - **Objetivo:** pôr a versão 1.0 em produção.
 - **Dependências:** DEP-01, DEP-04
 - **Ficheiros:** `.github/workflows/deploy.yml`, `docs/ops/DEPLOY.md`
@@ -838,7 +838,7 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### DEP-03. Backups e restauro
 - **Descrição:** backups automáticos da base de dados e do armazenamento de objetos, com retenção e encriptação; procedimento de restauro.
-- **Prioridade:** M · **Complexidade:** S · **Modelo:** Sonnet (medium)
+- **Prioridade:** M · **Complexidade:** S · **Modelo:** Opus (medium)
 - **Objetivo:** não perder mapas, fotografias nem resultados.
 - **Dependências:** DEP-02
 - **Ficheiros:** `infra/backup/**`, `docs/ops/BACKUP.md`
@@ -858,12 +858,12 @@ Aplicam-se a todas as tarefas, além dos critérios específicos:
 
 ### DEP-05. Manuais de utilizador e de administração
 - **Descrição:** guia do jogador, guia do organizador (exportação de mapas do OCAD e do OpenOrienteering Mapper para KMZ, world file ou GeoTIFF; alinhamento; fotografias; desfocagem; desafios) e guia do administrador, em português europeu e inglês.
-- **Prioridade:** S · **Complexidade:** M · **Modelo:** Haiku (high)
+- **Prioridade:** S · **Complexidade:** M · **Modelo:** Opus (medium)
 - **Objetivo:** autonomia dos utilizadores.
 - **Dependências:** F7 concluída
 - **Ficheiros:** `docs/user/**`
 - **Resultado esperado:** guias com capturas de ecrã da interface aprovada.
-- **Critérios de aceitação:** revistos pelo Sonnet e validados pelo utilizador; terminologia coerente com o glossário.
+- **Critérios de aceitação:** revistos pelo Opus numa sessão nova e validados pelo utilizador; terminologia coerente com o glossário.
 - **Testes:** verificação de ligações.
 
 ### DEP-06. Documentação técnica

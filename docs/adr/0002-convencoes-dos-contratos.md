@@ -68,7 +68,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 - Cada entidade tem um identificador opaco e tipado (*branded*): `UserId`, `OrganizationId`, `MapId`, `ControlPointId`, `PhotoId`, `ScoringConfigId`, `ChallengeId`, `GameId`, `GameRoundId`, `GuessId`. Novas entidades usam `createIdSchema('NomeId')`.
 - Representação: UUID em texto, no formato canónico de 36 caracteres (RFC 9562). O esquema normaliza para minúsculas.
 - A marca existe só no sistema de tipos. Impede trocar, por exemplo, um `MapId` por um `PhotoId` e obriga a validar o valor com o esquema antes de o usar como identificador. Não tem custo em tempo de execução nem exige bibliotecas.
-- Geração: o esquema aceita qualquer versão, para não rejeitar UUID da versão 4 gerados pela base de dados ou pelo Node.js. Por omissão, a BD-01 usa UUID v4 gerado pelo PostgreSQL (`gen_random_uuid()`), sem dependência nova; a versão 7 só se justifica com ganho medido de localidade nos índices, e mudar depois é compatível. A forma concreta de gerar os identificadores fica para a BD-01 (ver dúvidas em aberto).
+- Geração: o esquema aceita qualquer versão, para não rejeitar UUID da versão 4 gerados pela base de dados ou pelo Node.js. A base de dados usa, desde a BD-01, UUID v4 gerado pelo PostgreSQL (`gen_random_uuid()`), sem dependência nova; a versão 7 só se justifica com ganho medido de localidade nos índices, e mudar depois é compatível.
 - Os clientes tratam os identificadores como opacos: não extraem deles datas nem ordem.
 
 ### 6. Importações e sintaxe (P32)
@@ -98,7 +98,7 @@ Cada pasta tem um `index.ts`. O `src/index.ts` reexporta explicitamente, por nom
 
 ## Decisões complementares (revisão da ARQ-02)
 
-1. Geração dos identificadores: UUID v4 gerado pela base de dados por omissão; confirmar na BD-01.
+1. Geração dos identificadores: UUID v4 gerado pela base de dados (`gen_random_uuid()`), confirmado na BD-01 (2026-12-22).
 2. Código de erro desconhecido ou corpo que não cumpre `ApiErrorBodySchema` (erro do Fastify, falha de rede): o cliente (ARQ-07) sintetiza um erro a partir do estado HTTP e usa `internal_error` como último recurso. Perante um código desconhecido com corpo no formato comum, o cliente deduz o código do estado HTTP mas conserva `message` e `details` do servidor. Falha de rede (sem resposta, estado 0) e os estados 502 e 504 (sintetizados) correspondem a `service_unavailable`.
 3. A AUT-05 usa `packages/shared/src/auth/**` para ações, recursos e permissões, e importa `UserRole` de `contracts/roles.ts`.
 4. PWA: o *service worker* guarda só recursos estáticos, nunca respostas da API (P20); a atualização é forçada a cada publicação (ARQ-06); as respostas são lidas de forma tolerante (ver regra acima).

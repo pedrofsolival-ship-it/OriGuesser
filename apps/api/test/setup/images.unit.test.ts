@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assertPinnedImage,
+  DEFAULT_MAILPIT_IMAGE,
   DEFAULT_MINIO_CLIENT_IMAGE,
   DEFAULT_MINIO_IMAGE,
   DEFAULT_POSTGIS_IMAGE,
@@ -14,6 +15,7 @@ describe('resolveTestImages', () => {
       postgis: 'mirror.gcr.io/postgis/postgis:16-3.7',
       minio: DEFAULT_MINIO_IMAGE,
       minioClient: DEFAULT_MINIO_CLIENT_IMAGE,
+      mailpit: DEFAULT_MAILPIT_IMAGE,
       ryuk: DEFAULT_RYUK_IMAGE,
     });
     expect(DEFAULT_MINIO_IMAGE).toContain(
@@ -29,6 +31,7 @@ describe('resolveTestImages', () => {
       TEST_POSTGIS_IMAGE: 'registry.example.test:5000/postgis/postgis:17-3.5',
       TEST_MINIO_IMAGE: 'registry.example.test/minio:1.0',
       TEST_MINIO_CLIENT: 'registry.example.test/mc:1.0',
+      TEST_MAILPIT_IMAGE: 'registry.example.test/mailpit:1.0',
       RYUK_CONTAINER_IMAGE: 'registry.example.test/ryuk:0.14.0',
     });
 
@@ -36,6 +39,7 @@ describe('resolveTestImages', () => {
       postgis: 'registry.example.test:5000/postgis/postgis:17-3.5',
       minio: 'registry.example.test/minio:1.0',
       minioClient: 'registry.example.test/mc:1.0',
+      mailpit: 'registry.example.test/mailpit:1.0',
       ryuk: 'registry.example.test/ryuk:0.14.0',
     });
   });

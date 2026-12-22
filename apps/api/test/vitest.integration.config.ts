@@ -22,5 +22,7 @@ export default defineConfig({
     hookTimeout: 60_000,
     // Cada worker abre ligações ao mesmo PostgreSQL (`max_connections=300`); limita-se o paralelismo em máquinas grandes.
     maxWorkers: Math.min(8, availableParallelism()),
+    // Corre depois dos unitários quando os dois projetos correm juntos (o Vitest exige-o, por terem `maxWorkers` diferentes).
+    sequence: { groupOrder: 1 },
   },
 });

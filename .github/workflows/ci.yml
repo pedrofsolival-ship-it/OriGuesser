@@ -9,7 +9,8 @@
 # ALERTA: as páginas de releases não mostram o ano de publicação; a validação humana fica pendente.
 # Os SHA foram obtidos por git ls-remote e confirmados na revisão; a primeira execução real (PR #11, 2026-12-16) terminou com sucesso.
 #
-# Docker Hub: a imagem postgis/postgis só existe no Docker Hub, que limita pedidos anónimos.
+# Imagem PostGIS: os três jobs obtêm-na com infra/docker/pull-postgis.sh (mirror.gcr.io e Docker Hub, com novas tentativas).
+# O Docker Hub limita pedidos anónimos.
 # O login é feito SÓ se os segredos DOCKERHUB_USERNAME e DOCKERHUB_TOKEN existirem no repositório.
 # Sem segredos o passo não faz login e o workflow não falha. Os segredos só existem no ambiente desse passo.
 #
@@ -35,23 +36,6 @@ jobs:
     name: Qualidade (lint, tipos, testes, build, formatação)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # Base de dados PostgreSQL com PostGIS para os testes de integração da API.
-    # A imagem vem do espelho público do Google (mirror.gcr.io), que não tem o limite de pedidos anónimos do Docker Hub.
-    # Credenciais apenas de teste, efémeras e sem relação com segredos reais.
-    services:
-      postgres:
-        image: mirror.gcr.io/postgis/postgis:16-3.7
-        env:
-          POSTGRES_USER: origuesser
-          POSTGRES_PASSWORD: origuesser-ci-only
-          POSTGRES_DB: origuesser
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U origuesser -d origuesser"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
     steps:
       - name: Obter o código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,6 +61,35 @@ jobs:
 
       - name: Tipos
         run: pnpm typecheck
+
+      # O drizzle-kit compara o esquema com as migrações sem se ligar à base de dados; o DATABASE_URL só satisfaz a configuração.
+      - name: Esquema sem alterações por migrar
+        env:
+          DATABASE_URL: postgres://unused:unused@127.0.0.1:1/unused
+        run: |
+          pnpm --filter @origuesser/api db:generate --name=missing_migration
+          if [ -n "$(git status --porcelain infra/db)" ]; then
+            echo "::error::O esquema da base de dados tem alterações sem migração (ver infra/db/README.md)."
+            git status --short infra/db
+            exit 1
+          fi
+
+      # Base de dados PostgreSQL com PostGIS para o teste de integração antigo da API. Não se usa `services`, porque a imagem
+      # seria pedida a uma única fonte, antes de qualquer passo (ver infra/docker/pull-postgis.sh).
+      # Credenciais apenas de teste, efémeras e sem relação com segredos reais.
+      # `-h 127.0.0.1`: durante a inicialização a imagem só escuta no socket local, e a base de dados ainda não está pronta.
+      - name: Arrancar PostgreSQL com PostGIS
+        run: |
+          bash infra/docker/pull-postgis.sh
+          docker run -d --name ci-postgres -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_USER=origuesser -e POSTGRES_PASSWORD=origuesser-ci-only -e POSTGRES_DB=origuesser \
+            postgis/postgis:16-3.7
+          for _ in $(seq 1 60); do
+            if docker exec ci-postgres pg_isready -h 127.0.0.1 -U origuesser -d origuesser; then exit 0; fi
+            sleep 1
+          done
+          docker logs ci-postgres
+          exit 1
 
       # REQUIRE_DATABASE=1 faz os testes de integração falharem (em vez de serem saltados) se a base de dados não responder.
       - name: Testes (unitários e de integração com PostgreSQL)
@@ -116,8 +129,12 @@ jobs:
       - name: Instalar dependências (lockfile fixo)
         run: pnpm install --frozen-lockfile
 
-      - name: Testes de integração
-        run: pnpm test:integration
+      - name: Obter a imagem PostGIS (com novas tentativas e fonte alternativa)
+        run: bash infra/docker/pull-postgis.sh
+
+      # Corre os testes unitários e de integração da API e falha abaixo dos limiares de cobertura.
+      - name: Testes de integração, com cobertura
+        run: pnpm test:coverage
 
   docker:
     name: Serviços Docker (verificação do ambiente de desenvolvimento)
@@ -142,6 +159,9 @@ jobs:
 
       - name: Preparar o ficheiro de ambiente de exemplo
         run: cp .env.example .env
+
+      - name: Obter a imagem PostGIS (com novas tentativas e fonte alternativa)
+        run: bash infra/docker/pull-postgis.sh
 
       - name: Arrancar os serviços e verificar PostGIS, MinIO e Mailpit
         run: bash infra/docker/check.sh

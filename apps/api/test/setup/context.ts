@@ -29,10 +29,19 @@ export interface MinioInfo {
   readonly clientContainerId: string;
 }
 
+/** Ligação ao Mailpit arrancado pelo `globalSetup`. */
+export interface MailpitInfo {
+  /** Endereço SMTP, no formato de `SMTP_URL`. */
+  readonly smtpUrl: string;
+  /** API HTTP para ler as mensagens recebidas. */
+  readonly apiUrl: string;
+}
+
 /** Serviços de infraestrutura disponíveis nos testes de integração. */
 export interface TestInfrastructure {
   readonly postgres: PostgresInfo;
   readonly minio: MinioInfo;
+  readonly mailpit: MailpitInfo;
 }
 
 declare module 'vitest' {

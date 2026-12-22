@@ -1,0 +1,9 @@
+DROP TABLE "platform_roles";
+DROP TABLE "memberships";
+DROP TABLE "organizations";
+DROP TABLE "auth_tokens";
+DROP TABLE "sessions";
+DROP TABLE "users";
+DROP TYPE "auth_token_purpose";
+DROP TYPE "platform_role";
+DROP TYPE "organization_role";

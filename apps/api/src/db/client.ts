@@ -2,7 +2,7 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool, type QueryConfig } from 'pg';
 import * as schema from './schema';
 
-/** Cliente Drizzle da aplicação, tipado com o esquema (vazio até à BD-01). */
+/** Cliente Drizzle da aplicação, tipado com o esquema. */
 export type OrmClient = NodePgDatabase<typeof schema>;
 
 /**

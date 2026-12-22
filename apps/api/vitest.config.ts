@@ -7,24 +7,11 @@ import { defineConfig } from 'vitest/config';
  * da pasta `test`). Os testes com Testcontainers (ficheiros `*.integration.test.ts` da pasta `test`)
  * pertencem a `test/vitest.integration.config.ts`.
  *
- * Cobertura (`pnpm test:coverage`, que corre dentro de `apps/api`): no modo `projects` (`vitest.workspace.ts`) o Vitest
- * ignora o `coverage` de cada projeto, por isso a cobertura só vale quando este ficheiro é a configuração principal.
- * Mede apenas o que estes testes executam, sem base de dados.
- * Os limiares são um piso: ficam ligeiramente abaixo do valor medido e só devem subir.
- * Nunca se baixam para fazer passar uma alteração; excluir ficheiros da medição exige justificação na revisão.
+ * A cobertura mede-se com `vitest.coverage.config.ts`, em conjunto com os testes de integração.
  */
 export default defineConfig({
   test: {
     name: 'api-unit',
     include: ['src/**/*.test.ts', 'test/**/*.unit.test.ts'],
-    coverage: {
-      provider: 'v8',
-      include: ['src/**/*.ts'],
-      // `testing.ts` só contém utilitários de teste; o esquema vazio e os tipos não têm instruções.
-      exclude: ['src/**/*.test.ts', 'src/testing.ts', 'src/**/*.d.ts'],
-      reporter: ['text', 'html', 'lcov', 'json-summary'],
-      reportsDirectory: './coverage',
-      thresholds: { statements: 85, branches: 80, functions: 88, lines: 85 },
-    },
   },
 });

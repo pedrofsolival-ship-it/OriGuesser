@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Duplex } from 'node:stream';
+import cookie from '@fastify/cookie';
 import Fastify, {
   type FastifyBaseLogger,
   type FastifyInstance,
@@ -10,7 +11,10 @@ import { API_ERROR_HTTP_STATUS } from '@origuesser/shared';
 import type { AppConfig } from './config';
 import { createDatabase, type Database } from './db';
 import { ApiHttpError } from './errors';
+import { createBackgroundTasks } from './infra/background';
+import { createSmtpMailer, type Mailer } from './infra/mail';
 import { apiModules, type ApiModule } from './modules';
+import { registerCsrfProtection } from './plugins/csrf';
 import {
   registerErrorHandling,
   sendErrorResponse,
@@ -50,6 +54,8 @@ export interface BuildAppOptions {
    * A aplicação fica com a posse da ligação e fecha-a quando termina (`app.close()`).
    */
   readonly db?: Database;
+  /** Envio de e-mails; por omissão, SMTP com a configuração. A aplicação fecha-o quando termina. */
+  readonly mailer?: Mailer;
   /** Módulos de domínio a registar em `/api`; por omissão {@link apiModules}. */
   readonly modules?: readonly ApiModule[];
   /** Destino dos registos (pino); por omissão o `stdout`. Serve para os testes capturarem os registos. */
@@ -104,6 +110,8 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
     requestIdHeader: false,
     bodyLimit: BODY_LIMIT_BYTES,
     requestTimeout: config.requestTimeoutMs,
+    // Só se acredita no `X-Forwarded-For` enviado por estes proxies; sem nenhum, o cabeçalho é ignorado.
+    trustProxy: config.trustedProxies.length > 0 ? [...config.trustedProxies] : false,
     // O 503 embutido do Fastify durante o encerramento não segue o formato de erro: ver o hook onRequest.
     return503OnClosing: false,
     clientErrorHandler: handleClientError,
@@ -112,6 +120,12 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
     },
   };
   const app = Fastify(serverOptions).withTypeProvider<ZodTypeProvider>();
+
+  if (config.nodeEnv === 'production' && config.trustedProxies.length === 0) {
+    app.log.warn(
+      'TRUSTED_PROXIES is empty: behind a reverse proxy, all clients would share the same rate limits.',
+    );
+  }
 
   registerErrorHandling(app);
   registerZodValidation(app);
@@ -151,15 +165,23 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
         app.log.error({ err: error }, 'database pool error');
       },
     });
+  const mailer = options.mailer ?? createSmtpMailer(config);
+  const background = createBackgroundTasks(app.log);
   app.addHook('onClose', async () => {
+    // As tarefas em curso ainda precisam da base de dados e do correio.
+    // Metade do prazo de encerramento: sobra tempo para fechar o resto.
+    await background.drain(config.shutdownTimeoutMs / 2);
+    mailer.close();
     await db.close();
   });
 
   await app.register(healthRoutes, { db });
   await app.register(
     async (api) => {
+      registerCsrfProtection(api, config.appOrigin);
+      await api.register(cookie);
       for (const module of options.modules ?? apiModules) {
-        await api.register(module, { db });
+        await api.register(module, { db, config, mailer, background });
       }
     },
     { prefix: API_PREFIX },

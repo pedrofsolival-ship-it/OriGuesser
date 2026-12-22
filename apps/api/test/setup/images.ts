@@ -6,6 +6,7 @@
  * | `TEST_POSTGIS_IMAGE`    | PostgreSQL com PostGIS               | espelho do Google (sem limite de pedidos anónimos) |
  * | `TEST_MINIO_IMAGE`      | MinIO (armazenamento compatível S3)  | Chainguard, fixada por digest (decisão P33) |
  * | `TEST_MINIO_CLIENT`     | Cliente `mc` do MinIO                | Chainguard, fixada por digest (decisão P33) |
+ * | `TEST_MAILPIT_IMAGE`    | Mailpit (servidor SMTP de testes)    | GitHub, fixada por digest |
  * | `RYUK_CONTAINER_IMAGE`  | Ryuk (limpeza do Testcontainers)     | espelho do Google, mesma imagem do Docker Hub |
  *
  * O nome da última variável é o que a versão do `testcontainers` em uso lê (`reaper.js`).
@@ -22,6 +23,10 @@ export const DEFAULT_MINIO_IMAGE =
 export const DEFAULT_MINIO_CLIENT_IMAGE =
   'cgr.dev/chainguard/minio-client@sha256:cc80d38b740d9360db207fea5f07d138f91f18e7c145c82674e7cd75efe49cdb';
 
+/** Mailpit (mesmo digest do `docker-compose.dev.yml`). */
+export const DEFAULT_MAILPIT_IMAGE =
+  'ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721';
+
 /**
  * Ryuk 0.14.0, a versão que o `testcontainers` 12.2.3 usa por omissão, no espelho do Google.
  * O digest é o da imagem `testcontainers/ryuk:0.14.0` do Docker Hub (verificado com `docker pull`).
@@ -34,6 +39,7 @@ export interface TestImages {
   readonly postgis: string;
   readonly minio: string;
   readonly minioClient: string;
+  readonly mailpit: string;
   readonly ryuk: string;
 }
 
@@ -77,6 +83,7 @@ export function resolveTestImages(env: NodeJS.ProcessEnv = process.env): TestIma
     postgis: pick(env, 'TEST_POSTGIS_IMAGE', DEFAULT_POSTGIS_IMAGE),
     minio: pick(env, 'TEST_MINIO_IMAGE', DEFAULT_MINIO_IMAGE),
     minioClient: pick(env, 'TEST_MINIO_CLIENT', DEFAULT_MINIO_CLIENT_IMAGE),
+    mailpit: pick(env, 'TEST_MAILPIT_IMAGE', DEFAULT_MAILPIT_IMAGE),
     ryuk: pick(env, 'RYUK_CONTAINER_IMAGE', DEFAULT_RYUK_IMAGE),
   };
 }

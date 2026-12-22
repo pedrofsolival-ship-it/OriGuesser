@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 
 /** Níveis de registo aceites (os do pino, mais `silent`). */
@@ -16,6 +17,20 @@ export interface AppConfig {
   readonly port: number;
   /** Nível mínimo de registo (pino). */
   readonly logLevel: (typeof LOG_LEVELS)[number];
+  /**
+   * Origem pública da aplicação web (por exemplo `https://exemplo.pt`), sem caminho. É a única
+   * aceite nos pedidos que alteram estado (CSRF). Em produção tem de ser HTTPS.
+   */
+  readonly appOrigin: string;
+  /**
+   * Endereços ou redes (CIDR) dos proxies inversos de confiança. Sem isto, atrás de um proxy todos os
+   * clientes partilham o endereço do proxy e, portanto, os limites de pedidos.
+   */
+  readonly trustedProxies: readonly string[];
+  /** Servidor de e-mail (`smtp://` ou `smtps://`); contém credenciais e nunca deve ser registado. */
+  readonly smtpUrl: string;
+  /** Remetente dos e-mails: um endereço, ou `Nome <endereço>`. */
+  readonly mailFrom: string;
   /** URL de ligação ao PostgreSQL; contém credenciais e nunca deve ser registada nem devolvida. */
   readonly databaseUrl: string;
   /** Prazo máximo do encerramento ordenado, em milissegundos; depois disso o processo termina à força. */
@@ -48,6 +63,18 @@ export class ConfigError extends Error {
   }
 }
 
+function isSmtpUrl(value: string): boolean {
+  try {
+    const { protocol, hostname, username, password } = new URL(value);
+    // Lança se as credenciais estiverem mal codificadas.
+    decodeURIComponent(username);
+    decodeURIComponent(password);
+    return (protocol === 'smtp:' || protocol === 'smtps:') && hostname !== '';
+  } catch {
+    return false;
+  }
+}
+
 function isPostgresUrl(value: string): boolean {
   try {
     const { protocol, hostname } = new URL(value);
@@ -55,6 +82,29 @@ function isPostgresUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Devolve a origem normalizada de um URL HTTP(S) sem caminho, ou `undefined` se não o for. */
+function parseOrigin(value: string): string | undefined {
+  try {
+    const url = new URL(value);
+    const isBare = url.href === `${url.origin}/`;
+    return isBare && (url.protocol === 'https:' || url.protocol === 'http:')
+      ? url.origin
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Endereço IP ou rede CIDR. Recusa `/0`, que confiaria em qualquer cliente. */
+function isAddressOrNetwork(value: string): boolean {
+  const [address = '', prefix, ...rest] = value.split('/');
+  const version = isIP(address);
+  if (version === 0 || rest.length > 0) return false;
+  if (prefix === undefined) return true;
+  const bits = Number(prefix);
+  return /^\d{1,3}$/.test(prefix) && bits >= 1 && bits <= (version === 4 ? 32 : 128);
 }
 
 /** Inteiro não negativo (milissegundos) lido de texto, com um valor por omissão. */
@@ -71,33 +121,62 @@ function milliseconds(defaultValue: number, min = 0) {
     .default(defaultValue);
 }
 
-const EnvSchema = z.object({
-  NODE_ENV: z
-    .enum(NODE_ENVS, { error: `must be one of: ${NODE_ENVS.join(', ')}` })
-    .default('production'),
-  HOST: z.string().min(1, 'must not be empty').default('127.0.0.1'),
-  PORT: z
-    .string()
-    .regex(/^\d{1,5}$/, 'must be an integer between 1 and 65535')
-    .transform(Number)
-    .pipe(
-      z
-        .number()
-        .int()
-        .min(1, 'must be between 1 and 65535')
-        .max(65535, 'must be between 1 and 65535'),
-    )
-    .default(3000),
-  LOG_LEVEL: z
-    .enum(LOG_LEVELS, { error: `must be one of: ${LOG_LEVELS.join(', ')}` })
-    .default('info'),
-  SHUTDOWN_TIMEOUT_MS: milliseconds(8_000, 1),
-  REQUEST_TIMEOUT_MS: milliseconds(60_000),
-  DATABASE_STATEMENT_TIMEOUT_MS: milliseconds(15_000),
-  DATABASE_URL: z.string({ error: 'is required' }).refine(isPostgresUrl, {
-    error: 'must be a PostgreSQL URL (postgres://user:password@host:port/database)',
-  }),
-});
+const EnvSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(NODE_ENVS, { error: `must be one of: ${NODE_ENVS.join(', ')}` })
+      .default('production'),
+    HOST: z.string().min(1, 'must not be empty').default('127.0.0.1'),
+    PORT: z
+      .string()
+      .regex(/^\d{1,5}$/, 'must be an integer between 1 and 65535')
+      .transform(Number)
+      .pipe(
+        z
+          .number()
+          .int()
+          .min(1, 'must be between 1 and 65535')
+          .max(65535, 'must be between 1 and 65535'),
+      )
+      .default(3000),
+    LOG_LEVEL: z
+      .enum(LOG_LEVELS, { error: `must be one of: ${LOG_LEVELS.join(', ')}` })
+      .default('info'),
+    SHUTDOWN_TIMEOUT_MS: milliseconds(8_000, 1),
+    REQUEST_TIMEOUT_MS: milliseconds(60_000),
+    DATABASE_STATEMENT_TIMEOUT_MS: milliseconds(15_000),
+    APP_ORIGIN: z.string({ error: 'is required' }).transform((value, context) => {
+      const origin = parseOrigin(value);
+      if (origin !== undefined) return origin;
+      context.addIssue({
+        code: 'custom',
+        message: 'must be an http(s) origin without a path (https://example.com)',
+      });
+      return z.NEVER;
+    }),
+    SMTP_URL: z.string({ error: 'is required' }).refine(isSmtpUrl, {
+      error: 'must be an SMTP URL (smtps://user:password@host:port)',
+    }),
+    MAIL_FROM: z
+      .string({ error: 'is required' })
+      .regex(/^(?:[^<>@"\r\n]+ <[^\s<>@,]+@[^\s<>@,]+>|[^\s<>@,]+@[^\s<>@,]+)$/, {
+        error: 'must be an address or "Name <address>"',
+      }),
+    TRUSTED_PROXIES: z
+      .string()
+      .transform((value) => value.split(',').map((item) => item.trim()))
+      .refine((items) => items.every(isAddressOrNetwork), {
+        error: 'must be a comma-separated list of IP addresses or CIDR networks',
+      })
+      .default([]),
+    DATABASE_URL: z.string({ error: 'is required' }).refine(isPostgresUrl, {
+      error: 'must be a PostgreSQL URL (postgres://user:password@host:port/database)',
+    }),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.APP_ORIGIN.startsWith('https:'), {
+    path: ['APP_ORIGIN'],
+    error: 'must use https in production',
+  });
 
 /**
  * Valida as variáveis de ambiente e devolve a configuração da API.
@@ -128,6 +207,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     host: data.HOST,
     port: data.PORT,
     logLevel: data.LOG_LEVEL,
+    appOrigin: data.APP_ORIGIN,
+    trustedProxies: data.TRUSTED_PROXIES,
+    smtpUrl: data.SMTP_URL,
+    mailFrom: data.MAIL_FROM,
     databaseUrl: data.DATABASE_URL,
     shutdownTimeoutMs: data.SHUTDOWN_TIMEOUT_MS,
     requestTimeoutMs: data.REQUEST_TIMEOUT_MS,
