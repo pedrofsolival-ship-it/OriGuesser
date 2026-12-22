@@ -1,9 +1,9 @@
+import type { RoundResult } from '@origuesser/shared';
 import type { RefObject } from 'react';
 import { Button, ButtonLink } from '../../components/button';
 import pageStyles from '../../components/page.module.css';
 import { formatDistance, formatDuration, formatNumber } from '../../lib/format';
 import { useTranslation } from '../../lib/i18n';
-import type { RoundResult } from './game-client';
 import styles from './game-summary.module.css';
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
@@ -11,14 +11,22 @@ const sum = (values: readonly number[]) => values.reduce((total, value) => total
 /** Resumo final: total, médias e resultado de cada ronda. */
 export function GameSummary({
   results,
+  attribution,
   headingRef,
   onRestart,
 }: {
   results: readonly RoundResult[];
+  /** Autoria do mapa. */
+  attribution: string | null;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onRestart: () => void;
 }) {
   const { t } = useTranslation();
+  const distanceText = (meters: number | null) =>
+    meters === null ? t('game.no_guess') : formatDistance(meters);
+  // A média só conta as rondas com palpite.
+  const distances = results.flatMap(({ distanceMeters }) => distanceMeters ?? []);
+  const average = distances.length === 0 ? null : sum(distances) / distances.length;
   const max = sum(results.map((result) => result.maxPoints));
   return (
     <div className={`${pageStyles['page'] ?? ''} ${styles['summary'] ?? ''}`}>
@@ -37,7 +45,7 @@ export function GameSummary({
           <dl className={styles['figures']}>
             <div>
               <dt className={styles['label']}>{t('summary.average')}</dt>
-              <dd>{formatDistance(sum(results.map((r) => r.distanceMeters)) / results.length)}</dd>
+              <dd>{distanceText(average)}</dd>
             </div>
             <div>
               <dt className={styles['label']}>{t('summary.time')}</dt>
@@ -49,6 +57,7 @@ export function GameSummary({
             {t('challenges.title')}
           </ButtonLink>
           <p className={styles['muted']}>{t('summary.guest')}</p>
+          {attribution !== null && <p className={styles['muted']}>{attribution}</p>}
         </div>
         <table className={styles['table']} aria-label={t('summary.rounds')}>
           <thead>
@@ -63,7 +72,7 @@ export function GameSummary({
             {results.map((result) => (
               <tr key={result.round}>
                 <th scope="row">{result.round}</th>
-                <td>{formatDistance(result.distanceMeters)}</td>
+                <td>{distanceText(result.distanceMeters)}</td>
                 <td>{formatNumber(result.points)}</td>
                 <td>{formatDuration(result.elapsedSeconds)}</td>
               </tr>

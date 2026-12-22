@@ -1,9 +1,9 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { and, desc, eq, gt, isNull, lt, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm';
 import type { AppConfig } from '../../config';
 import type { OrmClient } from '../../db';
-import { sessions, users } from '../../db/schema';
+import { games, sessions, users } from '../../db/schema';
 import { generateToken, hashToken } from './tokens';
 
 /** Duração de uma sessão de conta, contada do login e sem renovação: 30 dias, em segundos. */
@@ -11,6 +11,9 @@ export const SESSION_TTL_SECONDS = 30 * 24 * 3_600;
 
 /** Sessões simultâneas por conta; ao iniciar outra, terminam as mais antigas. */
 export const MAX_SESSIONS_PER_USER = 20;
+
+/** Partidas de convidado apagadas em cada instrução da limpeza. */
+export const CLEANUP_BATCH_SIZE = 1_000;
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -33,6 +36,9 @@ export function sessionCookie(appOrigin: string): {
   };
 }
 
+/** Quem joga: uma conta ou uma sessão de convidado. */
+export type Player = { readonly userId: string } | { readonly guestSessionId: string };
+
 /** Operações sobre a sessão do pedido. */
 export interface SessionManager {
   /**
@@ -49,6 +55,15 @@ export interface SessionManager {
   ): Promise<boolean>;
   /** Conta com sessão válida neste pedido; `undefined` sem sessão, com sessão expirada ou de convidado. */
   currentUser(request: FastifyRequest): Promise<UserRow | undefined>;
+  /**
+   * Quem joga neste pedido: uma conta ou um convidado; `undefined` sem sessão válida. Uma partida pertence à
+   * sessão do convidado e desaparece com ela.
+   */
+  currentPlayer(request: FastifyRequest): Promise<Player | undefined>;
+  /** Inicia uma sessão de convidado, sem qualquer dado pessoal. */
+  startGuest(reply: FastifyReply): Promise<void>;
+  /** Apaga as sessões expiradas e, com as de convidado, as suas partidas. */
+  deleteExpired(): Promise<void>;
   /** Termina a sessão do pedido, se existir, e apaga o cookie. */
   end(request: FastifyRequest, reply: FastifyReply): Promise<void>;
 }
@@ -56,7 +71,7 @@ export interface SessionManager {
 /** Cria o gestor de sessões guardadas em PostgreSQL. */
 export function createSessionManager(
   orm: OrmClient,
-  config: Pick<AppConfig, 'appOrigin'>,
+  config: Pick<AppConfig, 'appOrigin' | 'guestSessionTtlSeconds'>,
 ): SessionManager {
   const cookie = sessionCookie(config.appOrigin);
 
@@ -71,6 +86,23 @@ export function createSessionManager(
   const requestTokenHash = (request: FastifyRequest): string | undefined => {
     const token = request.cookies[cookie.name];
     return token === undefined || token === '' ? undefined : hashToken(token);
+  };
+
+  // Só uma limpeza de cada vez: várias em simultâneo esperariam umas pelas outras e esgotariam as ligações.
+  let cleanup: Promise<void> | undefined;
+  const deleteExpiredInBatches = async (): Promise<void> => {
+    // As partidas primeiro e em lotes: uma só sessão pode ter milhares, demasiadas para uma única instrução.
+    for (;;) {
+      const expired = orm
+        .select({ id: games.id })
+        .from(games)
+        .innerJoin(sessions, eq(sessions.id, games.guestSessionId))
+        .where(lt(sessions.expiresAt, sql`now()`))
+        .limit(CLEANUP_BATCH_SIZE);
+      const { rowCount } = await orm.delete(games).where(inArray(games.id, expired));
+      if ((rowCount ?? 0) < CLEANUP_BATCH_SIZE) break;
+    }
+    await orm.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
   };
 
   return {
@@ -136,6 +168,41 @@ export function createSessionManager(
       if (row === undefined) return undefined;
       if (Date.now() - row.user.lastActiveAt.getTime() > DAY_MS) await touch(row.user.id);
       return row.user;
+    },
+
+    async currentPlayer(request) {
+      const tokenHash = requestTokenHash(request);
+      if (tokenHash === undefined) return undefined;
+      const [row] = await orm
+        .select({ sessionId: sessions.id, userId: sessions.userId })
+        .from(sessions)
+        .leftJoin(users, eq(users.id, sessions.userId))
+        .where(
+          and(
+            eq(sessions.tokenHash, tokenHash),
+            gt(sessions.expiresAt, sql`now()`),
+            isNull(users.deletedAt),
+          ),
+        );
+      if (row === undefined) return undefined;
+      return row.userId === null ? { guestSessionId: row.sessionId } : { userId: row.userId };
+    },
+
+    async startGuest(reply) {
+      const token = generateToken();
+      const maxAge = config.guestSessionTtlSeconds;
+      await orm.insert(sessions).values({
+        tokenHash: hashToken(token),
+        expiresAt: sql`now() + make_interval(secs => ${maxAge})`,
+      });
+      void reply.setCookie(cookie.name, token, { ...cookie.options, maxAge });
+    },
+
+    deleteExpired() {
+      cleanup ??= deleteExpiredInBatches().finally(() => {
+        cleanup = undefined;
+      });
+      return cleanup;
     },
 
     async end(request, reply) {

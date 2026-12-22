@@ -3,3 +3,6 @@
  * ficam em `infra/db/migrations` (ver `infra/db/README.md`).
  */
 export * from './core';
+export * from './game';
+export * from './maps';
+export * from './photos';

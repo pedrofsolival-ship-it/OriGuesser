@@ -6,4 +6,7 @@ interface Camera {
 }
 
 export const SIZE: { readonly width: number; readonly height: number };
+export const TITLE: string;
+export const DESCRIPTION: string;
+export const ORIGIN: { readonly lat: number; readonly lng: number };
 export const cameras: readonly Camera[];

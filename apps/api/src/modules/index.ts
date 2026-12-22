@@ -4,8 +4,11 @@ import type { AppConfig } from '../config';
 import type { Database } from '../db';
 import type { BackgroundTasks } from '../infra/background';
 import type { Mailer } from '../infra/mail';
+import type { ObjectStorage } from '../infra/storage';
 import type { ZodTypeProvider } from '../plugins/zod';
 import { authModule } from './auth';
+import { challengesModule } from './challenges';
+import { gamesModule } from './games';
 
 /** Dependências que a aplicação entrega a cada módulo de domínio. */
 export interface ApiModuleOptions {
@@ -13,6 +16,7 @@ export interface ApiModuleOptions {
   readonly config: AppConfig;
   readonly mailer: Mailer;
   readonly background: BackgroundTasks;
+  readonly storage: ObjectStorage;
 }
 
 /**
@@ -35,4 +39,4 @@ export interface ApiModuleOptions {
 export type ApiModule = FastifyPluginAsync<ApiModuleOptions, Server, ZodTypeProvider>;
 
 /** Módulos registados por omissão em `/api/*`. As tarefas seguintes acrescentam aqui o seu módulo. */
-export const apiModules: readonly ApiModule[] = [authModule];
+export const apiModules: readonly ApiModule[] = [authModule, challengesModule, gamesModule];

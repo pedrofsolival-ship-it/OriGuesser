@@ -1,6 +1,6 @@
-import type { LatLng } from '@origuesser/shared';
+import type { LatLng, RoundResult } from '@origuesser/shared';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import type { Game, GameClient, Round, RoundResult } from './game-client';
+import type { Game, GameClient, Round } from '../../lib/game-client';
 
 /** Estado de uma partida no ecrã. */
 export type GameState =
@@ -22,6 +22,7 @@ export type GameState =
       readonly results: readonly RoundResult[];
       readonly result: RoundResult;
       readonly loadingNext: boolean;
+      readonly nextFailed: boolean;
     }
   | { readonly phase: 'summary'; readonly game: Game; readonly results: readonly RoundResult[] };
 
@@ -34,6 +35,7 @@ type Action =
   | { readonly type: 'send_failed' }
   | { readonly type: 'result'; readonly result: RoundResult }
   | { readonly type: 'loading_next' }
+  | { readonly type: 'next_failed' }
   | { readonly type: 'finished' };
 
 /** Transições da partida. Uma ação que não faça sentido no estado atual é ignorada. */
@@ -70,10 +72,13 @@ export function gameReducer(state: GameState, action: Action): GameState {
             results: [...state.results, action.result],
             result: action.result,
             loadingNext: false,
+            nextFailed: false,
           }
         : state;
     case 'loading_next':
-      return state.phase === 'result' ? { ...state, loadingNext: true } : state;
+      return state.phase === 'result' ? { ...state, loadingNext: true, nextFailed: false } : state;
+    case 'next_failed':
+      return state.phase === 'result' ? { ...state, loadingNext: false, nextFailed: true } : state;
     case 'finished':
       return state.phase === 'result'
         ? { phase: 'summary', game: state.game, results: state.results }
@@ -111,12 +116,19 @@ export function useGame(client: GameClient, challengeId: string) {
     dispatch({ type: 'guess_chosen', guess });
   }, []);
 
-  const confirm = async () => {
-    if (state.phase !== 'guessing' || state.guess === undefined || state.sending) return;
+  /** Envia o palpite. Quando o tempo acaba (`timeUp`), termina a ronda mesmo sem palpite. */
+  const confirm = async (timeUp = false) => {
+    if (state.phase !== 'guessing' || state.sending) return;
+    // Sem palpite, só pode ter falhado um envio feito no fim do tempo: nesse caso, repete-se.
+    if (state.guess === undefined && !timeUp && !state.sendFailed) return;
     const current = attempt.current;
     dispatch({ type: 'sending' });
     try {
-      const result = await client.submitGuess(state.game.id, state.round.number, state.guess);
+      const result = await client.submitGuess(
+        state.game.id,
+        state.round.number,
+        state.guess ?? null,
+      );
       if (attempt.current === current) dispatch({ type: 'result', result });
     } catch {
       if (attempt.current === current) dispatch({ type: 'send_failed' });
@@ -136,7 +148,7 @@ export function useGame(client: GameClient, challengeId: string) {
       const following = await client.startRound(game.id, round.number + 1);
       if (attempt.current === current) dispatch({ type: 'round_started', game, round: following });
     } catch {
-      if (attempt.current === current) dispatch({ type: 'load_failed' });
+      if (attempt.current === current) dispatch({ type: 'next_failed' });
     }
   };
 

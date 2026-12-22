@@ -22,7 +22,7 @@ export interface MapImage {
 export interface OrienteeringMapViewProps {
   readonly image: MapImage;
   readonly guess?: LatLng | undefined;
-  /** Local correto. Quando existe, mostra-se também a linha até ao palpite e a vista ajusta-se aos dois. */
+  /** Local correto. Quando existe, a vista ajusta-se a ele e ao palpite, se houver, com uma linha entre os dois. */
   readonly target?: LatLng | undefined;
   /** Chamado com o ponto escolhido. Sem esta função, o mapa só se pode consultar. */
   readonly onGuess?: ((point: LatLng) => void) | undefined;
@@ -175,8 +175,13 @@ export function OrienteeringMapView({
       properties: {},
       geometry: { type: 'LineString', coordinates: points.map(toLngLat) },
     });
-    if (points.length > 0) {
-      const bounds = points.reduce((all, point) => all.extend(toLngLat(point)), new LngLatBounds());
+    // Uma ronda pode terminar sem palpite: nesse caso, mostra-se só o local correto.
+    const visible = target === undefined ? [] : [target, ...(guess === undefined ? [] : [guess])];
+    if (visible.length > 0) {
+      const bounds = visible.reduce(
+        (all, point) => all.extend(toLngLat(point)),
+        new LngLatBounds(),
+      );
       // Espaço para as marcas, os botões e a legenda, sem encolher demasiado o mapa num ecrã baixo.
       const { clientWidth, clientHeight } = map.getContainer();
       const x = Math.min(70, clientWidth / 5);

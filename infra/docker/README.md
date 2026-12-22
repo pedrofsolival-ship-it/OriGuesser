@@ -100,6 +100,28 @@ Para parar e apagar os dados (volumes `db-data` e `minio-data`):
 docker compose --env-file .env -f infra/docker/docker-compose.dev.yml down -v
 ```
 
+## Jogar localmente
+
+Com os serviços a funcionar e o `.env` criado a partir do `.env.example`, criar as tabelas e carregar a demonstração:
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+Depois, arrancar a API e o site, cada um no seu terminal, e abrir `http://localhost:5173`:
+
+```bash
+pnpm --filter @origuesser/api dev
+```
+
+```bash
+pnpm --filter @origuesser/web dev
+```
+
 ## Ligações úteis
 
 - PostgreSQL: `postgres://origuesser:<POSTGRES_PASSWORD>@127.0.0.1:5432/origuesser` (com os valores de exemplo, o utilizador e a base são `origuesser`).

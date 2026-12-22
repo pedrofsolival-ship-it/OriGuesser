@@ -29,6 +29,24 @@ export type {
   RegisterResponse,
 } from './auth';
 export {
+  ChallengeListResponseSchema,
+  ChallengeSchema,
+  MAX_ROUNDS,
+  RoundNumberSchema,
+} from './challenges';
+export type { Challenge, ChallengeListResponse } from './challenges';
+export {
+  GameMapSchema,
+  GameParamsSchema,
+  GameSchema,
+  GuessRequestSchema,
+  RoundParamsSchema,
+  RoundResultSchema,
+  RoundSchema,
+  StartGameRequestSchema,
+} from './game';
+export type { Game, GameMap, GuessRequest, Round, RoundResult, StartGameRequest } from './game';
+export {
   LatLngSchema,
   MAX_LATITUDE,
   MAX_LONGITUDE,

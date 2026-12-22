@@ -5,12 +5,10 @@ import {
   haversineMeters,
   type LatLng,
 } from '@origuesser/shared';
-import { cameras, SIZE } from '../../../demo/world.mjs';
-import { demoAsset } from '../../lib/demo-asset';
+import { cameras, DESCRIPTION, ORIGIN, SIZE, TITLE } from '../../../demo/world.mjs';
+import { demoAsset } from '../demo-asset';
 import type { GameClient } from './game-client';
 
-/** Canto inferior esquerdo do terreno fictício: um ponto no meio do Atlântico. */
-const ORIGIN: LatLng = { lat: 38, lng: -40 };
 const METERS_PER_DEGREE = (EARTH_MEAN_RADIUS_METERS * Math.PI) / 180;
 
 /** Converte metros no terreno (x para leste, y para norte) em coordenadas. */
@@ -24,6 +22,7 @@ function toLatLng(x: number, y: number): LatLng {
 const { width, height } = SIZE;
 const DEMO_MAP = {
   url: demoAsset('map.png'),
+  attribution: null,
   corners: [toLatLng(0, height), toLatLng(width, height), toLatLng(width, 0), toLatLng(0, 0)],
 } as const;
 
@@ -36,19 +35,30 @@ export function createDemoGameClient(now: () => number = () => performance.now()
     return camera;
   };
   return {
+    listChallenges: () =>
+      Promise.resolve([
+        { id: 'demo', title: TITLE, description: DESCRIPTION, roundCount: cameras.length },
+      ]),
     startGame(challengeId) {
       if (challengeId !== 'demo') return Promise.reject(new Error('Unknown challenge.'));
       startedAt.clear();
-      return Promise.resolve({ id: 'demo', roundCount: cameras.length, map: DEMO_MAP });
+      return Promise.resolve({
+        id: 'demo',
+        title: TITLE,
+        roundCount: cameras.length,
+        timeLimitSeconds: null,
+        map: DEMO_MAP,
+      });
     },
     startRound(_gameId, round) {
       const photoUrl = demoAsset(`photo-${String(cameraOf(round).id)}.jpg`);
       startedAt.set(round, now());
-      return Promise.resolve({ number: round, photoUrl });
+      return Promise.resolve({ number: round, photoUrl, elapsedSeconds: 0 });
     },
     submitGuess(_gameId, round, guess) {
       const camera = cameraOf(round);
       const target = toLatLng(camera.x, camera.y);
+      if (guess === null) return Promise.reject(new Error('The demo has no time limit.'));
       const distanceMeters = haversineMeters(guess, target);
       const elapsedSeconds = (now() - (startedAt.get(round) ?? now())) / 1000;
       const { points, maxPoints } = computeRoundScore(

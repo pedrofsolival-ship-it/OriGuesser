@@ -3,8 +3,6 @@
  * inferidos), formato de erro da API, distância geodésica, tipos de
  * georreferenciação e chaves de tradução tipadas, partilhados pela aplicação
  * web e pela API. Convenções: `docs/adr/0002-convencoes-dos-contratos.md`.
- *
- * O módulo `scoring/` ainda não exporta nada (tarefa JOG-01).
  */
 
 /** Nome do pacote; prova que `@origuesser/shared` pode ser importado em todo o *workspace*. */
@@ -81,6 +79,32 @@ export type {
   RegisterResponse,
 } from './contracts';
 
+// Desafios e partidas.
+export {
+  ChallengeListResponseSchema,
+  ChallengeSchema,
+  GameMapSchema,
+  GameParamsSchema,
+  GameSchema,
+  GuessRequestSchema,
+  MAX_ROUNDS,
+  RoundNumberSchema,
+  RoundParamsSchema,
+  RoundResultSchema,
+  RoundSchema,
+  StartGameRequestSchema,
+} from './contracts';
+export type {
+  Challenge,
+  ChallengeListResponse,
+  Game,
+  GameMap,
+  GuessRequest,
+  Round,
+  RoundResult,
+  StartGameRequest,
+} from './contracts';
+
 // Formato de erro da API.
 export {
   API_ERROR_CODES,
@@ -98,9 +122,15 @@ export type { ApiErrorBody, ApiErrorCode, ValidationErrorDetails, ValidationIssu
 // Distância geodésica.
 export { EARTH_MEAN_RADIUS_METERS, haversineMeters } from './geo';
 
-// Georreferenciação (apenas tipos; a lógica é da tarefa MAP-01).
-export { ControlPointSchema } from './georef';
-export type { ControlPoint, GeoTransform } from './georef';
+// Georreferenciação.
+export {
+  ControlPointSchema,
+  fitAffine,
+  GeoreferencingError,
+  imageCorners,
+  MIN_CONTROL_POINTS,
+} from './georef';
+export type { ControlPoint, GeoTransform, ImageCorners } from './georef';
 
 // Chaves de tradução tipadas.
 export {

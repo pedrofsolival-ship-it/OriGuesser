@@ -1,0 +1,14 @@
+DROP TABLE "guesses";
+DROP TABLE "game_rounds";
+DROP TABLE "games";
+DROP TABLE "challenge_photos";
+DROP TABLE "challenges";
+DROP TABLE "scoring_configs";
+DROP FUNCTION "scoring_configs_reject_update"();
+DROP TABLE "photos";
+DROP TABLE "map_control_points";
+DROP TABLE "orienteering_maps";
+DROP TYPE "challenge_visibility";
+DROP TYPE "photo_status";
+DROP TYPE "photo_position_source";
+DROP TYPE "map_standard";

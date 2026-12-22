@@ -4,6 +4,12 @@
  */
 export const SIZE = { width: 400, height: 300 };
 
+export const TITLE = 'Demonstração · Campus fictício';
+export const DESCRIPTION = 'Local e imagens gerados por computador.';
+
+/** Canto sudoeste do terreno, em WGS84: um ponto no meio do Atlântico. */
+export const ORIGIN = { lat: 38, lng: -40 };
+
 const rect = (x1, y1, x2, y2) => [
   [x1, y1],
   [x2, y1],

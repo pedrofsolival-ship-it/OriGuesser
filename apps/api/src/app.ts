@@ -13,6 +13,7 @@ import { createDatabase, type Database } from './db';
 import { ApiHttpError } from './errors';
 import { createBackgroundTasks } from './infra/background';
 import { createSmtpMailer, type Mailer } from './infra/mail';
+import { createS3Storage, type ObjectStorage } from './infra/storage';
 import { apiModules, type ApiModule } from './modules';
 import { registerCsrfProtection } from './plugins/csrf';
 import {
@@ -56,6 +57,8 @@ export interface BuildAppOptions {
   readonly db?: Database;
   /** Envio de e-mails; por omissão, SMTP com a configuração. A aplicação fecha-o quando termina. */
   readonly mailer?: Mailer;
+  /** Armazenamento das imagens; por omissão, o da configuração. */
+  readonly storage?: ObjectStorage;
   /** Módulos de domínio a registar em `/api`; por omissão {@link apiModules}. */
   readonly modules?: readonly ApiModule[];
   /** Destino dos registos (pino); por omissão o `stdout`. Serve para os testes capturarem os registos. */
@@ -166,6 +169,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
       },
     });
   const mailer = options.mailer ?? createSmtpMailer(config);
+  const storage = options.storage ?? createS3Storage(config.storage);
   const background = createBackgroundTasks(app.log);
   app.addHook('onClose', async () => {
     // As tarefas em curso ainda precisam da base de dados e do correio.
@@ -181,7 +185,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
       registerCsrfProtection(api, config.appOrigin);
       await api.register(cookie);
       for (const module of options.modules ?? apiModules) {
-        await api.register(module, { db, config, mailer, background });
+        await api.register(module, { db, config, mailer, background, storage });
       }
     },
     { prefix: API_PREFIX },
