@@ -4,7 +4,7 @@ import { DEFAULT_THEME, themes } from './themes/index';
 export * from './tokens';
 export * from './css';
 export * from './themes/index';
-export { devNeutralLight, devNeutralDark } from './themes/dev-neutral';
+export { balizaDark, balizaLight } from './themes/baliza';
 
-/** Stylesheet of the provisional development themes (light default, dark via data-theme). */
-export const devNeutralCss: string = /* @__PURE__ */ generateCss(themes, DEFAULT_THEME);
+/** Application stylesheet: light, or dark by system preference; `data-theme` overrides both. */
+export const themeCss: string = /* @__PURE__ */ generateCss(themes, DEFAULT_THEME, 'dark');

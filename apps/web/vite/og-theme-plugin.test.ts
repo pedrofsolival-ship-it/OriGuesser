@@ -1,4 +1,4 @@
-import { THEME_ATTRIBUTE, THEME_NAMES, devNeutralCss } from '@origuesser/theme';
+import { THEME_ATTRIBUTE, THEME_NAMES, themeCss } from '@origuesser/theme';
 import { describe, expect, it } from 'vitest';
 import {
   THEME_CSS_MODULE_ID,
@@ -18,8 +18,8 @@ describe('ogTheme plugin', () => {
     expect(THEME_CSS_MODULE_ID.endsWith('.css')).toBe(true);
     const resolved = call('resolveId', THEME_CSS_MODULE_ID) as string;
     expect(resolved).toBeTypeOf('string');
-    expect(await call('load', resolved)).toBe(devNeutralCss);
-    expect(devNeutralCss).toContain('--og-');
+    expect(await call('load', resolved)).toBe(themeCss);
+    expect(themeCss).toContain('--og-');
   });
 
   it('ignores other modules', async () => {
@@ -71,7 +71,7 @@ describe('theme boot script', () => {
     expect(hostile).toContain('\\u003c/script>');
   });
 
-  it('does not use prefers-color-scheme (UI-14)', () => {
+  it('leaves prefers-color-scheme to the stylesheet', () => {
     expect(script).not.toContain('prefers-color-scheme');
   });
 });

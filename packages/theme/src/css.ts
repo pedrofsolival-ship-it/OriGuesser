@@ -23,12 +23,12 @@ export function themeToCssVars(tokens: ThemeTokens): Record<string, string> {
   return vars;
 }
 
-function block(selector: string, theme: ThemeDefinition): string {
+function block(selector: string, theme: ThemeDefinition, indent = ''): string {
   const lines = [
     `  color-scheme: ${theme.colorScheme};`,
     ...Object.entries(themeToCssVars(theme.tokens)).map(([n, v]) => `  ${n}: ${v};`),
   ];
-  return `${selector} {\n${lines.join('\n')}\n}`;
+  return `${selector} {\n${lines.join('\n')}\n}`.replace(/^/gm, indent);
 }
 
 /**
@@ -37,12 +37,12 @@ function block(selector: string, theme: ThemeDefinition): string {
  * follows under `[data-theme="name"]`, so the key order of `themes` never changes the result.
  * A reduced-motion block zeroes every duration.
  *
- * Prepared for UI-14: an `@media (prefers-color-scheme: dark)` block can target
- * `:root:not([data-theme])` without touching the explicit `data-theme` selectors.
+ * When `systemDarkTheme` is given, a page without `data-theme` uses it if the system prefers dark.
  */
 export function generateCss<N extends string>(
   themes: Record<N, ThemeDefinition>,
   defaultTheme: N,
+  systemDarkTheme?: N,
 ): string {
   const others = (Object.keys(themes) as N[]).filter((n) => n !== defaultTheme).sort();
   const blocks = [
@@ -52,6 +52,10 @@ export function generateCss<N extends string>(
     ),
     ...others.map((n) => block(`[${THEME_ATTRIBUTE}="${n}"]`, themes[n])),
   ];
+  if (systemDarkTheme !== undefined) {
+    const dark = block(`:root:not([${THEME_ATTRIBUTE}])`, themes[systemDarkTheme], '  ');
+    blocks.push(`@media (prefers-color-scheme: dark) {\n${dark}\n}`);
+  }
   const zeroed = TOKEN_PATHS.filter((p) => p.startsWith('motion.duration.'))
     .map((p) => `    ${tokenPathToCssVar(p)}: 0ms;`)
     .join('\n');
