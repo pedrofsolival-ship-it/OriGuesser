@@ -20,10 +20,7 @@ export const photoStatus = pgEnum('photo_status', ['pending', 'approved', 'rejec
 /** Origem da posição: dados EXIF ou marcação manual no mapa. */
 export const photoPositionSource = pgEnum('photo_position_source', ['exif', 'manual']);
 
-/**
- * Fotografias (BD-03, primeira parte). As regiões de desfocagem e o histórico de moderação entram com o
- * carregamento de fotografias (FOT-01 e FOT-05).
- */
+/** Fotografias (BD-03). O histórico de moderação entra com a moderação (ADM-02). */
 export const photos = pgTable(
   'photos',
   {
@@ -59,6 +56,29 @@ export const photos = pgTable(
     check(
       'photos_heading_range',
       sql`${table.headingDegrees} >= 0 and ${table.headingDegrees} <= 360`,
+    ),
+  ],
+);
+
+/** Retângulos a desfocar, em frações da imagem com a orientação corrigida (P13). */
+export const photoBlurRegions = pgTable(
+  'photo_blur_regions',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    photoId: uuid()
+      .notNull()
+      .references(() => photos.id, { onDelete: 'cascade' }),
+    x: doublePrecision().notNull(),
+    y: doublePrecision().notNull(),
+    width: doublePrecision().notNull(),
+    height: doublePrecision().notNull(),
+  },
+  (table) => [
+    index().on(table.photoId),
+    check(
+      'photo_blur_regions_fractions',
+      sql`${table.x} between 0 and 1 and ${table.y} between 0 and 1
+        and ${table.width} > 0 and ${table.width} <= 1 and ${table.height} > 0 and ${table.height} <= 1`,
     ),
   ],
 );

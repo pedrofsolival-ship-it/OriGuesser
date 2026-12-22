@@ -80,5 +80,7 @@ export type {
   ScoringConfigId,
   UserId,
 } from './ids';
+export { BlurRegionSchema, BlurRegionsSchema, MAX_BLUR_REGIONS } from './photos';
+export type { BlurRegion } from './photos';
 export { isUserRole, USER_ROLES, UserRoleSchema } from './roles';
 export type { UserRole } from './roles';

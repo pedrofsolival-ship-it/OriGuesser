@@ -15,6 +15,8 @@ export interface ObjectStorage {
   get(key: string): Promise<StoredObject>;
   /** Guarda um objeto, substituindo o que existir com a mesma chave. */
   put(key: string, body: Uint8Array<ArrayBuffer>, contentType: string): Promise<void>;
+  /** Apaga um objeto; sem efeito se ele não existir. */
+  delete(key: string): Promise<void>;
 }
 
 const TIMEOUT_MS = 10_000;
@@ -55,6 +57,10 @@ export function createS3Storage(config: AppConfig['storage']): ObjectStorage {
         body,
         headers: { 'content-type': contentType },
       });
+      await response.body?.cancel();
+    },
+    async delete(key) {
+      const response = await request(key, { method: 'DELETE' });
       await response.body?.cancel();
     },
   };

@@ -5,18 +5,12 @@ import {
   type ControlPoint,
   type LatLng,
 } from '@origuesser/shared';
-import { and, eq } from 'drizzle-orm';
 import { cameras, DESCRIPTION, ORIGIN, SIZE, TITLE } from '../../web/demo/world.mjs';
 import type { OrmClient } from '../src/db';
-import {
-  challengePhotos,
-  challenges,
-  orienteeringMaps,
-  photos,
-  scoringConfigs,
-} from '../src/db/schema';
+import { challengePhotos, challenges, orienteeringMaps, photos } from '../src/db/schema';
 import type { ObjectStorage } from '../src/infra/storage';
 import { setControlPoints } from '../src/modules/maps/control-points';
+import { ensureScoringConfig } from './scoring';
 
 /** Identificadores fixos: repetir o comando atualiza os mesmos registos. */
 export const DEMO_MAP_ID = 'de300000-0000-4000-8000-000000000001';
@@ -95,26 +89,13 @@ export async function seedDemo(orm: OrmClient, storage: ObjectStorage): Promise<
         .onConflictDoUpdate({ target: photos.id, set: photo });
     }
 
-    await tx.insert(scoringConfigs).values(DEFAULT_SCORING_CONFIG).onConflictDoNothing();
-    const [scoring] = await tx
-      .select({ id: scoringConfigs.id })
-      .from(scoringConfigs)
-      .where(
-        and(
-          eq(scoringConfigs.strategy, DEFAULT_SCORING_CONFIG.strategy),
-          eq(scoringConfigs.version, DEFAULT_SCORING_CONFIG.version),
-          eq(scoringConfigs.params, DEFAULT_SCORING_CONFIG.params),
-        ),
-      );
-    if (scoring === undefined) throw new Error('The scoring configuration was not created.');
-
     const challenge = {
       title: TITLE,
       description: DESCRIPTION,
       mapId: DEMO_MAP_ID,
       visibility: 'public' as const,
       roundCount: cameras.length,
-      scoringConfigId: scoring.id,
+      scoringConfigId: await ensureScoringConfig(tx, DEFAULT_SCORING_CONFIG),
     };
     await tx
       .insert(challenges)

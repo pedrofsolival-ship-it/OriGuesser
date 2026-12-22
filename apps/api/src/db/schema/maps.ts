@@ -29,8 +29,11 @@ export const orienteeringMaps = pgTable(
     organizationId: uuid().references(() => organizations.id, { onDelete: 'restrict' }),
     /** Autoria e licença, a mostrar junto do mapa. */
     attribution: text(),
-    /** Chave da imagem no armazenamento de objetos. */
+    /** Chave do ficheiro original (privado); nula nos mapas sem original guardado. */
+    originalKey: text(),
+    /** Chave da imagem a publicar. */
     imageKey: text().notNull(),
+    /** Dimensões da imagem a que se referem os pontos de controlo: a original. */
     widthPx: integer().notNull(),
     heightPx: integer().notNull(),
     /**

@@ -37,6 +37,7 @@ function createFakeStorage() {
       return Promise.resolve({ body, contentType: state.contentType, size: 5 });
     },
     put: () => Promise.resolve(),
+    delete: () => Promise.resolve(),
   };
   return { storage, requested, state };
 }
