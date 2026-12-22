@@ -1,4 +1,4 @@
-import { normalizeIP } from '@fastify/rate-limit';
+import { normalizeIP, type CreateRateLimitOptions } from '@fastify/rate-limit';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ApiHttpError } from '../../errors';
 
@@ -14,18 +14,38 @@ const MINUTE_MS = 60_000;
  * Limites da autenticação. Contam-se em memória, por processo: a produção tem uma só instância
  * da API (P22). Com várias, é preciso um armazenamento partilhado.
  *
- * - `*PerIp`: folgados, porque um clube ou uma escola partilham um endereço. No login só contam as
- *   tentativas falhadas.
- * - `loginPerIpAndEmail`: trava quem insiste numa conta.
- * - `loginPerEmail`: trava um ataque distribuído a uma conta. É mais alto do que
- *   `loginPerIpAndEmail` permite numa hora, para que um só endereço não consiga bloquear a conta de outra pessoa.
+ * «Endereço» é um IPv4 ou uma rede IPv6 /64 (um cliente). «Rede» é um IPv4 ou uma rede IPv6 /48, porque
+ * um só cliente pode dispor de milhares de /64. Os limites por endereço são folgados: um clube ou uma escola
+ * partilham um endereço.
+ *
+ * Só contam as tentativas de login falhadas:
+ * - `loginPerNetworkAndEmail`: trava quem insiste numa conta. É o primeiro a ser verificado, para que as
+ *   tentativas já recusadas não gastem o limite do endereço, que é de todos os que o partilham.
+ * - `loginPerIp` e `loginPerNetwork`: travam quem experimenta muitas contas.
+ * - `loginPerEmail`: trava um ataque distribuído a uma conta. Uma só rede não o consegue esgotar (40 por
+ *   hora), mas muitas redes sim, e nesse caso o dono também fica impedido de entrar com palavra-passe
+ *   até uma hora. É um risco aceite: a alternativa seria não limitar esse ataque.
+ *
+ * Contam todas as tentativas, ou só os sucessos:
+ * - `loginTotalPerIp`: limita o trabalho do argon2id que um endereço pode pedir.
+ * - `loginSuccessPerEmail`: limita as sessões criadas. Só quem sabe a palavra-passe o consegue gastar.
  */
 export const AUTH_RATE_LIMITS = {
   registerPerIp: { max: 40, timeWindow: 60 * MINUTE_MS },
+  registerPerNetwork: { max: 400, timeWindow: 60 * MINUTE_MS },
+  loginPerNetworkAndEmail: { max: 10, timeWindow: 15 * MINUTE_MS },
   loginPerIp: { max: 60, timeWindow: 15 * MINUTE_MS },
-  loginPerIpAndEmail: { max: 10, timeWindow: 15 * MINUTE_MS },
+  loginPerNetwork: { max: 600, timeWindow: 15 * MINUTE_MS },
   loginPerEmail: { max: 100, timeWindow: 60 * MINUTE_MS },
+  loginTotalPerIp: { max: 300, timeWindow: 15 * MINUTE_MS },
+  loginSuccessPerEmail: { max: 30, timeWindow: 60 * MINUTE_MS },
 } as const satisfies Record<string, RateLimit>;
+
+/**
+ * Número de chaves guardadas por limite. Quando se esgota, perde-se a contagem mais antiga; com um valor
+ * baixo, bastaria usar muitas chaves novas para apagar um bloqueio.
+ */
+const MAX_TRACKED_KEYS = 100_000;
 
 /** Limitador de um pedido. */
 export interface Limiter {
@@ -35,9 +55,14 @@ export interface Limiter {
   refund(request: FastifyRequest): Promise<void>;
 }
 
-/** Endereço do cliente; em IPv6 conta a rede /64, que costuma pertencer a um só cliente. */
+/** Endereço do cliente: IPv4 ou rede IPv6 /64. */
 export function clientKey(request: FastifyRequest): string {
-  return normalizeIP(request.ip);
+  return normalizeIP(request.ip, 64);
+}
+
+/** Rede do cliente: IPv4 ou rede IPv6 /48. */
+export function networkKey(request: FastifyRequest): string {
+  return normalizeIP(request.ip, 48);
 }
 
 /** Cria um limitador. Requer o plugin `@fastify/rate-limit` registado na instância. */
@@ -46,10 +71,13 @@ export function createLimiter(
   name: keyof typeof AUTH_RATE_LIMITS,
   key: (request: FastifyRequest) => string,
 ): Limiter {
-  const check = app.createRateLimit({
+  // `cache` funciona, mas falta nos tipos desta função. No registo do plugin não serve: os limitadores não a herdam.
+  const options: CreateRateLimitOptions & { cache: number } = {
     ...AUTH_RATE_LIMITS[name],
     keyGenerator: (request) => `${name}:${key(request)}`,
-  });
+    cache: MAX_TRACKED_KEYS,
+  };
+  const check = app.createRateLimit(options);
   return {
     async consume(request) {
       const result = await check(request);

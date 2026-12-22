@@ -117,6 +117,12 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   };
   const app = Fastify(serverOptions).withTypeProvider<ZodTypeProvider>();
 
+  if (config.nodeEnv === 'production' && config.trustedProxies.length === 0) {
+    app.log.warn(
+      'TRUSTED_PROXIES is empty: behind a reverse proxy, all clients would share the same rate limits.',
+    );
+  }
+
   registerErrorHandling(app);
   registerZodValidation(app);
   // Só `application/json` é aceite: sem o analisador de texto simples, um corpo `text/plain`

@@ -28,7 +28,11 @@ export async function verifyPassword(
   passwordHash: string | null | undefined,
   password: string,
 ): Promise<boolean> {
-  decoyHash ??= hashPassword(randomBytes(32).toString('base64url'));
+  decoyHash ??= hashPassword(randomBytes(32).toString('base64url')).catch((error: unknown) => {
+    // Uma falha passageira (por exemplo, falta de memória) não pode impedir todos os logins seguintes.
+    decoyHash = undefined;
+    throw error;
+  });
   // Espera sempre pelo hash fictício, para o primeiro pedido não ser diferente dos seguintes.
   const decoy = await decoyHash;
   const matches = await verify(passwordHash ?? decoy, normalize(password));

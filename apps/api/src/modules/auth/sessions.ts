@@ -1,13 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { and, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, notInArray, sql } from 'drizzle-orm';
 import type { AppConfig } from '../../config';
 import type { OrmClient } from '../../db';
 import { sessions, users } from '../../db/schema';
 
 /** Duração de uma sessão de conta, contada do login e sem renovação: 30 dias, em segundos. */
 export const SESSION_TTL_SECONDS = 30 * 24 * 3_600;
+
+/** Sessões simultâneas por conta; ao iniciar outra, terminam as mais antigas. */
+export const MAX_SESSIONS_PER_USER = 20;
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -40,8 +43,15 @@ export interface SessionManager {
   /**
    * Inicia uma sessão com um token novo e termina a que o pedido trouxer (rotação): um token
    * conhecido antes do login nunca passa a dar acesso à conta.
+   *
+   * @param user Conta tal como foi lida ao verificar as credenciais.
+   * @returns `false`, sem iniciar sessão, se entretanto a palavra-passe mudou ou a conta foi apagada.
    */
-  start(request: FastifyRequest, reply: FastifyReply, userId: string): Promise<void>;
+  start(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    user: Pick<UserRow, 'id' | 'passwordHash'>,
+  ): Promise<boolean>;
   /** Conta com sessão válida neste pedido; `undefined` sem sessão, com sessão expirada ou de convidado. */
   currentUser(request: FastifyRequest): Promise<UserRow | undefined>;
   /** Termina a sessão do pedido, se existir, e apaga o cookie. */
@@ -69,22 +79,49 @@ export function createSessionManager(
   };
 
   return {
-    async start(request, reply, userId) {
+    async start(request, reply, user) {
       const token = randomBytes(32).toString('base64url');
       const previous = requestTokenHash(request);
-      await orm.transaction(async (tx) => {
+      const started = await orm.transaction(async (tx) => {
+        // Bloqueia a conta: uma mudança de palavra-passe ou um apagamento em simultâneo ou já terminou (e
+        // a condição falha) ou espera por esta sessão e apaga-a.
+        const [current] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.id, user.id),
+              isNull(users.deletedAt),
+              sql`${users.passwordHash} is not distinct from ${user.passwordHash}`,
+            ),
+          )
+          .for('update');
+        if (current === undefined) return false;
+
         if (previous !== undefined) {
           await tx.delete(sessions).where(eq(sessions.tokenHash, previous));
         }
+        const newest = tx
+          .select({ id: sessions.id })
+          .from(sessions)
+          .where(and(eq(sessions.userId, user.id), gt(sessions.expiresAt, sql`now()`)))
+          .orderBy(desc(sessions.createdAt))
+          .limit(MAX_SESSIONS_PER_USER - 1);
+        await tx
+          .delete(sessions)
+          .where(and(eq(sessions.userId, user.id), notInArray(sessions.id, newest)));
         await tx.insert(sessions).values({
           tokenHash: hashToken(token),
-          userId,
+          userId: user.id,
           // Relógio da base de dados, o mesmo que decide se a sessão expirou.
           expiresAt: sql`now() + make_interval(secs => ${SESSION_TTL_SECONDS})`,
         });
+        return true;
       });
-      await touch(userId);
+      if (!started) return false;
+      await touch(user.id);
       void reply.setCookie(cookie.name, token, { ...cookie.options, maxAge: SESSION_TTL_SECONDS });
+      return true;
     },
 
     async currentUser(request) {

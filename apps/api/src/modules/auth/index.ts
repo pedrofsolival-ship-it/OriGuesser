@@ -15,9 +15,10 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { users } from '../../db/schema';
 import { ApiHttpError } from '../../errors';
+import type { ZodTypeProvider } from '../../plugins/zod';
 import type { ApiModule } from '..';
 import { hashPassword, verifyPassword } from './password';
-import { clientKey, createLimiter } from './rate-limits';
+import { clientKey, createLimiter, networkKey } from './rate-limits';
 import { createSessionManager, type UserRow } from './sessions';
 
 function toCurrentUser(user: UserRow): CurrentUserResponse {
@@ -29,6 +30,11 @@ function toCurrentUser(user: UserRow): CurrentUserResponse {
       displayName: user.displayName,
     },
   };
+}
+
+/** Erro único de login: não distingue os motivos (ver {@link authModule}). */
+function invalidCredentials(): ApiHttpError {
+  return new ApiHttpError('unauthorized', 'Invalid credentials or unverified e-mail.');
 }
 
 /**
@@ -48,14 +54,21 @@ export const authModule: ApiModule = async (app, { db, config }) => {
   // O corpo já foi validado quando estas chaves são calculadas (dentro do handler).
   const emailKey = (request: FastifyRequest): string =>
     (request.body as LoginRequest).email.toLowerCase();
-  const registerPerIp = createLimiter(app, 'registerPerIp', clientKey);
-  const loginLimiters = [
-    createLimiter(app, 'loginPerIp', clientKey),
+  const registerLimiters = [
+    createLimiter(app, 'registerPerIp', clientKey),
+    createLimiter(app, 'registerPerNetwork', networkKey),
+  ];
+  const loginTotalPerIp = createLimiter(app, 'loginTotalPerIp', clientKey);
+  const loginSuccessPerEmail = createLimiter(app, 'loginSuccessPerEmail', emailKey);
+  // A ordem importa: ver `AUTH_RATE_LIMITS`.
+  const failedLoginLimiters = [
     createLimiter(
       app,
-      'loginPerIpAndEmail',
-      (request) => `${clientKey(request)}|${emailKey(request)}`,
+      'loginPerNetworkAndEmail',
+      (request) => `${networkKey(request)}|${emailKey(request)}`,
     ),
+    createLimiter(app, 'loginPerIp', clientKey),
+    createLimiter(app, 'loginPerNetwork', networkKey),
     createLimiter(app, 'loginPerEmail', emailKey),
   ];
 
@@ -80,7 +93,7 @@ export const authModule: ApiModule = async (app, { db, config }) => {
       },
     },
     async (request, reply) => {
-      await registerPerIp.consume(request);
+      for (const limiter of registerLimiters) await limiter.consume(request);
       const { email, password, displayName } = request.body;
       // O hash calcula-se sempre, para o tempo de resposta não depender de a conta existir.
       const passwordHash = await hashPassword(password);
@@ -111,35 +124,51 @@ export const authModule: ApiModule = async (app, { db, config }) => {
     },
     async (request, reply) => {
       // Conta antes de verificar e devolve em caso de sucesso: tentativas simultâneas não escapam.
-      for (const limiter of loginLimiters) await limiter.consume(request);
+      for (const limiter of failedLoginLimiters) await limiter.consume(request);
+      await loginTotalPerIp.consume(request);
 
       const { email, password } = request.body;
       const [user] = await db.orm.select().from(users).where(eq(users.email, email));
       const passwordMatches = await verifyPassword(user?.passwordHash, password);
       if (user === undefined || !passwordMatches || user.emailVerifiedAt === null) {
-        throw new ApiHttpError('unauthorized', 'Invalid credentials or unverified e-mail.');
+        throw invalidCredentials();
       }
+      for (const limiter of failedLoginLimiters) await limiter.refund(request);
 
-      await sessions.start(request, reply, user.id);
-      for (const limiter of loginLimiters) await limiter.refund(request);
+      await loginSuccessPerEmail.consume(request);
+      // Falso se a palavra-passe mudou ou a conta foi apagada desde a leitura acima.
+      if (!(await sessions.start(request, reply, user))) throw invalidCredentials();
       return toCurrentUser(user);
     },
   );
 
-  app.post(
-    '/auth/logout',
-    {
-      schema: {
-        tags: ['auth'],
-        summary: 'Terminar a sessão (sem efeito se não houver sessão)',
-        response: { 204: z.null(), 403: ApiErrorBodySchema },
+  await app.register((scope, _options, done) => {
+    // Muitos clientes HTTP enviam `Content-Type: application/json` sem corpo; terminar a sessão não pode falhar por isso.
+    const parseJson = scope.getDefaultJsonParser('error', 'error');
+    scope.addContentTypeParser(
+      'application/json',
+      { parseAs: 'string' },
+      (request, body: string, parsed) => {
+        if (body === '') parsed(null, undefined);
+        else void parseJson(request, body, parsed);
       },
-    },
-    async (request, reply) => {
-      await sessions.end(request, reply);
-      return reply.status(204).send(null);
-    },
-  );
+    );
+    scope.withTypeProvider<ZodTypeProvider>().post(
+      '/auth/logout',
+      {
+        schema: {
+          tags: ['auth'],
+          summary: 'Terminar a sessão (sem efeito se não houver sessão)',
+          response: { 204: z.null(), 403: ApiErrorBodySchema },
+        },
+      },
+      async (request, reply) => {
+        await sessions.end(request, reply);
+        return reply.status(204).send(null);
+      },
+    );
+    done();
+  });
 
   app.get(
     '/auth/me',

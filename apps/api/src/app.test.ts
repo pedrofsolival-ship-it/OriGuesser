@@ -176,3 +176,25 @@ describe('handleClientError', () => {
     expect(destroy).toHaveBeenCalledOnce();
   });
 });
+
+describe('proxy configuration warning', () => {
+  it.each([
+    ['warns in production without trusted proxies', { nodeEnv: 'production' }, true],
+    [
+      'is silent with trusted proxies',
+      { nodeEnv: 'production', trustedProxies: ['10.0.0.1'] },
+      false,
+    ],
+    ['is silent outside production', {}, false],
+  ] as const)('%s', async (_label, overrides, warns) => {
+    const logs = createLogCapture();
+    const instance = await buildApp({
+      config: createTestConfig({ logLevel: 'warn', ...overrides }),
+      db: createStubDatabase(),
+      logStream: logs.stream,
+    });
+    await instance.close();
+
+    expect(logs.text().includes('TRUSTED_PROXIES')).toBe(warns);
+  });
+});

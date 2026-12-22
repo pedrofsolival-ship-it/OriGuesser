@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
+import pg from 'pg';
 import { ApiErrorBodySchema } from '@origuesser/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { App } from '../../src/app';
 import { sessions, users } from '../../src/db/schema';
 import { hashPassword } from '../../src/modules/auth/password';
 import { AUTH_RATE_LIMITS } from '../../src/modules/auth/rate-limits';
-import { SESSION_TTL_SECONDS } from '../../src/modules/auth/sessions';
+import { MAX_SESSIONS_PER_USER, SESSION_TTL_SECONDS } from '../../src/modules/auth/sessions';
 import { createLogCapture, createTestConfig } from '../../src/testing';
 import { buildApp } from '../../src/app';
 import {
@@ -219,6 +220,76 @@ describe('authentication with e-mail and password (AUT-01)', () => {
     expect((await read())?.lastActiveAt.getTime()).toBeGreaterThan(longAgo.getTime());
   });
 
+  it('keeps a limited number of sessions per account, ending the oldest and the expired ones', async () => {
+    const app = getApp();
+    const user = await createAccount();
+    const hour = 3_600_000;
+    const old = await Promise.all(
+      Array.from({ length: MAX_SESSIONS_PER_USER }, (_, index) =>
+        sessionFactory.create(getDatabase(), {
+          userId: user.id,
+          createdAt: new Date(Date.now() - (index + 1) * hour),
+        }),
+      ),
+    );
+    const expired = await sessionFactory.create(getDatabase(), {
+      userId: user.id,
+      createdAt: new Date(Date.now() - 2_000),
+      expiresAt: new Date(Date.now() - 1_000),
+    });
+
+    await post(app, 'login', { email: user.email, password: PASSWORD });
+
+    const rows = await orm().select().from(sessions).where(eq(sessions.userId, user.id));
+    const ids = rows.map((row) => row.id);
+    expect(ids).toHaveLength(MAX_SESSIONS_PER_USER);
+    expect(ids).toEqual(expect.arrayContaining(old.slice(0, -1).map((row) => row.id)));
+    expect(ids).not.toContain(expired.id);
+  });
+
+  it('starts no session if the password changed while the login was being verified', async () => {
+    const user = await createAccount();
+    const other = await hashPassword('entretanto alterada');
+    const client = new pg.Client({ connectionString: getDatabase().url });
+    await client.connect();
+    try {
+      // A alteração fica por confirmar enquanto o login lê o hash antigo e espera pelo bloqueio da conta.
+      await client.query('BEGIN');
+      await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [other, user.id]);
+      const login = post(getApp(), 'login', { email: user.email, password: PASSWORD });
+      // O pedido do `inject` só parte quando alguém espera por ele.
+      const settled = login.then((response) => response);
+      await vi.waitFor(async () => {
+        // Noutra ligação: dentro de uma transação, esta vista não se atualiza.
+        const waiting = await orm().execute(
+          sql`select 1 from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'`,
+        );
+        expect(waiting.rows).toHaveLength(1);
+      });
+      await client.query('COMMIT');
+
+      expectError(await settled, 401, 'unauthorized');
+      expect(await orm().$count(sessions, eq(sessions.userId, user.id))).toBe(0);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('logs out when the client sends a JSON content type and no body', async () => {
+    const app = getApp();
+    const user = await createAccount();
+    const token = tokenOf(await post(app, 'login', { email: user.email, password: PASSWORD }));
+
+    const logout = await post(app, 'logout', undefined, {
+      token,
+      headers: { 'content-type': 'application/json' },
+    });
+
+    expect(logout.statusCode).toBe(204);
+    expect((await me(app, token)).statusCode).toBe(401);
+  });
+
   it('never adopts a token chosen by the client', async () => {
     const app = getApp();
     const user = await createAccount();
@@ -316,7 +387,7 @@ describe('authentication with e-mail and password (AUT-01)', () => {
   });
 
   describe('rate limits', () => {
-    const { loginPerIpAndEmail, loginPerIp, registerPerIp } = AUTH_RATE_LIMITS;
+    const { loginPerNetworkAndEmail, loginPerIp, registerPerIp } = AUTH_RATE_LIMITS;
     const wrong = (email: string) => ({ email, password: 'errada de propósito' });
 
     it('stops repeated attempts on an account, even with the right password, but not from elsewhere', async () => {
@@ -324,12 +395,12 @@ describe('authentication with e-mail and password (AUT-01)', () => {
       const user = await createAccount();
       // Em simultâneo e com grafias diferentes: nenhuma das duas coisas contorna o limite.
       const attempts = await Promise.all(
-        Array.from({ length: loginPerIpAndEmail.max + 3 }, (_, index) =>
+        Array.from({ length: loginPerNetworkAndEmail.max + 3 }, (_, index) =>
           post(app, 'login', wrong(index % 2 === 0 ? user.email : user.email.toUpperCase())),
         ),
       );
       expect(attempts.filter((attempt) => attempt.statusCode === 401)).toHaveLength(
-        loginPerIpAndEmail.max,
+        loginPerNetworkAndEmail.max,
       );
 
       const blocked = await post(app, 'login', { email: user.email, password: PASSWORD });
@@ -345,14 +416,17 @@ describe('authentication with e-mail and password (AUT-01)', () => {
       expect(elsewhere.statusCode).toBe(200);
     });
 
-    it('does not count successful logins', async () => {
+    it('counts successful logins only towards their own, higher limit', async () => {
       const app = getApp();
       const user = await createAccount();
+      const { max } = AUTH_RATE_LIMITS.loginSuccessPerEmail;
 
-      for (let index = 0; index < loginPerIpAndEmail.max + 2; index += 1) {
+      for (let index = 0; index < max; index += 1) {
         const login = await post(app, 'login', { email: user.email, password: PASSWORD });
         expect(login.statusCode).toBe(200);
       }
+      const next = await post(app, 'login', { email: user.email, password: PASSWORD });
+      expectError(next, 429, 'rate_limited');
     });
 
     it('stops one address from trying many accounts', async () => {
@@ -363,6 +437,37 @@ describe('authentication with e-mail and password (AUT-01)', () => {
         ),
       );
       expect(attempts.filter((attempt) => attempt.statusCode === 429)).toHaveLength(1);
+    });
+
+    it('attempts refused for one account do not lock out the others behind the same address', async () => {
+      const app = getApp();
+      const user = await createAccount();
+      await Promise.all(
+        Array.from({ length: loginPerIp.max + 5 }, () =>
+          post(app, 'login', wrong('a@example.test')),
+        ),
+      );
+
+      const colleague = await post(app, 'login', { email: user.email, password: PASSWORD });
+
+      expect(colleague.statusCode).toBe(200);
+    });
+
+    it('treats an IPv6 /48 as one network when it insists on an account', async () => {
+      const app = getApp();
+      const attempts = await Promise.all(
+        Array.from({ length: loginPerNetworkAndEmail.max + 1 }, (_, index) =>
+          post(app, 'login', wrong('alvo@example.test'), {
+            ip: `2001:db8:1:${(index + 1).toString(16)}::1`,
+          }),
+        ),
+      );
+      expect(attempts.filter((attempt) => attempt.statusCode === 429)).toHaveLength(1);
+
+      const elsewhere = await post(app, 'login', wrong('alvo@example.test'), {
+        ip: '2001:db8:2::1',
+      });
+      expect(elsewhere.statusCode).toBe(401);
     });
 
     it('stops a distributed attack on one account', async () => {
@@ -393,7 +498,7 @@ describe('authentication with e-mail and password (AUT-01)', () => {
     it('believes X-Forwarded-For only when it comes from a trusted proxy', async () => {
       const spoof = (app: App) =>
         Promise.all(
-          Array.from({ length: loginPerIpAndEmail.max + 1 }, (_, index) =>
+          Array.from({ length: loginPerNetworkAndEmail.max + 1 }, (_, index) =>
             post(app, 'login', wrong('proxy@example.test'), {
               headers: { 'x-forwarded-for': `203.0.113.${String(index + 1)}` },
             }),
