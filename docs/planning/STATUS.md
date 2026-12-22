@@ -1,6 +1,6 @@
 # OriGuesser: Quadro de Estado
 
-**Atualizado em:** 22 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação) · **Último marco:** M0 (fundações), 2026-12-16
+**Atualizado em:** 22 de dezembro de 2026 · **Fase atual:** F1 (dados e autenticação), com o site antecipado (P41) · **Último marco:** M0 (fundações), 2026-12-16
 
 ## Sumário
 
@@ -47,23 +47,23 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | ARQ-06 | Estrutura do tema (sem design) | Sonnet (medium) | concluída | | PR #7 |
 | ARQ-07 | Esqueleto da aplicação web | Sonnet (medium) | concluída | | PR #10; subtarefa Node 26 e ESLint: PR #13 |
 | ARQ-08 | Esqueleto da API | Sonnet (high) | concluída | | PR #15 |
-| BD-01 | Esquema do núcleo | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19; revista sem problemas bloqueantes, com as correções aplicadas; falta integrar |
+| BD-01 | Esquema do núcleo | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
 | BD-02 | Esquema de mapas | Opus (high) | por iniciar | |  |
 | BD-03 | Esquema de fotografias e moderação | Opus (high) | por iniciar | |  |
 | BD-04 | Esquema de jogo | Opus (high) | por iniciar | |  |
 | BD-05 | Dados de demonstração e fábricas | Haiku (medium) | por iniciar | |  |
 | BD-06 | Índices e vistas para rankings e estatísticas | Opus (high) | por iniciar | |  |
-| AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19 |
-| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | PR #19 |
-| AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar | |  |
-| AUT-04 | Modo convidado | Opus (medium) | por iniciar | |  |
-| AUT-05 | Autorização por papéis | Opus (high) | por iniciar | |  |
-| AUT-06 | Gestão de conta e direitos RGPD | Opus (high) | por iniciar | |  |
+| AUT-01 | Registo e login com e-mail e palavra-passe | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
+| AUT-02 | Confirmação de e-mail e recuperação de palavra-passe | Opus (high) | concluída |  | PR #19; revisão independente, com as correções incluídas |
+| AUT-03 | Ligação mágica por e-mail | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
+| AUT-04 | Modo convidado | Opus (medium) | por iniciar |  | em pausa por decisão do utilizador (P41) |
+| AUT-05 | Autorização por papéis | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
+| AUT-06 | Gestão de conta e direitos RGPD | Opus (high) | por iniciar |  | em pausa por decisão do utilizador (P41) |
 | AUT-07 | Convites e adesão a clubes | Opus (high) | por iniciar | |  |
 | MAP-01 | Módulo de georreferenciação | Opus (high) | por iniciar | |  |
 | MAP-02 | Importação de mapas e alinhamento por pontos de controlo (API) | Opus (medium) | por iniciar | |  |
 | MAP-03 | Derivados da imagem do mapa | Opus (medium) | por iniciar | |  |
-| MAP-04 | Componente de vista do mapa de orientação | Opus (high) | por iniciar | |  |
+| MAP-04 | Componente de vista do mapa de orientação | Opus (high) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41) com um mapa fictício; faltam a ligação ao `GeoTransform` (MAP-01), os derivados da imagem (MAP-03) e o teste Playwright |
 | MAP-05 | Ferramenta de alinhamento manual (interface funcional) | Opus (medium) | por iniciar | |  |
 | MAP-06 | Adaptadores de formatos de georreferenciação | Opus (high) | por iniciar | |  |
 | FOT-01 | Upload de fotografias e abstração de armazenamento | Opus (high) | por iniciar | |  |
@@ -73,21 +73,21 @@ As decisões DS-01 a DS-11 foram aprovadas na P30. Todas as outras decisões que
 | FOT-05 | Editor de desfocagem (interface funcional) | Opus (medium) | por iniciar | |  |
 | FOT-06 | Posicionamento manual da fotografia | Opus (medium) | por iniciar | |  |
 | FOT-07 | Submissão de fotografias por jogadores | Opus (medium) | por iniciar | |  |
-| JOG-01 | Estratégias de pontuação | Opus (high) | por iniciar | |  |
+| JOG-01 | Estratégias de pontuação | Opus (high) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P41); valores de referência da P17 verificados |
 | JOG-02 | Gestão de desafios (API) | Opus (medium) | por iniciar | |  |
 | JOG-03 | Motor de partida | Opus (high) | por iniciar | |  |
 | JOG-04 | Proteções contra batota | Opus (high) | por iniciar | |  |
 | JOG-05 | Jogo como convidado | Opus (medium) | por iniciar | |  |
-| UI-01 | Fluxo de jogo funcional (sem design) | Opus (medium) | por iniciar | |  |
+| UI-01 | Fluxo de jogo funcional (sem design) | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41) com dados de demonstração no navegador; falta ligar à API (JOG-03) |
 | UI-02 | Páginas de autenticação (funcionais) | Opus (medium) | por iniciar | |  |
-| UI-03 | Navegação e estrutura de páginas | Opus (medium) | por iniciar | |  |
+| UI-03 | Navegação e estrutura de páginas | Opus (medium) | em curso | claude/compassionate-galileo-3ddaym | antecipada (P41); faltam as rotas protegidas por papel (AUT-05) e a página de erro |
 | UI-04 | Infraestrutura de internacionalização | Haiku (medium) | por iniciar | |  |
 | UI-05 | Acessibilidade base | Opus (medium) | por iniciar | |  |
 | UI-10 | Recolha das decisões de design (porta G-Design) | Sonnet (high) | concluída | | `DESIGN_SPEC.md` aprovado (P30) |
-| UI-11 | Aplicação dos tokens aprovados | Opus (medium) | por iniciar | |  |
+| UI-11 | Aplicação dos tokens aprovados | Opus (medium) | em revisão | claude/compassionate-galileo-3ddaym | antecipada (P42); inclui o tema escuro por preferência do sistema |
 | UI-12 | Layouts e componentes aprovados | Opus (medium) | por iniciar | |  |
 | UI-13 | Animações e transições aprovadas | Opus (medium) | por iniciar | |  |
-| UI-14 | Temas claro e escuro | Haiku (medium) | por iniciar | |  |
+| UI-14 | Temas claro e escuro | Haiku (medium) | por iniciar |  | o tema escuro já existe (UI-11); falta a escolha manual |
 | ADM-01 | Gestão de mapas | Opus (medium) | por iniciar | |  |
 | ADM-02 | Gestão de fotografias | Opus (medium) | por iniciar | |  |
 | ADM-03 | Fila de moderação | Opus (medium) | por iniciar | |  |
