@@ -1,0 +1,56 @@
+.frame {
+  position: relative;
+  min-height: 0;
+  background: var(--og-color-surface-raised);
+}
+
+.frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frame > .expand {
+  position: absolute;
+  right: var(--og-space-3);
+  bottom: var(--og-space-3);
+}
+
+.dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--og-color-map-target);
+}
+
+.scroll {
+  height: 100%;
+  display: flex;
+  overflow: auto;
+}
+
+.scroll img {
+  display: block;
+  margin: auto;
+  height: min(100%, 100vw);
+  min-height: 60%;
+  max-width: none;
+}
+
+.dialog > .close {
+  position: fixed;
+  right: var(--og-space-3);
+  top: var(--og-space-3);
+}
+
+@media (min-width: 1024px) {
+  .scroll img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}

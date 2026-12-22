@@ -1,0 +1,59 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--og-color-surface);
+  color: var(--og-color-text);
+  font-family: var(--og-font-body);
+  font-size: var(--og-font-size-md);
+  line-height: var(--og-font-line-height-md);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--og-font-heading);
+  font-weight: var(--og-font-weight-extrabold);
+  text-wrap: balance;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--og-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Recebe o foco só por programa, ao mudar de página ou de ronda. */
+[tabindex='-1']:focus {
+  outline: none;
+}

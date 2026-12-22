@@ -1,0 +1,61 @@
+.view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--og-color-surface-raised);
+}
+
+/* `.view .canvas`: tem de prevalecer sobre `.maplibregl-map`, que define `position: relative`. */
+.view .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.view[data-interactive] :global(.maplibregl-canvas-container) {
+  cursor: crosshair;
+}
+
+.view :global(.maplibregl-canvas):focus-visible {
+  outline: 3px solid var(--og-color-focus-ring);
+  outline-offset: -3px;
+}
+
+/* Mira no centro, só para quem usa o teclado. */
+.crosshair {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  translate: -50% -50%;
+  fill: none;
+  stroke: var(--og-color-map-edge);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 1px var(--og-color-map-halo))
+    drop-shadow(0 0 1px var(--og-color-map-halo));
+  pointer-events: none;
+}
+
+.view:has(:global(.maplibregl-canvas):focus-visible) .crosshair {
+  display: block;
+}
+
+.zoom {
+  position: absolute;
+  right: var(--og-space-3);
+  top: var(--og-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--og-space-2);
+}
+
+.error {
+  position: absolute;
+  inset: auto var(--og-space-3) var(--og-space-3);
+  padding: var(--og-space-3);
+  background: var(--og-color-surface);
+  border: 2px solid var(--og-color-danger);
+  color: var(--og-color-danger);
+  font-weight: var(--og-font-weight-bold);
+}
