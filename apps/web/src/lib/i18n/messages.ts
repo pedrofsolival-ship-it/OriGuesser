@@ -23,12 +23,16 @@ export type AppI18nKey =
   | 'challenges.title'
   | 'challenges.open'
   | 'challenges.rounds'
-  | 'challenges.demo_title'
-  | 'challenges.demo_note'
+  | 'challenges.empty'
+  | 'challenges.load_error'
   | 'challenges.play'
   | 'game.round'
   | 'game.round_of'
   | 'game.time'
+  | 'game.time_left'
+  | 'game.time_up'
+  | 'game.no_guess'
+  | 'game.next_error'
   | 'game.leave'
   | 'game.photo'
   | 'game.expand'
@@ -94,12 +98,16 @@ export const ptPT: Messages = {
   'challenges.title': 'Desafios',
   'challenges.open': 'Ativo',
   'challenges.rounds': '{count} rondas',
-  'challenges.demo_title': 'Demonstração · Campus fictício',
-  'challenges.demo_note': 'Local e imagens gerados por computador.',
+  'challenges.empty': 'Ainda não há desafios para jogar.',
+  'challenges.load_error': 'Não foi possível carregar os desafios.',
   'challenges.play': 'Jogar {title}',
   'game.round': 'Ronda',
   'game.round_of': 'Ronda {round} de {count}',
   'game.time': 'Tempo',
+  'game.time_left': 'Tempo restante',
+  'game.time_up': 'O tempo acabou sem palpite.',
+  'game.no_guess': 'Sem palpite',
+  'game.next_error': 'Não foi possível carregar a ronda. Tente de novo.',
   'game.leave': 'Sair da ronda',
   'game.photo': 'Fotografia da ronda {round}',
   'game.expand': 'Ampliar fotografia',
@@ -171,12 +179,16 @@ export const en: Messages = {
   'challenges.title': 'Challenges',
   'challenges.open': 'Active',
   'challenges.rounds': '{count} rounds',
-  'challenges.demo_title': 'Demo · Fictional campus',
-  'challenges.demo_note': 'Computer-generated place and images.',
+  'challenges.empty': 'There are no challenges to play yet.',
+  'challenges.load_error': "We couldn't load the challenges.",
   'challenges.play': 'Play {title}',
   'game.round': 'Round',
   'game.round_of': 'Round {round} of {count}',
   'game.time': 'Time',
+  'game.time_left': 'Time left',
+  'game.time_up': 'Time ran out without a guess.',
+  'game.no_guess': 'No guess',
+  'game.next_error': "We couldn't load the round. Please try again.",
   'game.leave': 'Leave round',
   'game.photo': 'Photo for round {round}',
   'game.expand': 'Enlarge photo',

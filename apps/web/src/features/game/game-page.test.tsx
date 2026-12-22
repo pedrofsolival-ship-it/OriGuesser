@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { RoundResult } from '@origuesser/shared';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GameClientProvider, type GameClient } from '../../lib/game-client';
 import { I18nProvider } from '../../lib/i18n';
 import type { OrienteeringMapViewProps } from '../map';
-import type { GameClient, RoundResult } from './game-client';
 import { GamePage } from './game-page';
 
 // O jsdom não tem WebGL: o mapa verdadeiro é verificado no navegador.
@@ -23,26 +24,29 @@ vi.mock('../map', () => ({
 
 const point = { lat: 0, lng: 0 };
 
-function fakeClient(distances: readonly number[]) {
+function fakeClient(distances: readonly number[], timeLimitSeconds: number | null = null) {
   const client = {
+    listChallenges: vi.fn<GameClient['listChallenges']>(() => Promise.resolve([])),
     startGame: vi.fn<GameClient['startGame']>(() =>
       Promise.resolve({
         id: 'g',
+        title: 'Centro histórico',
+        timeLimitSeconds,
         roundCount: distances.length,
-        map: { url: 'map.png', corners: [point, point, point, point] },
+        map: { url: 'map.png', corners: [point, point, point, point], attribution: 'Clube X' },
       }),
     ),
     startRound: vi.fn<GameClient['startRound']>((_id, number) =>
-      Promise.resolve({ number, photoUrl: `photo-${String(number)}.jpg` }),
+      Promise.resolve({ number, photoUrl: `photo-${String(number)}.jpg`, elapsedSeconds: 0 }),
     ),
     submitGuess: vi.fn<GameClient['submitGuess']>((_id, round, guess) =>
       Promise.resolve<RoundResult>({
         round,
         guess,
         target: point,
-        distanceMeters: distances[round - 1] ?? 0,
+        distanceMeters: guess === null ? null : (distances[round - 1] ?? 0),
         elapsedSeconds: 42,
-        points: 1000 * round,
+        points: guess === null ? 0 : 1000 * round,
         maxPoints: 5000,
       }),
     ),
@@ -52,12 +56,14 @@ function fakeClient(distances: readonly number[]) {
 
 function renderGame(client: GameClient) {
   const router = createMemoryRouter(
-    [{ path: '/desafios/:challengeId/jogar', element: <GamePage client={client} /> }],
+    [{ path: '/desafios/:challengeId/jogar', element: <GamePage /> }],
     { initialEntries: ['/desafios/demo/jogar'] },
   );
   render(
     <I18nProvider>
-      <RouterProvider router={router} />
+      <GameClientProvider client={client}>
+        <RouterProvider router={router} />
+      </GameClientProvider>
     </I18nProvider>,
   );
 }
@@ -88,6 +94,7 @@ describe('<GamePage />', () => {
     fireEvent.click(button('Ver resumo'));
     expect(await screen.findByRole('heading', { name: 'Resumo final' })).toHaveFocus();
     expect(screen.getByText('3 000', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('Clube X')).toBeInTheDocument();
     expect(screen.getByText('01:24')).toBeInTheDocument();
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows[2]).toHaveTextContent('2160 m2 00000:42');
@@ -130,12 +137,77 @@ describe('<GamePage />', () => {
     await screen.findByRole('heading', { name: 'Não foi possível carregar o desafio.' });
     client.startGame.mockResolvedValue({
       id: 'g',
+      title: 'Centro histórico',
       roundCount: 1,
-      map: { url: 'map.png', corners: [point, point, point, point] },
+      timeLimitSeconds: null,
+      map: { url: 'map.png', corners: [point, point, point, point], attribution: null },
     });
     fireEvent.click(button('Tentar de novo'));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Ronda 1 de 1' })).toBeInTheDocument();
+    });
+  });
+
+  it('keeps the results when the next round does not load', async () => {
+    const client = fakeClient([10, 20]);
+    renderGame(client);
+    await screen.findByRole('heading', { name: 'Ronda 1 de 2' });
+    expect(document.title).toBe('Centro histórico · OriGuesser');
+    fireEvent.click(button('mapa'));
+    fireEvent.click(button('Confirmar palpite'));
+    await screen.findByRole('status');
+
+    client.startRound.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(button('Ronda seguinte'));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar a ronda.',
+    );
+    fireEvent.click(button('Ronda seguinte'));
+    expect(await screen.findByRole('heading', { name: 'Ronda 2 de 2' })).toBeInTheDocument();
+    expect(client.startGame).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with a time limit', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const wait = (seconds: number) =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(seconds * 1000);
+      });
+
+    it('counts down from the time already used and ends the round without a guess', async () => {
+      const client = fakeClient([10], 60);
+      client.startRound.mockResolvedValue({ number: 1, photoUrl: 'p.jpg', elapsedSeconds: 20 });
+      renderGame(client);
+      await screen.findByRole('heading', { name: 'Ronda 1 de 1' });
+      await wait(10);
+      expect(screen.getByText('00:30')).toBeInTheDocument();
+      expect(client.submitGuess).not.toHaveBeenCalled();
+
+      client.submitGuess.mockRejectedValueOnce(new Error('offline'));
+      await wait(31);
+      expect(client.submitGuess).toHaveBeenCalledExactlyOnceWith('g', 1, null);
+      await screen.findByRole('alert');
+      fireEvent.click(button('Confirmar palpite'));
+      expect(await screen.findByRole('status')).toHaveTextContent('O tempo acabou sem palpite.');
+      expect(screen.getByText('Sem palpite')).toBeInTheDocument();
+
+      fireEvent.click(button('Ver resumo'));
+      await screen.findByRole('heading', { name: 'Resumo final' });
+      expect(screen.getAllByText('Sem palpite')).toHaveLength(2);
+    });
+
+    it('sends the chosen place when the time ends', async () => {
+      const client = fakeClient([10], 60);
+      renderGame(client);
+      await screen.findByRole('heading', { name: 'Ronda 1 de 1' });
+      fireEvent.click(button('mapa'));
+      await wait(61);
+      expect(client.submitGuess).toHaveBeenCalledExactlyOnceWith('g', 1, { lat: 1, lng: 2 });
     });
   });
 });

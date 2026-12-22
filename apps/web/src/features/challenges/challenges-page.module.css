@@ -3,6 +3,12 @@
   gap: var(--og-space-5);
 }
 
+.failure {
+  display: grid;
+  justify-items: start;
+  gap: var(--og-space-4);
+}
+
 @media (min-width: 600px) {
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

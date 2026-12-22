@@ -32,6 +32,7 @@ const MINUTE_MS = 60_000;
  *   outra pessoa impede-a de pedir mais e-mails até uma hora, mas os já enviados chegaram-lhe e as ligações
  *   funcionam: é um risco aceite, preferível a não limitar as mensagens.
  * - `tokenPer*`: pedidos de confirmação e de recuperação.
+ * - `guestPer*`: sessões de convidado criadas.
  */
 export const AUTH_RATE_LIMITS = {
   registerPerIp: { max: 40, timeWindow: 60 * MINUTE_MS },
@@ -46,6 +47,8 @@ export const AUTH_RATE_LIMITS = {
   tokenPerIp: { max: 60, timeWindow: 15 * MINUTE_MS },
   tokenPerNetwork: { max: 600, timeWindow: 15 * MINUTE_MS },
   loginSuccessPerEmail: { max: 30, timeWindow: 60 * MINUTE_MS },
+  guestPerIp: { max: 300, timeWindow: 60 * MINUTE_MS },
+  guestPerNetwork: { max: 3_000, timeWindow: 60 * MINUTE_MS },
 } as const satisfies Record<string, RateLimit>;
 
 /**
@@ -82,14 +85,24 @@ export function createLimiter(
   name: keyof typeof AUTH_RATE_LIMITS,
   key: (request: FastifyRequest) => string,
 ): Limiter {
+  return createCustomLimiter(app, name, AUTH_RATE_LIMITS[name], key);
+}
+
+/** Como {@link createLimiter}, com um limite que não é da autenticação. */
+export function createCustomLimiter(
+  app: FastifyInstance,
+  name: string,
+  limit: RateLimit,
+  key: (request: FastifyRequest) => string,
+): Limiter {
   // `cache` funciona, mas falta nos tipos desta função. No registo do plugin não serve: os limitadores não a herdam.
   const options: CreateRateLimitOptions & { cache: number } = {
-    ...AUTH_RATE_LIMITS[name],
+    ...limit,
     keyGenerator: (request) => `${name}:${key(request)}`,
     cache: MAX_TRACKED_KEYS,
   };
-  const limit = app.createRateLimit(options);
-  const assertAllowed = (result: Awaited<ReturnType<typeof limit>>): void => {
+  const count = app.createRateLimit(options);
+  const assertAllowed = (result: Awaited<ReturnType<typeof count>>): void => {
     if (!result.isAllowed && result.isExceeded) {
       throw new ApiHttpError('rate_limited', 'Too many attempts. Try again later.', undefined, {
         'Retry-After': String(Math.max(1, result.ttlInSeconds)),
@@ -98,18 +111,18 @@ export function createLimiter(
   };
   return {
     async consume(request) {
-      assertAllowed(await limit(request));
+      assertAllowed(await count(request));
     },
     async check(request) {
-      assertAllowed(await limit(request, { increment: false }));
+      assertAllowed(await count(request, { increment: false }));
     },
     async refund(request) {
-      await limit(request, { refund: true });
+      await count(request, { refund: true });
     },
     async clear(request) {
       // Cada `consume` soma um, mesmo acima do limite; `refund` nunca desce abaixo de zero.
       for (;;) {
-        const result = await limit(request, { refund: true });
+        const result = await count(request, { refund: true });
         if (result.isAllowed || result.remaining === result.max) return;
       }
     },

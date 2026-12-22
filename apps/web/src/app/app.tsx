@@ -5,18 +5,26 @@ import { RouterProvider, createBrowserRouter, createMemoryRouter } from 'react-r
 import type { DataRouter } from 'react-router';
 import { ApiClientProvider, createApiClient } from '../lib/api';
 import type { ApiClient } from '../lib/api';
+import { createApiGameClient, createDemoGameClient, GameClientProvider } from '../lib/game-client';
+import type { GameClient } from '../lib/game-client';
 import { I18nProvider } from '../lib/i18n';
 import { createQueryClient } from './query-client';
 import { routes } from './routes';
 
-/** A pré-visualização é servida numa moldura em que o endereço não pode mudar: a navegação fica em memória. */
-const createRouter = () =>
-  import.meta.env.VITE_PREVIEW === '1' ? createMemoryRouter(routes) : createBrowserRouter(routes);
+/**
+ * A pré-visualização é estática e servida numa moldura em que o endereço não pode mudar: joga-se sem servidor e a
+ * navegação fica em memória. Na versão normal, o código da demonstração não entra no pacote.
+ */
+const isPreview = import.meta.env.VITE_PREVIEW === '1';
+const createRouter = () => (isPreview ? createMemoryRouter(routes) : createBrowserRouter(routes));
+const createGameClient = (api: ApiClient) =>
+  isPreview ? createDemoGameClient() : createApiGameClient(api);
 
 export interface AppProps {
-  /** Substituições para testes: cliente de consultas, cliente da API e router. */
+  /** Substituições para testes: cliente de consultas, cliente da API, operações de jogo e router. */
   queryClient?: QueryClient;
   apiClient?: ApiClient;
+  gameClient?: GameClient;
   router?: DataRouter;
 }
 
@@ -27,12 +35,15 @@ export function App(props: AppProps) {
     () =>
       props.apiClient ?? createApiClient({ baseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api' }),
   );
+  const [gameClient] = useState(() => props.gameClient ?? createGameClient(apiClient));
   const [router] = useState(() => props.router ?? createRouter());
   return (
     <I18nProvider>
       <ApiClientProvider client={apiClient}>
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <GameClientProvider client={gameClient}>
+            <RouterProvider router={router} />
+          </GameClientProvider>
         </QueryClientProvider>
       </ApiClientProvider>
     </I18nProvider>

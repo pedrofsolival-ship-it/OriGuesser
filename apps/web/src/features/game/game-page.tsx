@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import type { RoundResult } from '@origuesser/shared';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { Button, ButtonLink } from '../../components/button';
 import { Icon } from '../../components/icon';
 import pageStyles from '../../components/page.module.css';
 import { formatDistance, formatDuration, formatNumber } from '../../lib/format';
+import { useGameClient, type Game, type Round } from '../../lib/game-client';
 import { useTranslation } from '../../lib/i18n';
 import { usePageTitle } from '../../lib/use-page-title';
 import { OrienteeringMapView } from '../map';
 import { GuessMark, TargetMark } from '../map/marks';
-import { createDemoGameClient } from './demo-game-client';
-import type { GameClient, RoundResult } from './game-client';
 import styles from './game-page.module.css';
 import { GameSummary } from './game-summary';
 import { RoundPhoto } from './round-photo';
@@ -24,28 +24,46 @@ function verdictKey(meters: number) {
   return meters <= CLOSE_METERS ? 'game.close' : 'game.far';
 }
 
-/** Tempo decorrido desde que o componente apareceu. É só informativo: o tempo que conta é o do resultado. */
-function RunningClock() {
-  const [seconds, setSeconds] = useState(0);
+/**
+ * Relógio da ronda: tempo decorrido ou, se houver limite, o que falta. É só informativo: o tempo que conta é o de
+ * quem calcula o resultado.
+ */
+function RunningClock({
+  round,
+  limit,
+  onTimeUp,
+}: {
+  round: Round;
+  limit: Game['timeLimitSeconds'];
+  onTimeUp: () => void;
+}) {
+  const [seconds, setSeconds] = useState(round.elapsedSeconds);
+  const timeUp = useEffectEvent(onTimeUp);
   useEffect(() => {
-    const start = performance.now();
+    const start = performance.now() - round.elapsedSeconds * 1000;
     const timer = setInterval(() => {
-      setSeconds((performance.now() - start) / 1000);
+      const elapsed = (performance.now() - start) / 1000;
+      setSeconds(elapsed);
+      if (limit !== null && elapsed >= limit) {
+        clearInterval(timer);
+        timeUp();
+      }
     }, 250);
     return () => {
       clearInterval(timer);
     };
-  }, []);
-  return <>{formatDuration(seconds)}</>;
+  }, [round, limit]);
+  // Arredonda para cima, para só mostrar zero quando o tempo acaba.
+  return <>{formatDuration(limit === null ? seconds : Math.ceil(limit - seconds))}</>;
 }
 
 /** Página de uma partida. */
-export function GamePage({ client: injected }: { client?: GameClient }) {
+export function GamePage() {
   const { t } = useTranslation();
   const { challengeId = '' } = useParams();
-  const [client] = useState(() => injected ?? createDemoGameClient());
+  const client = useGameClient();
   const { state, choose, confirm, next, restart } = useGame(client, challengeId);
-  usePageTitle(t('challenges.demo_title'));
+  usePageTitle('game' in state ? state.game.title : undefined);
 
   const heading = useRef<HTMLHeadingElement>(null);
   const round = state.phase === 'guessing' || state.phase === 'result' ? state.round.number : 0;
@@ -78,14 +96,21 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
   }
   if (state.phase === 'summary') {
     return (
-      <GameSummary results={state.results} headingRef={heading} onRestart={() => void restart()} />
+      <GameSummary
+        results={state.results}
+        attribution={state.game.map.attribution}
+        headingRef={heading}
+        onRestart={() => void restart()}
+      />
     );
   }
 
   const { game } = state;
   const result: RoundResult | undefined = state.phase === 'result' ? state.result : undefined;
-  const guess = state.phase === 'guessing' ? state.guess : state.result.guess;
-  const distance = result === undefined ? '' : formatDistance(result.distanceMeters);
+  const guess = (state.phase === 'guessing' ? state.guess : state.result.guess) ?? undefined;
+  const canSend = state.phase === 'guessing' && (guess !== undefined || state.sendFailed);
+  const meters = result?.distanceMeters ?? null;
+  const distance = meters === null ? t('game.no_guess') : formatDistance(meters);
 
   return (
     <div className={styles['game']} data-phase={state.phase}>
@@ -108,10 +133,21 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
         </div>
         <p className={styles['clock']}>
           <Icon name="clock" size={20} />
-          <span className={styles['srOnly']}>{t('game.time')}</span>
+          <span className={styles['srOnly']}>
+            {t(
+              result === undefined && game.timeLimitSeconds !== null
+                ? 'game.time_left'
+                : 'game.time',
+            )}
+          </span>
           <span>
             {result === undefined ? (
-              <RunningClock key={round} />
+              <RunningClock
+                key={round}
+                round={state.round}
+                limit={game.timeLimitSeconds}
+                onTimeUp={() => void confirm(true)}
+              />
             ) : (
               formatDuration(result.elapsedSeconds)
             )}
@@ -142,10 +178,12 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
           <p className={styles['hint']}>{t(guess === undefined ? 'game.tap' : 'game.move')}</p>
         ) : (
           <p className={styles['legend']}>
-            <span>
-              <GuessMark height={26} />
-              {t('game.guess')}
-            </span>
+            {guess !== undefined && (
+              <span>
+                <GuessMark height={26} />
+                {t('game.guess')}
+              </span>
+            )}
             <span>
               <TargetMark size={22} />
               {t('game.target')}
@@ -164,7 +202,7 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
           )}
           <Button
             className={styles['wide']}
-            disabled={guess === undefined}
+            disabled={!canSend}
             aria-busy={state.sending || undefined}
             onClick={() => void confirm()}
           >
@@ -176,9 +214,9 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
           <p
             role="status"
             className={styles['verdict']}
-            data-close={state.result.distanceMeters <= VERY_CLOSE_METERS || undefined}
+            data-close={(meters !== null && meters <= VERY_CLOSE_METERS) || undefined}
           >
-            {t(verdictKey(state.result.distanceMeters), { distance })}
+            {meters === null ? t('game.time_up') : t(verdictKey(meters), { distance })}
           </p>
           <dl className={styles['stats']}>
             <div>
@@ -198,6 +236,11 @@ export function GamePage({ client: injected }: { client?: GameClient }) {
           <p className={styles['muted']}>
             {t('game.of_points', { max: formatNumber(state.result.maxPoints) })}
           </p>
+          {state.nextFailed && (
+            <p className={styles['error']} role="alert">
+              {t('game.next_error')}
+            </p>
+          )}
           <Button
             className={styles['wide']}
             aria-busy={state.loadingNext || undefined}

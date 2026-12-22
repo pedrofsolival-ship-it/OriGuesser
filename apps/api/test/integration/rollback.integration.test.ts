@@ -101,7 +101,7 @@ describe('migrations can be applied and reverted', () => {
       cpSync(folder, broken, { recursive: true });
       writeFileSync(
         path.join(broken, 'down', `${last}.sql`),
-        'DROP TABLE sessions; DROP TABLE missing_table;',
+        'DROP TABLE guesses; DROP TABLE missing_table;',
       );
 
       await expect(

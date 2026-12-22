@@ -33,6 +33,9 @@ export function sessionCookie(appOrigin: string): {
   };
 }
 
+/** Quem joga: uma conta ou uma sessão de convidado. */
+export type Player = { readonly userId: string } | { readonly guestSessionId: string };
+
 /** Operações sobre a sessão do pedido. */
 export interface SessionManager {
   /**
@@ -49,6 +52,15 @@ export interface SessionManager {
   ): Promise<boolean>;
   /** Conta com sessão válida neste pedido; `undefined` sem sessão, com sessão expirada ou de convidado. */
   currentUser(request: FastifyRequest): Promise<UserRow | undefined>;
+  /**
+   * Quem joga neste pedido: uma conta ou um convidado; `undefined` sem sessão válida. Uma partida pertence à
+   * sessão do convidado e desaparece com ela.
+   */
+  currentPlayer(request: FastifyRequest): Promise<Player | undefined>;
+  /** Inicia uma sessão de convidado, sem qualquer dado pessoal. */
+  startGuest(reply: FastifyReply): Promise<void>;
+  /** Apaga as sessões expiradas e, com as de convidado, as suas partidas. */
+  deleteExpired(): Promise<void>;
   /** Termina a sessão do pedido, se existir, e apaga o cookie. */
   end(request: FastifyRequest, reply: FastifyReply): Promise<void>;
 }
@@ -56,7 +68,7 @@ export interface SessionManager {
 /** Cria o gestor de sessões guardadas em PostgreSQL. */
 export function createSessionManager(
   orm: OrmClient,
-  config: Pick<AppConfig, 'appOrigin'>,
+  config: Pick<AppConfig, 'appOrigin' | 'guestSessionTtlSeconds'>,
 ): SessionManager {
   const cookie = sessionCookie(config.appOrigin);
 
@@ -136,6 +148,38 @@ export function createSessionManager(
       if (row === undefined) return undefined;
       if (Date.now() - row.user.lastActiveAt.getTime() > DAY_MS) await touch(row.user.id);
       return row.user;
+    },
+
+    async currentPlayer(request) {
+      const tokenHash = requestTokenHash(request);
+      if (tokenHash === undefined) return undefined;
+      const [row] = await orm
+        .select({ sessionId: sessions.id, userId: sessions.userId })
+        .from(sessions)
+        .leftJoin(users, eq(users.id, sessions.userId))
+        .where(
+          and(
+            eq(sessions.tokenHash, tokenHash),
+            gt(sessions.expiresAt, sql`now()`),
+            isNull(users.deletedAt),
+          ),
+        );
+      if (row === undefined) return undefined;
+      return row.userId === null ? { guestSessionId: row.sessionId } : { userId: row.userId };
+    },
+
+    async startGuest(reply) {
+      const token = generateToken();
+      const maxAge = config.guestSessionTtlSeconds;
+      await orm.insert(sessions).values({
+        tokenHash: hashToken(token),
+        expiresAt: sql`now() + make_interval(secs => ${maxAge})`,
+      });
+      void reply.setCookie(cookie.name, token, { ...cookie.options, maxAge });
+    },
+
+    async deleteExpired() {
+      await orm.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
     },
 
     async end(request, reply) {

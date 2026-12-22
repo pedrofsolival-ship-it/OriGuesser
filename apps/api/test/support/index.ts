@@ -6,6 +6,7 @@ export {
   type Factory,
   type PersistedFactory,
 } from './factories';
+export { createChallenge, createMap, createPhoto, createScoringConfig } from './game-factories';
 export { createTestBucket, useTestBucket, type TestBucket } from './minio';
 export {
   authTokenFactory,

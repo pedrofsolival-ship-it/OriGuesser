@@ -18,7 +18,7 @@ export function HomePage() {
           <img className={styles['symbol']} src={symbol} alt="" />
           <h1>{t('home.title')}</h1>
           <p>{t('home.lead')}</p>
-          <ButtonLink className={styles['play']} to="/desafios/demo/jogar">
+          <ButtonLink className={styles['play']} to="/desafios">
             {t('home.play')}
           </ButtonLink>
         </div>

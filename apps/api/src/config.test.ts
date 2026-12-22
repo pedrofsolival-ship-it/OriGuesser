@@ -5,6 +5,10 @@ const VALID_ENV = {
   SMTP_URL: 'smtps://mail-user:mail%2Dsecret@smtp.test:465',
   MAIL_FROM: 'OriGuesser <nao-responder@origuesser.test>',
   APP_ORIGIN: 'https://origuesser.test',
+  S3_ENDPOINT: 'https://storage.origuesser.test',
+  S3_BUCKET: 'origuesser',
+  S3_ACCESS_KEY_ID: 'storage-key',
+  S3_SECRET_ACCESS_KEY: 'storage-secret',
   DATABASE_URL: 'postgres://origuesser:very-secret-password@127.0.0.1:5432/origuesser',
 };
 
@@ -30,6 +34,15 @@ describe('loadConfig', () => {
       smtpUrl: VALID_ENV.SMTP_URL,
       mailFrom: VALID_ENV.MAIL_FROM,
       databaseUrl: VALID_ENV.DATABASE_URL,
+      storage: {
+        endpoint: VALID_ENV.S3_ENDPOINT,
+        region: 'us-east-1',
+        bucket: 'origuesser',
+        accessKeyId: 'storage-key',
+        secretAccessKey: 'storage-secret',
+      },
+      guestSessionTtlSeconds: 86_400,
+      guessToleranceMs: 2000,
       shutdownTimeoutMs: 8000,
       requestTimeoutMs: 60000,
       databaseStatementTimeoutMs: 15000,
@@ -164,6 +177,10 @@ describe('loadConfig', () => {
   });
 
   it.each([
+    ['S3_ENDPOINT', 'storage.test'],
+    ['S3_ENDPOINT', 'https://user:secret@storage.test'],
+    ['S3_BUCKET', '../other'],
+    ['GUEST_SESSION_TTL_HOURS', '999'],
     ['SMTP_URL', 'http://smtp.test'],
     ['SMTP_URL', 'smtp.test:25'],
     ['SMTP_URL', 'smtp://user:100%@smtp.test'],

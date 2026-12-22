@@ -8,10 +8,10 @@ import {
   pgTable,
   primaryKey,
   text,
-  timestamp,
   uuid,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
+import { createdAt, instant, updatedAt } from './columns';
 
 /**
  * Esquema do núcleo (BD-01): contas, sessões, tokens de autenticação, clubes e papéis.
@@ -31,14 +31,6 @@ const citext = customType<{ data: string }>({
     return 'citext';
   },
 });
-
-const instant = () => timestamp({ withTimezone: true, mode: 'date' });
-const createdAt = () => instant().notNull().defaultNow();
-const updatedAt = () =>
-  instant()
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date());
 
 /** SHA-256 em hexadecimal: um token em claro (base64url) nunca cumpre esta forma. */
 const isSha256Hex = (column: AnyPgColumn): SQL => sql`${column} ~ '^[0-9a-f]{64}$'`;

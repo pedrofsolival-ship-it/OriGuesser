@@ -38,6 +38,8 @@ export interface ApiClientOptions {
 }
 
 export interface ApiClient {
+  /** Endereço de um recurso da API que o navegador pede diretamente (por exemplo, uma imagem). */
+  url(path: string): string;
   request<TSchema extends z.ZodType>(
     options: ApiRequestOptions<TSchema>,
   ): Promise<z.output<TSchema>>;
@@ -149,6 +151,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     request,
+    url: (path) => buildUrl(baseUrl, path, undefined),
     get: (path, schema, opts) => request({ method: 'GET', path, schema, ...opts }),
     post: (path, schema, body, opts) => request({ method: 'POST', path, schema, body, ...opts }),
   };

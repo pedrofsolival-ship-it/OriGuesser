@@ -33,6 +33,18 @@ export interface AppConfig {
   readonly mailFrom: string;
   /** URL de ligação ao PostgreSQL; contém credenciais e nunca deve ser registada nem devolvida. */
   readonly databaseUrl: string;
+  /** Armazenamento de objetos compatível com S3, onde estão as imagens; contém credenciais. */
+  readonly storage: {
+    readonly endpoint: string;
+    readonly region: string;
+    readonly bucket: string;
+    readonly accessKeyId: string;
+    readonly secretAccessKey: string;
+  };
+  /** Duração de uma sessão de convidado, em segundos (P16: 24 horas). */
+  readonly guestSessionTtlSeconds: number;
+  /** Atraso de rede tolerado num palpite enviado no fim do tempo da ronda, em milissegundos. */
+  readonly guessToleranceMs: number;
   /** Prazo máximo do encerramento ordenado, em milissegundos; depois disso o processo termina à força. */
   readonly shutdownTimeoutMs: number;
   /** Prazo máximo para receber um pedido completo, em milissegundos; `0` desativa o prazo. */
@@ -70,6 +82,15 @@ function isSmtpUrl(value: string): boolean {
     decodeURIComponent(username);
     decodeURIComponent(password);
     return (protocol === 'smtp:' || protocol === 'smtps:') && hostname !== '';
+  } catch {
+    return false;
+  }
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol, username, password } = new URL(value);
+    return (protocol === 'http:' || protocol === 'https:') && username === '' && password === '';
   } catch {
     return false;
   }
@@ -169,6 +190,27 @@ const EnvSchema = z
         error: 'must be a comma-separated list of IP addresses or CIDR networks',
       })
       .default([]),
+    S3_ENDPOINT: z.string({ error: 'is required' }).refine(isHttpUrl, {
+      error: 'must be an http(s) URL without credentials (https://storage.example.com)',
+    }),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_BUCKET: z.string({ error: 'is required' }).regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, {
+      error: 'must be a valid bucket name',
+    }),
+    S3_ACCESS_KEY_ID: z.string({ error: 'is required' }),
+    S3_SECRET_ACCESS_KEY: z.string({ error: 'is required' }),
+    GUEST_SESSION_TTL_HOURS: z
+      .string()
+      .regex(/^\d{1,3}$/, 'must be an integer number of hours (1 to 720)')
+      .transform(Number)
+      .pipe(
+        z
+          .number()
+          .min(1, 'must be an integer number of hours (1 to 720)')
+          .max(720, 'must be an integer number of hours (1 to 720)'),
+      )
+      .default(24),
+    GUESS_TOLERANCE_MS: milliseconds(2_000),
     DATABASE_URL: z.string({ error: 'is required' }).refine(isPostgresUrl, {
       error: 'must be a PostgreSQL URL (postgres://user:password@host:port/database)',
     }),
@@ -212,6 +254,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     smtpUrl: data.SMTP_URL,
     mailFrom: data.MAIL_FROM,
     databaseUrl: data.DATABASE_URL,
+    storage: {
+      endpoint: data.S3_ENDPOINT,
+      region: data.S3_REGION,
+      bucket: data.S3_BUCKET,
+      accessKeyId: data.S3_ACCESS_KEY_ID,
+      secretAccessKey: data.S3_SECRET_ACCESS_KEY,
+    },
+    guestSessionTtlSeconds: data.GUEST_SESSION_TTL_HOURS * 3_600,
+    guessToleranceMs: data.GUESS_TOLERANCE_MS,
     shutdownTimeoutMs: data.SHUTDOWN_TIMEOUT_MS,
     requestTimeoutMs: data.REQUEST_TIMEOUT_MS,
     databaseStatementTimeoutMs: data.DATABASE_STATEMENT_TIMEOUT_MS,

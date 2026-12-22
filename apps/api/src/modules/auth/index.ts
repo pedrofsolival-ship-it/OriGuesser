@@ -176,6 +176,29 @@ export const authModule: ApiModule = async (app, { db, config, mailer, backgroun
     done();
   });
 
+  const guestLimiters = [
+    createLimiter(app, 'guestPerIp', clientKey),
+    createLimiter(app, 'guestPerNetwork', networkKey),
+  ];
+  app.post(
+    '/auth/guest',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Iniciar uma sessão de convidado (sem efeito se já houver sessão)',
+        response: { 204: z.null(), 403: ApiErrorBodySchema, 429: ApiErrorBodySchema },
+      },
+    },
+    async (request, reply) => {
+      if ((await sessions.currentPlayer(request)) === undefined) {
+        await consumeAll(guestLimiters, request);
+        await sessions.startGuest(reply);
+        background.run('delete-expired-sessions', () => sessions.deleteExpired());
+      }
+      return reply.status(204).send(null);
+    },
+  );
+
   app.get(
     '/auth/me',
     {
