@@ -91,7 +91,7 @@ A próxima pergunta ao utilizador usa o número **P40**.
 | DS-10 | Estilo do marcador do palpite, da linha até ao local correto e do resultado da ronda | Mini-baliza, anel, pontilhado, contorno duplo (P-1); [APROVADA: P30] |
 | DS-11 | Referências externas a adotar (temas, templates, plataformas) | Nenhum tema externo adotado; [APROVADA: P30] |
 
-Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a interface usa apenas o tema neutro de desenvolvimento, explicitamente provisório (ver `MASTER_PLAN.md`, ponto 4.9).
+Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. A UI-11 aplica estes valores no tema «Baliza» (`packages/theme/src/themes/baliza.ts`).
 
 ## 4. Sugestões do arquiteto
 
@@ -115,3 +115,5 @@ Detalhe e origem de cada valor: `docs/design/DESIGN_SPEC.md`. Até à UI-11, a i
 | 2026-12-16 | P33 (chainguard/minio) e P34 (Node 26) | Utilizador |
 | 2026-12-21 | Aprovação da demonstração da F0 (P36), arranque da BD-01 e passagem para o Opus 5.6 e o Sonnet 5.6 (P38) | Utilizador |
 | 2026-12-22 | P39: Opus 5.6 em todo o desenvolvimento e Haiku 5.5 nas tarefas pequenas, sem multiagentes por omissão; revisão da P38 e da D-PAPEIS | Utilizador |
+| 2026-12-22 | P41: autorizada a integração do PR #19; as contas (AUT-03 a AUT-06) ficam em pausa e o desenvolvimento passa para o site visível (UI-01, UI-03, MAP-04 e JOG-01 com dados de demonstração) | Utilizador |
+| 2026-12-22 | P42: UI-11 antecipada, para que as primeiras páginas usem já o design aprovado (interpretação do pedido da P41) | Utilizador (por interpretação, a confirmar) |

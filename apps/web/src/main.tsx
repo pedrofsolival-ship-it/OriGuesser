@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'virtual:og-theme.css';
+import './styles/fonts';
+import './styles/base.css';
 import { App } from './app/app';
 
 const container = document.getElementById('root');

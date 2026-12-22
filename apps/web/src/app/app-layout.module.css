@@ -1,0 +1,139 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell[data-immersive] {
+  height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.skip {
+  position: absolute;
+  left: var(--og-space-4);
+  top: -100px;
+  z-index: 10;
+  padding: var(--og-space-3) var(--og-space-4);
+  background: var(--og-color-surface);
+  border: 2px solid var(--og-color-text);
+  font-weight: var(--og-font-weight-bold);
+}
+
+.skip:focus {
+  top: var(--og-space-2);
+}
+
+.header {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--og-space-4);
+  border-bottom: 2px solid var(--og-color-text);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.logo svg {
+  display: block;
+}
+
+.topNav,
+.play {
+  display: none;
+}
+
+.bottomNav {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--og-color-surface);
+  border-top: 2px solid var(--og-color-text);
+}
+
+.bottomNav a {
+  flex: 1;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 3px solid transparent;
+  color: var(--og-color-text-muted);
+  font-size: var(--og-font-size-xs);
+  font-weight: var(--og-font-weight-bold);
+  text-decoration: none;
+}
+
+.bottomNav a[aria-current='page'] {
+  border-top-color: var(--og-color-primary);
+  color: var(--og-color-text);
+}
+
+.bottomNav a:focus-visible {
+  outline-offset: -4px;
+}
+
+.shell[data-immersive] > .header,
+.shell[data-immersive] > .bottomNav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .header,
+  .shell[data-immersive] > .header {
+    display: flex;
+    height: 64px;
+    padding: 0 var(--og-space-10);
+    gap: var(--og-space-12);
+  }
+
+  .topNav {
+    display: flex;
+    gap: var(--og-space-6);
+    flex: 1;
+  }
+
+  .topNav a {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    padding-top: 3px;
+    border-bottom: 3px solid transparent;
+    color: var(--og-color-text-muted);
+    font-size: var(--og-font-size-sm);
+    font-weight: var(--og-font-weight-bold);
+    text-decoration: none;
+  }
+
+  .topNav a:hover {
+    color: var(--og-color-text);
+  }
+
+  .topNav a[aria-current='page'] {
+    border-bottom-color: var(--og-color-primary);
+    color: var(--og-color-text);
+  }
+
+  .play {
+    display: inline-flex;
+    min-height: 44px;
+  }
+
+  .bottomNav {
+    display: none;
+  }
+}

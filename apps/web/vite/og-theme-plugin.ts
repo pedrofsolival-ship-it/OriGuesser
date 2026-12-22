@@ -29,8 +29,8 @@ function jsonForScript(value: unknown): string {
 
 /**
  * Script em linha, executado antes da primeira pintura: copia o tema guardado, se for um nome
- * conhecido, para o atributo de tema do elemento `<html>`. Não tem lógica de
- * `prefers-color-scheme` (é da UI-14) e ignora erros de armazenamento (modo privado, bloqueio).
+ * conhecido, para o atributo de tema do elemento `<html>`. A preferência do
+ * sistema é tratada no CSS do tema. Ignora erros de armazenamento (modo privado, bloqueio).
  */
 export function createThemeBootScript(
   themeNames: readonly string[],
@@ -54,7 +54,7 @@ export function ogTheme(): Plugin {
     },
     async load(id) {
       if (id !== RESOLVED_ID) return undefined;
-      return (await loadTheme()).devNeutralCss;
+      return (await loadTheme()).themeCss;
     },
     async transformIndexHtml() {
       const { THEME_NAMES, THEME_ATTRIBUTE } = await loadTheme();

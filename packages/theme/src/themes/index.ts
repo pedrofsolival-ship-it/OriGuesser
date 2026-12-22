@@ -1,5 +1,5 @@
 import type { ThemeDefinition } from '../tokens';
-import { devNeutralDark, devNeutralLight } from './dev-neutral';
+import { balizaDark, balizaLight } from './baliza';
 
 /** Theme registry: names accepted by `data-theme` and the theme behind each one. */
 export const THEME_NAMES = ['light', 'dark'] as const;
@@ -9,6 +9,6 @@ export type ThemeName = (typeof THEME_NAMES)[number];
 export const DEFAULT_THEME: ThemeName = 'light';
 
 export const themes: Record<ThemeName, ThemeDefinition> = {
-  light: devNeutralLight,
-  dark: devNeutralDark,
+  light: balizaLight,
+  dark: balizaDark,
 };

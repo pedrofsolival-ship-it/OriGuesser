@@ -1,0 +1,109 @@
+.summary {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.columns {
+  display: grid;
+  gap: var(--og-space-8);
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--og-space-3);
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--og-space-1);
+  margin-bottom: var(--og-space-2);
+  padding: var(--og-space-4);
+  border: 2px solid var(--og-color-text);
+  box-shadow: var(--og-shadow-hard);
+}
+
+.total strong {
+  color: var(--og-color-primary);
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-num-xl);
+  font-weight: var(--og-font-weight-bold);
+  line-height: var(--og-font-line-height-num-xl);
+}
+
+.label {
+  color: var(--og-color-text-muted);
+  font-size: var(--og-font-size-xs);
+  font-weight: var(--og-font-weight-bold);
+  letter-spacing: 0.06em;
+  line-height: var(--og-font-line-height-xs);
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--og-color-text-muted);
+  font-size: var(--og-font-size-sm);
+  line-height: var(--og-font-line-height-sm);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--og-space-3);
+}
+
+.figures > div {
+  padding: var(--og-space-3);
+  background: var(--og-color-surface-raised);
+  border: 2px solid var(--og-color-border);
+}
+
+.figures dd {
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-num-md);
+  font-weight: var(--og-font-weight-bold);
+  line-height: var(--og-font-line-height-num-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding: 0 var(--og-space-2);
+  border-bottom: 1px solid var(--og-color-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  font-family: var(--og-font-numeric);
+  font-size: var(--og-font-size-sm);
+  font-weight: var(--og-font-weight-medium);
+}
+
+.table thead th {
+  border-bottom: 2px solid var(--og-color-text);
+  color: var(--og-color-text-muted);
+  font-size: var(--og-font-size-xs);
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
+  .total {
+    padding: var(--og-space-6);
+  }
+}

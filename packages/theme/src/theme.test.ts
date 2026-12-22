@@ -6,7 +6,7 @@ import {
   THEME_NAMES,
   TOKEN_PATHS,
   applyTheme,
-  devNeutralCss,
+  themeCss,
   generateCss,
   getTokenValue,
   themeToCssVars,
@@ -15,13 +15,18 @@ import {
   type TokenPath,
 } from './index';
 
-/** Dotted leaf paths of the approved token file, with the light/dark mode level removed. */
-function designTokenPaths(): string[] {
+/** The approved token file (source of truth of the values). */
+function designTokens(): Record<string, unknown> {
   const raw = readFileSync(
     new URL('../../../design/entregaveis/tokens/origuesser-tokens.json', import.meta.url),
     'utf8',
   );
-  const json = JSON.parse(raw) as Record<string, unknown>;
+  return JSON.parse(raw) as Record<string, unknown>;
+}
+
+/** Dotted leaf paths of the approved token file, with the light/dark mode level removed. */
+function designTokenPaths(): string[] {
+  const json = designTokens();
   const out = new Set<string>();
   const walk = (node: unknown, path: string[]): void => {
     if (typeof node !== 'object' || node === null) return;
@@ -66,43 +71,65 @@ describe('token schema', () => {
   });
 });
 
-describe('dev-neutral themes', () => {
-  it.each(THEME_NAMES)('theme "%s" has a non-empty value for every token', (name) => {
+/** Value of a token in the approved file, converted to the units used by the theme. */
+function approvedValue(mode: 'light' | 'dark', path: TokenPath): string {
+  const [group = '', ...rest] = path.split('.');
+  const keys = group === 'color' || group === 'shadow' ? [group, mode, ...rest] : [group, ...rest];
+  let node: unknown = designTokens();
+  for (const key of keys) node = (node as Record<string, unknown>)[key];
+  const value = String((node as { $value: unknown }).$value);
+  const px = /^(\d+)px$/.exec(value)?.[1];
+  if (px === undefined) return value;
+  if (px === '0') return '0';
+  return group === 'radius' ? value : `${String(Number(px) / 16)}rem`;
+}
+
+/** WCAG 2.1 contrast ratio between two `#rrggbb` colours. */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string): number => {
+    const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
+      const c = parseInt(hex.slice(at, at + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+describe('baliza themes', () => {
+  it.each(THEME_NAMES)('theme "%s" has exactly the approved values', (name) => {
     for (const path of TOKEN_PATHS) {
-      expect(getTokenValue(themes[name].tokens, path), `${name}: ${path}`).toBeTruthy();
+      expect(getTokenValue(themes[name].tokens, path), path).toBe(approvedValue(name, path));
     }
   });
 
-  it('uses only greys for colours (r = g = b)', () => {
-    for (const name of THEME_NAMES) {
-      for (const [token, value] of Object.entries(themes[name].tokens.color)) {
-        expect(value, `${name}: ${token}`).toMatch(/^#([0-9a-f]{2})\1\1$/);
-      }
+  it.each(THEME_NAMES)('theme "%s" meets WCAG 2.1 AA', (name) => {
+    const { color } = themes[name].tokens;
+    const text = [
+      ['text', 'surface'],
+      ['text', 'surfaceRaised'],
+      ['textMuted', 'surface'],
+      ['textMuted', 'surfaceRaised'],
+      ['primary', 'surface'],
+      ['onPrimary', 'primary'],
+      ['onDanger', 'danger'],
+      ['success', 'surface'],
+      ['warning', 'surface'],
+      ['danger', 'surface'],
+      ['info', 'surface'],
+    ] as const;
+    for (const [a, b] of text) {
+      expect(contrast(color[a], color[b]), `${a}/${b}`).toBeGreaterThanOrEqual(4.5);
     }
-  });
-
-  it('uses only system typography', () => {
-    const { font } = themes.light.tokens;
-    for (const f of [font.heading, font.body, font.numeric]) {
-      expect(f).toMatch(/^(system-ui|ui-monospace)/);
-    }
+    expect(contrast(color.border, color.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(color.focusRing, color.surface)).toBeGreaterThanOrEqual(3);
   });
 
   it('keeps the map colours identical in both themes', () => {
-    for (const k of ['mapTarget', 'mapLine', 'mapEdge', 'mapHalo'] as const) {
+    for (const k of ['mapGuess', 'mapTarget', 'mapLine', 'mapEdge', 'mapHalo'] as const) {
       expect(themes.dark.tokens.color[k]).toBe(themes.light.tokens.color[k]);
     }
-  });
-
-  it('has no signature hard shadow (hard equals md)', () => {
-    for (const name of THEME_NAMES) {
-      expect(themes[name].tokens.shadow.hard).toBe(themes[name].tokens.shadow.md);
-    }
-  });
-
-  it('is marked as provisional', () => {
-    const src = readFileSync(new URL('./themes/dev-neutral.ts', import.meta.url), 'utf8');
-    expect(src).toContain('PROVISIONAL: not an approved design');
   });
 
   it('registers a default theme', () => {
@@ -115,7 +142,7 @@ describe('css generation and theme switch', () => {
     const vars = themeToCssVars(themes.light.tokens);
     expect(Object.keys(vars)).toHaveLength(TOKEN_PATHS.length);
     for (const name of Object.keys(vars)) expect(name.startsWith('--og-')).toBe(true);
-    expect(devNeutralCss).toContain('--og-color-surface: #ffffff;');
+    expect(themeCss).toContain('--og-color-surface: #FFFFFF;');
   });
 
   it('changes the variables when the theme changes', () => {
@@ -123,22 +150,22 @@ describe('css generation and theme switch', () => {
     expect(themeToCssVars(themes.light.tokens)['--og-color-surface']).not.toBe(
       dark['--og-color-surface'],
     );
-    expect(devNeutralCss).toContain(':root:not([data-theme]),\n[data-theme="light"] {');
-    const darkBlock = devNeutralCss.split('[data-theme="dark"] {')[1] ?? '';
+    expect(themeCss).toContain(':root:not([data-theme]),\n[data-theme="light"] {');
+    const darkBlock = themeCss.split('[data-theme="dark"] {')[1] ?? '';
     expect(darkBlock).toContain(`--og-color-surface: ${dark['--og-color-surface'] ?? ''};`);
   });
 
   it('declares color-scheme in each theme block', () => {
-    expect(devNeutralCss).toMatch(/\[data-theme="light"\] \{\n {2}color-scheme: light;/);
-    expect(devNeutralCss).toMatch(/\[data-theme="dark"\] \{\n {2}color-scheme: dark;/);
+    expect(themeCss).toMatch(/\[data-theme="light"\] \{\n {2}color-scheme: light;/);
+    expect(themeCss).toMatch(/\[data-theme="dark"\] \{\n {2}color-scheme: dark;/);
   });
 
   it('does not depend on the key order of the themes map', () => {
     const reversed = { dark: themes.dark, light: themes.light };
-    expect(generateCss(reversed, 'light')).toBe(generateCss(themes, 'light'));
-    expect(generateCss(reversed, 'light')).toBe(devNeutralCss);
-    expect(devNeutralCss.indexOf('[data-theme="light"]')).toBeLessThan(
-      devNeutralCss.indexOf('[data-theme="dark"]'),
+    expect(generateCss(reversed, 'light', 'dark')).toBe(generateCss(themes, 'light', 'dark'));
+    expect(generateCss(reversed, 'light', 'dark')).toBe(themeCss);
+    expect(themeCss.indexOf('[data-theme="light"]')).toBeLessThan(
+      themeCss.indexOf('[data-theme="dark"]'),
     );
   });
 
@@ -148,8 +175,16 @@ describe('css generation and theme switch', () => {
     expect(attrs.get('data-theme')).toBe('dark');
   });
 
+  it('follows the system preference only when no theme was chosen', () => {
+    const media = themeCss.split('@media (prefers-color-scheme: dark)')[1] ?? '';
+    const surface = themes.dark.tokens.color.surface;
+    expect(media).toMatch(/^ \{\n {2}:root:not\(\[data-theme\]\) \{\n {4}color-scheme: dark;/);
+    expect(media).toContain(`--og-color-surface: ${surface};`);
+    expect(generateCss(themes, 'light')).not.toContain('prefers-color-scheme');
+  });
+
   it('zeroes every duration under prefers-reduced-motion', () => {
-    const media = devNeutralCss.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    const media = themeCss.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
     const durations = TOKEN_PATHS.filter((p) => p.startsWith('motion.duration.'));
     expect(durations.length).toBeGreaterThan(0);
     for (const p of durations) expect(media).toContain(`${tokenPathToCssVar(p)}: 0ms;`);
