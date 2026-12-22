@@ -19,14 +19,14 @@ export interface PublishedMap {
  * válidos. Usa compressão sem perdas, a melhor para traços finos, e só passa a ter perdas, e depois a encolher, se
  * exceder o limite.
  *
- * @throws ImageError Se o ficheiro não for uma imagem JPEG ou PNG legível.
+ * @throws ImageError Se o ficheiro não for uma imagem JPEG, PNG ou TIFF legível.
  */
 export async function createMapDerivative(original: Uint8Array): Promise<PublishedMap> {
   return processImage(async () => {
     // Sem corrigir a orientação EXIF: a georreferenciação refere-se aos píxeis tal como estão no ficheiro.
-    const { width, height } = await openImage(original).metadata();
+    const { width, height } = await openImage(original, { tiff: true }).metadata();
     const render = (side: number) =>
-      openImage(original)
+      openImage(original, { tiff: true })
         .resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true })
         .toColourspace('srgb');
     let file = await render(MAP_MAX_SIDE).webp({ lossless: true }).toBuffer();

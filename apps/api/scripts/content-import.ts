@@ -7,17 +7,19 @@ import {
   DEFAULT_SCORING_CONFIG,
   LatLngSchema,
   MAX_ROUNDS,
-  type ControlPoint,
 } from '@origuesser/shared';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { OrmClient, OrmTransaction } from '../src/db';
 import { challengePhotos, challenges, mapStandard, orienteeringMaps } from '../src/db/schema';
-import { detectImageType } from '../src/infra/images';
+import { detectImageType, openImage, processImage } from '../src/infra/images';
 import type { ObjectStorage } from '../src/infra/storage';
 import { setControlPoints } from '../src/modules/maps/control-points';
 import { createMapDerivative } from '../src/modules/maps/derivative';
-import { readWorldFile } from '../src/modules/maps/world-file';
+import { readGeoTiff } from '../src/modules/maps/importers/geotiff';
+import type { ImportedMap } from '../src/modules/maps/importers/imported-map';
+import { readKmz } from '../src/modules/maps/importers/kmz';
+import { readWorldFile } from '../src/modules/maps/importers/world-file';
 import { addPhoto } from '../src/modules/photos/photo-service';
 import { ensureScoringConfig } from './scoring';
 
@@ -33,12 +35,19 @@ export const ContentSchema = z.strictObject({
     scale: z.int().positive(),
     /** Autoria e licença: obrigatórias, para ninguém publicar um mapa sem as confirmar. */
     attribution: z.string().min(1),
+    /** Imagem, GeoTIFF ou KMZ. */
     image: FileNameSchema,
     georeference: z.discriminatedUnion('type', [
       z.strictObject({
         type: z.literal('world_file'),
         file: FileNameSchema,
         epsg: z.int().positive(),
+      }),
+      z.strictObject({ type: z.literal('kmz') }),
+      z.strictObject({
+        type: z.literal('geotiff'),
+        /** Só é preciso se o ficheiro não indicar o seu sistema de coordenadas. */
+        epsg: z.int().positive().optional(),
       }),
       z.strictObject({
         type: z.literal('control_points'),
@@ -195,11 +204,43 @@ export async function importContent(
   }
 }
 
+type Read = (name: string) => Promise<Uint8Array<ArrayBuffer>>;
+
+/** Lê a imagem do mapa e os pontos de controlo, conforme o formato. */
+async function readMap(
+  map: z.infer<typeof ContentSchema>['map'],
+  read: Read,
+): Promise<ImportedMap> {
+  const file = await read(map.image);
+  const { georeference } = map;
+  switch (georeference.type) {
+    case 'kmz':
+      return naming(map.image, () => readKmz(file));
+    case 'geotiff':
+      return naming(map.image, async () => ({
+        image: file,
+        points: await readGeoTiff(file, georeference.epsg),
+      }));
+    case 'world_file': {
+      const { width, height } = await naming(map.image, () =>
+        processImage(() => openImage(file, { tiff: true }).metadata()),
+      );
+      const text = new TextDecoder().decode(await read(georeference.file));
+      const points = await naming(georeference.file, () =>
+        readWorldFile(text, georeference.epsg, { width, height }),
+      );
+      return { image: file, points };
+    }
+    case 'control_points':
+      return { image: file, points: georeference.points };
+  }
+}
+
 async function importMap(
   tx: OrmTransaction,
   storage: ObjectStorage,
   map: z.infer<typeof ContentSchema>['map'],
-  read: (name: string) => Promise<Uint8Array<ArrayBuffer>>,
+  read: Read,
 ): Promise<{ readonly id: string; readonly residualErrorMeters: number }> {
   const [existing] = await tx
     .select({ id: orienteeringMaps.id })
@@ -208,20 +249,12 @@ async function importMap(
   if (existing !== undefined) {
     throw new Error(`There is already a map named "${map.name}". Use another name.`);
   }
-  const original = await read(map.image);
+  const { image: original, points } = await readMap(map, read);
   const [type, image] = await naming(
     map.image,
-    async () => [detectImageType(original), await createMapDerivative(original)] as const,
+    async () =>
+      [detectImageType(original, { tiff: true }), await createMapDerivative(original)] as const,
   );
-
-  const { georeference } = map;
-  let points: readonly ControlPoint[];
-  if (georeference.type === 'world_file') {
-    const text = new TextDecoder().decode(await read(georeference.file));
-    points = await naming(georeference.file, () => readWorldFile(text, georeference.epsg, image));
-  } else {
-    points = georeference.points;
-  }
 
   const id = randomUUID();
   const originalKey = `originals/${randomUUID()}.${type.extension}`;
