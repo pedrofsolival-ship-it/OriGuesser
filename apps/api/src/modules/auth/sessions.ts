@@ -1,9 +1,9 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { and, desc, eq, gt, isNull, lt, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, notInArray, sql } from 'drizzle-orm';
 import type { AppConfig } from '../../config';
 import type { OrmClient } from '../../db';
-import { sessions, users } from '../../db/schema';
+import { games, sessions, users } from '../../db/schema';
 import { generateToken, hashToken } from './tokens';
 
 /** Duração de uma sessão de conta, contada do login e sem renovação: 30 dias, em segundos. */
@@ -11,6 +11,9 @@ export const SESSION_TTL_SECONDS = 30 * 24 * 3_600;
 
 /** Sessões simultâneas por conta; ao iniciar outra, terminam as mais antigas. */
 export const MAX_SESSIONS_PER_USER = 20;
+
+/** Partidas de convidado apagadas em cada instrução da limpeza. */
+export const CLEANUP_BATCH_SIZE = 1_000;
 
 const DAY_MS = 24 * 3_600_000;
 
@@ -83,6 +86,23 @@ export function createSessionManager(
   const requestTokenHash = (request: FastifyRequest): string | undefined => {
     const token = request.cookies[cookie.name];
     return token === undefined || token === '' ? undefined : hashToken(token);
+  };
+
+  // Só uma limpeza de cada vez: várias em simultâneo esperariam umas pelas outras e esgotariam as ligações.
+  let cleanup: Promise<void> | undefined;
+  const deleteExpiredInBatches = async (): Promise<void> => {
+    // As partidas primeiro e em lotes: uma só sessão pode ter milhares, demasiadas para uma única instrução.
+    for (;;) {
+      const expired = orm
+        .select({ id: games.id })
+        .from(games)
+        .innerJoin(sessions, eq(sessions.id, games.guestSessionId))
+        .where(lt(sessions.expiresAt, sql`now()`))
+        .limit(CLEANUP_BATCH_SIZE);
+      const { rowCount } = await orm.delete(games).where(inArray(games.id, expired));
+      if ((rowCount ?? 0) < CLEANUP_BATCH_SIZE) break;
+    }
+    await orm.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
   };
 
   return {
@@ -178,8 +198,11 @@ export function createSessionManager(
       void reply.setCookie(cookie.name, token, { ...cookie.options, maxAge });
     },
 
-    async deleteExpired() {
-      await orm.delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
+    deleteExpired() {
+      cleanup ??= deleteExpiredInBatches().finally(() => {
+        cleanup = undefined;
+      });
+      return cleanup;
     },
 
     async end(request, reply) {

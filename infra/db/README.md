@@ -27,7 +27,7 @@ Executam-se na raiz do repositório e leem `DATABASE_URL` do ambiente ou do fich
 | `0002_postgis` | Extensão PostGIS |
 | `0003_game` | Mapas, pontos de controlo, fotografias, pontuação, desafios, partidas, rondas e palpites (BD-02 a BD-04) |
 
-**ALERTA:** a `0002_postgis` não faz nada numa base de dados que já tenha a extensão (é o caso da criada pela imagem `postgis/postgis`), mas a sua reversão remove-a sempre.
+**ALERTA:** a `0002_postgis` não faz nada numa base de dados que já tenha a extensão (é o caso da criada pela imagem `postgis/postgis`), mas a sua reversão remove-a sempre, juntamente com a `postgis_topology`, que essa imagem também instala.
 
 ## Dados de demonstração
 

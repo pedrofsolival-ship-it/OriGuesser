@@ -108,7 +108,9 @@ export function GamePage() {
   const { game } = state;
   const result: RoundResult | undefined = state.phase === 'result' ? state.result : undefined;
   const guess = (state.phase === 'guessing' ? state.guess : state.result.guess) ?? undefined;
-  const canSend = state.phase === 'guessing' && (guess !== undefined || state.sendFailed);
+  // Durante o envio, o botão continua ativo para não perder o foco; `confirm` ignora os cliques repetidos.
+  const canSend =
+    state.phase === 'guessing' && (guess !== undefined || state.sending || state.sendFailed);
   const meters = result?.distanceMeters ?? null;
   const distance = meters === null ? t('game.no_guess') : formatDistance(meters);
 

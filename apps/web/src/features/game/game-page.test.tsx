@@ -192,7 +192,9 @@ describe('<GamePage />', () => {
       await wait(31);
       expect(client.submitGuess).toHaveBeenCalledExactlyOnceWith('g', 1, null);
       await screen.findByRole('alert');
+      button('Confirmar palpite').focus();
       fireEvent.click(button('Confirmar palpite'));
+      expect(button('A enviar…')).toBeEnabled();
       expect(await screen.findByRole('status')).toHaveTextContent('O tempo acabou sem palpite.');
       expect(screen.getByText('Sem palpite')).toBeInTheDocument();
 

@@ -70,6 +70,18 @@ describe('migrations can be applied and reverted', () => {
     expect(await describeSchema()).toEqual(migrated);
   });
 
+  it('can be reverted in a database created by the PostGIS image, with its extra extension', async () => {
+    await client.query('CREATE EXTENSION postgis; CREATE EXTENSION postgis_topology;');
+    await applyMigrations(url, folder);
+
+    for (const { tag } of listMigrations(folder).reverse()) {
+      await rollbackMigration({ connectionString: url, migrationsFolder: folder, tag });
+    }
+
+    const { rows } = await client.query('select extname from pg_extension');
+    expect(rows).toEqual([{ extname: 'plpgsql' }]);
+  });
+
   it('refuses to revert anything but the last applied migration', async () => {
     await applyMigrations(url, folder);
     const migrated = await describeSchema();

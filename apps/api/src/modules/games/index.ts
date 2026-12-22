@@ -15,14 +15,22 @@ import {
 } from '@origuesser/shared';
 import { ApiHttpError } from '../../errors';
 import type { ApiModule } from '..';
-import { clientKey, consumeAll, createCustomLimiter, type RateLimit } from '../auth/rate-limits';
+import {
+  clientKey,
+  consumeAll,
+  createCustomLimiter,
+  networkKey,
+  type RateLimit,
+} from '../auth/rate-limits';
 import { createSessionManager, type Player } from '../auth/sessions';
 import { createGameService } from './game-service';
 
-/** Limites de partidas iniciadas (JOG-04). O do endereço é folgado: um clube ou uma escola partilham um endereço. */
+/** Limites de partidas iniciadas (JOG-04). Os do endereço e da rede (ver `AUTH_RATE_LIMITS`) são
+ * folgados: um clube ou uma escola partilham um endereço. */
 export const GAME_RATE_LIMITS = {
   gamesPerPlayer: { max: 10, timeWindow: 60_000 },
   gamesPerIp: { max: 300, timeWindow: 60_000 },
+  gamesPerNetwork: { max: 3_000, timeWindow: 60_000 },
 } as const satisfies Record<string, RateLimit>;
 
 /** Tipos de imagem que se servem. Outro conteúdo no armazenamento nunca chega ao navegador como página. */
@@ -97,6 +105,7 @@ export const gamesModule: ApiModule = async (app, { db, config, storage }) => {
       (request) => playerKeys.get(request) ?? '',
     ),
     createCustomLimiter(app, 'gamesPerIp', GAME_RATE_LIMITS.gamesPerIp, clientKey),
+    createCustomLimiter(app, 'gamesPerNetwork', GAME_RATE_LIMITS.gamesPerNetwork, networkKey),
   ];
 
   app.post(

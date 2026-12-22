@@ -13,6 +13,7 @@ import { buildApp, type App } from '../../src/app';
 import { challenges, gameRounds, games, photos, sessions } from '../../src/db/schema';
 import type { ObjectStorage } from '../../src/infra/storage';
 import { hashPassword } from '../../src/modules/auth/password';
+import { CLEANUP_BATCH_SIZE } from '../../src/modules/auth/sessions';
 import { GAME_RATE_LIMITS } from '../../src/modules/games';
 import { createRecordingMailer, createTestConfig } from '../../src/testing';
 import { createChallenge, userFactory, useTestDatabase } from '../support';
@@ -192,6 +193,32 @@ describe('playing against the server (JOG-03, JOG-04, JOG-05)', () => {
 
       await guestPlayer();
       await expect.poll(() => orm().select().from(games).where(eq(games.id, game.id))).toEqual([]);
+    });
+
+    it('deletes many expired games in batches, with several guests arriving at once', async () => {
+      const { game, challenge } = await startedGame();
+      const [row] = await orm().select().from(games).where(eq(games.id, game.id));
+      const sessionId = row?.guestSessionId ?? '';
+      await orm().execute(sql`
+        insert into games (challenge_id, guest_session_id, scoring_config_id)
+        select ${challenge.id}, ${sessionId}, ${challenge.scoringConfigId}
+        from generate_series(1, ${CLEANUP_BATCH_SIZE * 2 + 1}::int)`);
+      await orm()
+        .update(sessions)
+        .set({
+          createdAt: sql`now() - interval '2 days'`,
+          expiresAt: sql`now() - interval '1 day'`,
+        })
+        .where(eq(sessions.id, sessionId));
+
+      await Promise.all(Array.from({ length: 12 }, () => guestPlayer()));
+      expect((await createPlayer().get('/challenges')).statusCode).toBe(200);
+      await expect
+        .poll(() => orm().select().from(sessions).where(eq(sessions.id, sessionId)))
+        .toEqual([]);
+      expect(await orm().select().from(games).where(eq(games.guestSessionId, sessionId))).toEqual(
+        [],
+      );
     });
 
     it('keeps the games of an account under the account', async () => {
